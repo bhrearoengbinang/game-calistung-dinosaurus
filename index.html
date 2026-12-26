@@ -4,25 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Lembah Dino — Calistung &amp; Bahasa Inggris</title>
-  <meta name="theme-color" content="#6E9475" />
+  <meta name="theme-color" content="#4E7356" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="wrap">
-    <!-- HEADER (ALL INLINE SVG ICONS) -->
+    <!-- HEADER -->
     <header class="game-card hdr">
       <div class="hdr-left">
         <div id="hdr-dino-icon" class="hdr-avatar"></div>
         <div>
           <h1 class="hdr-title">Lembah Dino</h1>
-          <p class="hdr-sub">Calistung &amp; English (6–7 th)</p>
+          <p class="hdr-sub">Calistung dan English usia 6–7 tahun</p>
         </div>
       </div>
       <div class="hdr-right">
         <button id="btn-profile-pill" type="button" class="game-btn pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 14.5-4 16 0"/></svg>
           <span id="hdr-profile-label">Nama</span>
         </button>
         <div id="hdr-stars-pill" class="pill pill-star">
@@ -30,78 +30,97 @@
           <span id="hdr-stars" class="tabular-nums">0</span>
         </div>
         <div id="hdr-coins-pill" class="pill pill-coin">
-          <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#E9C45A" stroke="#8C6214" stroke-width="2"/><circle cx="12" cy="12" r="6.7" fill="none" stroke="#B88B23" stroke-width="1.3"/><path d="M12 7 L13.4 10.2 L16.8 10.5 L14.2 12.8 L15 16.2 L12 14.4 L9 16.2 L9.8 12.8 L7.2 10.5 L10.6 10.2 Z" fill="#8C6214" opacity="0.72"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#E9C45A" stroke="#8C6214" stroke-width="2"/><circle cx="12" cy="12" r="6.7" fill="none" stroke="#B88B23" stroke-width="1.3"/></svg>
           <span id="hdr-coins" class="tabular-nums">0</span>
         </div>
         <button id="btn-voice-toggle" type="button" class="game-btn pill" title="Suara">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
         </button>
         <button id="btn-parent-modal" type="button" class="game-btn pill" title="Pojok Orang Tua">Orang Tua</button>
       </div>
     </header>
 
-    <!-- 6-TAB NAVIGATION (INLINE SVG ICONS) -->
+    <!-- 6-TAB NAVIGATION -->
     <nav class="nav-grid" aria-label="Pilih Permainan">
       <button data-tab="lembah" type="button" class="nav-tab game-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4C7053" stroke-width="2" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" fill="#DCE9DB"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
         <span>Lembah</span>
       </button>
       <button data-tab="baca" type="button" class="nav-tab game-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5C8263" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z" fill="#DCE9DB"/><line x1="8" y1="8" x2="14" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><line x1="8" y1="8" x2="14" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg>
         <span>Baca &amp; Tulis</span>
       </button>
       <button data-tab="hitung" type="button" class="nav-tab game-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8F4E3A" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3" fill="#F0DEC9"/><line x1="8" y1="8" x2="16" y2="8"/><circle cx="9" cy="13" r="1.2" fill="#8F4E3A"/><circle cx="15" cy="13" r="1.2" fill="#8F4E3A"/><circle cx="9" cy="17" r="1.2" fill="#8F4E3A"/><circle cx="15" cy="17" r="1.2" fill="#8F4E3A"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="9" cy="17" r="1"/><circle cx="15" cy="17" r="1"/></svg>
         <span>Hitung 1–20</span>
       </button>
       <button data-tab="english" type="button" class="nav-tab game-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#5D90B5" stroke-width="2"><circle cx="12" cy="12" r="9" fill="#DCEAF2"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>
         <span>English</span>
       </button>
       <button data-tab="fosil" type="button" class="nav-tab game-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8C6214" stroke-width="2"><path d="M6 18L18 6M14 6l4 4M5 14l5 5" stroke-linecap="round"/><circle cx="16" cy="8" r="3" fill="#E8C972"/></svg>
-        <span>Gali Fosil</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="10" rx="2"/><rect x="13" y="10" width="8" height="10" rx="2"/><path d="M13 6h5v2"/></svg>
+        <span>Memori Fosil</span>
       </button>
       <button data-tab="taman" type="button" class="nav-tab game-btn">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4C7053" stroke-width="2"><path d="M12 3L6 12h4l-3 6h10l-3-6h4z" fill="#6E9475"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3L6 12h4l-3 6h10l-3-6h4z"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
         <span>Taman Dino</span>
       </button>
     </nav>
 
     <!-- TOAST -->
     <div id="toast-banner" class="toast hidden">
-      <span id="toast-text">Hebat!</span>
-      <button id="toast-close" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-bold bg-[var(--card)]">Tutup</button>
+      <span id="toast-text">Tersimpan</span>
+      <button id="toast-close" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
     </div>
 
-    <!-- TAB 1: LEMBAH -->
+    <!-- TAB 1: LEMBAH (HOME) -->
     <section id="tab-lembah" class="tab-panel space-y-3">
-      <div class="game-card flex flex-wrap items-center justify-between gap-3">
+      <div class="game-card flex items-center justify-between flex-wrap gap-3">
         <div class="flex items-center gap-3">
           <div id="lembah-dino-hero"></div>
           <div>
-            <h2 id="lembah-hero-title" class="text-xl font-bold" style="margin:0">Halo, Penjaga Dino!</h2>
-            <p id="lembah-hero-sub" class="text-xs text-[var(--muted-foreground)] font-bold" style="margin:4px 0 0"></p>
+            <h2 id="lembah-hero-title" class="text-xl font-semibold" style="margin:0">Lembah Dino</h2>
+            <p id="lembah-hero-sub" class="text-xs muted" style="margin:4px 0 0"></p>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <button data-goto="baca" type="button" class="goto-btn game-btn px-3 py-2 rounded-xl border-2 text-xs font-bold" style="background:rgba(110,148,117,0.2)">Baca Kalimat</button>
-          <button data-goto="hitung" type="button" class="goto-btn game-btn px-3 py-2 rounded-xl border-2 text-xs font-bold" style="background:rgba(201,116,94,0.2)">Hitung 1–20</button>
-          <button data-goto="english" type="button" class="goto-btn game-btn px-3 py-2 rounded-xl border-2 text-xs font-bold" style="background:rgba(93,144,181,0.2)">English</button>
-          <button data-goto="fosil" type="button" class="goto-btn game-btn px-3 py-2 rounded-xl border-2 text-xs font-bold" style="background:rgba(232,201,114,0.26)">Gali Fosil</button>
-        </div>
+        <button data-goto="taman" type="button" class="goto-btn btn-primary">Buka Taman Dino</button>
+      </div>
+
+      <!-- Prominent 4-card Main Menu -->
+      <div class="home-menu-grid">
+        <button data-goto="baca" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/><line x1="8" y1="8" x2="14" y2="8"/><line x1="8" y1="12" x2="14" y2="12"/></svg></div>
+          <div class="home-menu-title">Baca &amp; Tulis</div>
+          <div class="home-menu-desc">Kalimat pendek dan ketik QWERTY</div>
+        </button>
+        <button data-goto="hitung" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon" style="background:rgba(201,116,94,0.12);color:#9E4E3A"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="3"/><line x1="8" y1="8" x2="16" y2="8"/><circle cx="9" cy="13" r="1"/><circle cx="15" cy="13" r="1"/><circle cx="9" cy="17" r="1"/><circle cx="15" cy="17" r="1"/></svg></div>
+          <div class="home-menu-title">Hitung 1–20</div>
+          <div class="home-menu-desc">Jejak dino bertingkat sampai level 3+</div>
+        </button>
+        <button data-goto="english" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon" style="background:rgba(93,144,181,0.12);color:#3E6B8E"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg></div>
+          <div class="home-menu-title">English Corner</div>
+          <div class="home-menu-desc">Dengar, tebak, dan susun huruf</div>
+        </button>
+        <button data-goto="fosil" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon" style="background:rgba(232,201,114,0.2);color:#8C6214"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="8" height="10" rx="2"/><rect x="13" y="10" width="8" height="10" rx="2"/><path d="M13 6h5v2"/></svg></div>
+          <div class="home-menu-title">Memori Fosil</div>
+          <div class="home-menu-desc">Cocokkan 3×4 dan rakit T-Rex Emas</div>
+        </button>
       </div>
 
       <div class="grid-4">
-        <div class="game-card text-center"><div id="lembah-stat-read" class="text-2xl font-bold tabular-nums">0</div><div class="text-xs text-[var(--muted-foreground)] font-bold">Kalimat Dibaca</div></div>
-        <div class="game-card text-center"><div id="lembah-stat-math" class="text-2xl font-bold tabular-nums">0</div><div class="text-xs text-[var(--muted-foreground)] font-bold">Soal Hitung</div></div>
-        <div class="game-card text-center"><div id="lembah-stat-eng" class="text-2xl font-bold tabular-nums">0</div><div class="text-xs text-[var(--muted-foreground)] font-bold">Kata English</div></div>
-        <div class="game-card text-center"><div id="lembah-stat-fosil" class="text-2xl font-bold tabular-nums">0/6</div><div class="text-xs text-[var(--muted-foreground)] font-bold">Koleksi Fosil</div></div>
+        <div class="game-card text-center"><div id="lembah-stat-read" class="text-2xl font-semibold tabular-nums">0</div><div class="text-xs muted">Kalimat dibaca</div></div>
+        <div class="game-card text-center"><div id="lembah-stat-math" class="text-2xl font-semibold tabular-nums">0</div><div class="text-xs muted">Soal hitung</div></div>
+        <div class="game-card text-center"><div id="lembah-stat-eng" class="text-2xl font-semibold tabular-nums">0</div><div class="text-xs muted">Kata English</div></div>
+        <div class="game-card text-center"><div id="lembah-stat-fosil" class="text-2xl font-semibold tabular-nums">0/6</div><div class="text-xs muted">Fosil terkumpul</div></div>
       </div>
 
       <div class="game-card space-y-3">
-        <h3 class="text-lg font-bold" style="margin:0">Peta 8 Habitat Prasejarah</h3>
-        <div id="lembah-habitats-grid" class="grid-4"></div>
+        <h3 class="text-lg font-semibold" style="margin:0">Peta 8 Habitat Prasejarah</h3>
+        <div id="lembah-habitats-grid" class="habitat-grid"></div>
       </div>
     </section>
 
@@ -109,23 +128,23 @@
     <section id="tab-baca" class="tab-panel hidden space-y-3">
       <div class="game-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-lg font-bold" style="margin:0">Baca Kalimat Pendek &amp; Ketik Kata</h2>
-          <button id="baca-next-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-[var(--background)]">Ganti Kalimat</button>
+          <h2 class="text-lg font-semibold" style="margin:0">Baca Kalimat Pendek dan Ketik Kata</h2>
+          <button id="baca-next-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Ganti Kalimat</button>
         </div>
-        <div class="rounded-2xl border-2 p-3 flex flex-wrap items-center justify-center gap-3" style="background:rgba(110,148,117,0.12)">
+        <div class="rounded-2xl border p-3 flex flex-wrap items-center justify-center gap-3" style="background:rgba(78,115,86,0.08)">
           <div id="baca-dino-art"></div>
-          <div id="baca-sentence" class="text-2xl font-extrabold text-center"></div>
+          <div id="baca-sentence" class="text-2xl font-semibold text-center"></div>
         </div>
         <div id="baca-read-panel" class="flex flex-wrap items-center gap-2">
-          <button id="baca-mic-btn" type="button" class="game-btn py-2.5 px-4 rounded-xl text-sm font-bold" style="flex:1;background:#5C8263;color:#fff;border:2px solid #416047">Mulai Baca (Mic)</button>
-          <button id="baca-manual-ok" type="button" class="game-btn py-2.5 px-4 rounded-xl border-2 text-sm font-bold" style="background:rgba(232,201,114,0.3)">Terbaca (Pendamping)</button>
+          <button id="baca-mic-btn" type="button" class="btn-primary" style="flex:1">Mulai Baca (Mic)</button>
+          <button id="baca-manual-ok" type="button" class="game-btn py-2.5 px-4 rounded-xl border text-sm font-semibold" style="background:rgba(232,201,114,0.22)">Terbaca (Pendamping)</button>
         </div>
         <div id="baca-write-panel" class="hidden space-y-3">
-          <div id="baca-write-target" class="text-sm font-bold text-center"></div>
+          <div id="baca-write-target" class="text-sm font-semibold text-center"></div>
           <div id="baca-write-slots" class="flex flex-wrap justify-center gap-2"></div>
-          <div id="baca-kb" class="kb-grid"></div>
+          <div id="baca-kb" class="qwerty-wrap"></div>
         </div>
-        <p id="baca-feedback" class="text-sm font-bold text-center text-[var(--muted-foreground)]" style="margin:0">Baca kalimatnya dengan keras (aplikasi tidak membacakan soal).</p>
+        <p id="baca-feedback" class="feedback-line">Baca kalimatnya dengan keras (aplikasi tidak membacakan soal)</p>
       </div>
     </section>
 
@@ -134,18 +153,19 @@
       <div class="game-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-2">
-            <button data-hmode="ops" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold">Tambah / Kurang</button>
-            <button data-hmode="story" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold">Soal Cerita</button>
-            <button data-hmode="track" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold">Jejak Kaki</button>
+            <button data-hmode="ops" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Tambah / Kurang</button>
+            <button data-hmode="story" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Soal Cerita</button>
+            <button data-hmode="track" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Jejak Kaki</button>
           </div>
-          <button id="hitung-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-[var(--background)]">Dengar Soal</button>
+          <button id="hitung-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Dengar Soal</button>
         </div>
-        <div class="rounded-2xl border-2 p-3 text-center" style="background:rgba(201,116,94,0.12)">
-          <div id="hitung-prompt" class="text-2xl font-extrabold"></div>
+        <div id="hitung-dino-stage" class="hitung-stage"></div>
+        <div class="rounded-2xl border p-3 text-center" style="background:rgba(201,116,94,0.08)">
+          <div id="hitung-prompt" class="text-2xl font-semibold"></div>
         </div>
         <div id="hitung-track" class="hidden flex flex-wrap justify-center gap-2"></div>
         <div id="hitung-choices" class="grid-4"></div>
-        <p id="hitung-feedback" class="text-sm font-bold text-center text-[var(--muted-foreground)]" style="margin:0"></p>
+        <p id="hitung-feedback" class="feedback-line"></p>
       </div>
     </section>
 
@@ -154,51 +174,57 @@
       <div class="game-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex gap-2">
-            <button data-enmode="listen" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold">Dengar &amp; Tebak</button>
-            <button data-enmode="spell" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold">Susun Huruf</button>
+            <button data-enmode="listen" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Dengar &amp; Tebak</button>
+            <button data-enmode="spell" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Susun Huruf</button>
           </div>
-          <button id="en-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-[var(--background)]">Listen (EN)</button>
+          <button id="en-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Listen (EN)</button>
         </div>
         <div id="en-listen-panel" class="space-y-3">
-          <div id="en-listen-word" class="rounded-2xl border-2 p-3 text-2xl font-extrabold text-center" style="background:rgba(93,144,181,0.14)"></div>
+          <div id="en-listen-word" class="rounded-2xl border p-3 text-2xl font-semibold text-center" style="background:rgba(93,144,181,0.1)"></div>
           <div id="en-choices" class="grid-4"></div>
         </div>
         <div id="en-spell-panel" class="hidden space-y-3 text-center">
           <div class="flex flex-col items-center gap-1">
             <div id="en-spell-pic"></div>
-            <div id="en-spell-id" class="text-lg font-bold"></div>
+            <div id="en-spell-id" class="text-lg font-semibold"></div>
           </div>
           <div id="en-spell-slots" class="flex flex-wrap justify-center gap-2"></div>
-          <div id="en-spell-tray" class="flex flex-wrap justify-center gap-2"></div>
+          <div id="en-spell-tray" class="flex flex-wrap justify-center gap-2" style="padding-bottom:8px"></div>
         </div>
-        <p id="en-feedback" class="text-sm font-bold text-center text-[var(--muted-foreground)]" style="margin:0"></p>
+        <p id="en-feedback" class="feedback-line"></p>
       </div>
     </section>
 
-    <!-- TAB 5: GALI FOSIL -->
+    <!-- TAB 5: MEMORI FOSIL 3×4 -->
     <section id="tab-fosil" class="tab-panel hidden space-y-3">
       <div class="game-card space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold" style="margin:0">Gali Fosil Tersembunyi</h2>
-          <button id="fosil-new-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-bold bg-[var(--background)]">Gali Baru</button>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold" style="margin:0">Memori Fosil 3×4</h2>
+            <div id="fosil-mem-prog" class="text-xs muted tabular-nums">0 / 6 pasang</div>
+          </div>
+          <button id="fosil-new-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Main Lagi</button>
         </div>
-        <div class="fosil-stage">
-          <div id="fosil-underlay" class="fosil-underlay"></div>
-          <canvas id="fosil-canvas" class="fosil-canvas"></canvas>
-        </div>
-        <p id="fosil-feedback" class="text-sm font-bold text-center text-[var(--muted-foreground)]" style="margin:0"></p>
+        <div id="fosil-mem-grid" class="mem-grid"></div>
+        <p id="fosil-feedback" class="feedback-line">Buka 2 kartu fosil yang sama untuk mengoleksinya</p>
       </div>
+
       <div class="game-card space-y-3">
-        <h3 class="text-sm font-bold" style="margin:0">Museum Koleksi Fosil</h3>
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-semibold" style="margin:0">Museum Koleksi Fosil</h3>
+          <span class="text-xs muted">Ketuk fosil yang sudah terbuka untuk melihat faktanya</span>
+        </div>
         <div id="fosil-museum-grid" class="museum-grid"></div>
+        <p id="fosil-fact" class="text-xs muted text-center" style="margin:4px 0 0"></p>
+        <div id="fosil-reward-box" class="reward-box"></div>
       </div>
     </section>
 
-    <!-- TAB 6: TAMAN DINO & TOKO KOIN (SIDE-BY-SIDE) -->
+    <!-- TAB 6: TAMAN DINO & TOKO KOIN -->
     <section id="tab-taman" class="tab-panel hidden space-y-3">
       <div class="game-card space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-bold" style="margin:0">Taman Dino &amp; Toko Koin</h2>
+          <h2 class="text-lg font-semibold" style="margin:0">Taman Dino &amp; Toko Koin</h2>
           <div class="pill pill-coin">
             <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#E9C45A" stroke="#8C6214" stroke-width="2"/><circle cx="12" cy="12" r="6.7" fill="none" stroke="#B88B23" stroke-width="1.3"/></svg>
             <span id="taman-coins-label" class="tabular-nums">0</span>
@@ -207,13 +233,13 @@
         <div class="taman-grid">
           <div class="space-y-3">
             <div id="taman-stage" class="taman-stage"></div>
-            <p class="text-xs text-[var(--muted-foreground)] font-bold text-center" style="margin:0">Geser dino &amp; dekorasi sesukamu di dalam Taman!</p>
+            <p class="text-xs muted text-center" style="margin:0">Geser dino dan dekorasi di dalam taman</p>
           </div>
           <div class="space-y-3">
             <div class="grid-3">
-              <button data-tcat="telur" type="button" class="taman-cat-btn game-btn py-2 px-2 rounded-xl border-2 text-xs font-bold">Telur &amp; Dino</button>
-              <button data-tcat="aksesoris" type="button" class="taman-cat-btn game-btn py-2 px-2 rounded-xl border-2 text-xs font-bold">Aksesoris</button>
-              <button data-tcat="dekorasi" type="button" class="taman-cat-btn game-btn py-2 px-2 rounded-xl border-2 text-xs font-bold">Dekorasi</button>
+              <button data-tcat="telur" type="button" class="taman-cat-btn game-btn py-2 px-2 rounded-xl border text-xs font-semibold">Telur &amp; Dino</button>
+              <button data-tcat="aksesoris" type="button" class="taman-cat-btn game-btn py-2 px-2 rounded-xl border text-xs font-semibold">Aksesoris</button>
+              <button data-tcat="dekorasi" type="button" class="taman-cat-btn game-btn py-2 px-2 rounded-xl border text-xs font-semibold">Dekorasi</button>
             </div>
             <div id="taman-panel-telur" class="taman-cat-panel"><div id="shop-dino-grid" class="grid-3"></div></div>
             <div id="taman-panel-aksesoris" class="taman-cat-panel hidden"><div id="shop-acc-grid" class="grid-3"></div></div>
@@ -228,40 +254,40 @@
       <div class="modal-card space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-bold" style="margin:0">Pojok Orang Tua</h2>
-            <div class="text-xs text-[var(--muted-foreground)]">Tanggal: <strong id="parent-date"></strong></div>
+            <h2 class="text-lg font-semibold" style="margin:0">Pojok Orang Tua</h2>
+            <div class="text-xs muted">Tanggal: <strong id="parent-date"></strong></div>
           </div>
-          <button id="parent-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-bold bg-[var(--card)]">X</button>
+          <button id="parent-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-semibold bg-[var(--card)]">Tutup</button>
         </div>
         <div class="grid-2">
-          <label class="text-xs font-bold flex flex-col gap-1">Nama Anak
+          <label class="text-xs font-semibold flex flex-col gap-1">Nama Anak
             <input id="parent-child-name" type="text" maxlength="24" placeholder="Nama" class="border rounded-xl px-3 py-2 text-sm bg-[var(--card)]" />
           </label>
-          <label class="text-xs font-bold flex flex-col gap-1">Usia (thn)
+          <label class="text-xs font-semibold flex flex-col gap-1">Usia (thn)
             <input id="parent-child-age" type="number" min="4" max="12" placeholder="6" class="border rounded-xl px-3 py-2 text-sm bg-[var(--card)]" />
           </label>
         </div>
-        <button id="parent-save-profile-btn" type="button" class="game-btn w-full py-2 rounded-xl border-2 text-sm font-bold" style="background:rgba(110,148,117,0.26)">Simpan Profil</button>
+        <button id="parent-save-profile-btn" type="button" class="btn-primary w-full">Simpan Profil</button>
         <div class="grid-4 text-center">
-          <div class="border rounded-xl p-2"><div id="pstat-read" class="text-lg font-bold">0</div><div class="text-[11px]">Baca</div></div>
-          <div class="border rounded-xl p-2"><div id="pstat-math" class="text-lg font-bold">0</div><div class="text-[11px]">Hitung</div></div>
-          <div class="border rounded-xl p-2"><div id="pstat-eng" class="text-lg font-bold">0</div><div class="text-[11px]">English</div></div>
-          <div class="border rounded-xl p-2"><div id="pstat-fosil" class="text-lg font-bold">0</div><div class="text-[11px]">Fosil</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-read" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Baca</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-math" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Hitung</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-eng" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">English</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-fosil" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Fosil</div></div>
         </div>
-        <div class="flex items-center justify-between border rounded-xl p-2 text-xs font-bold">
+        <div class="flex items-center justify-between border rounded-xl p-2 text-xs font-semibold">
           <span>Sumber Suara</span>
           <div class="flex gap-1">
-            <button id="voice-mode-tts" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-bold">TTS</button>
-            <button id="voice-mode-mp3" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-bold">MP3</button>
+            <button id="voice-mode-tts" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-semibold">TTS</button>
+            <button id="voice-mode-mp3" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-semibold">MP3</button>
           </div>
         </div>
-        <label class="flex items-center justify-between border rounded-xl p-2 text-xs font-bold">
+        <label class="flex items-center justify-between border rounded-xl p-2 text-xs font-semibold">
           <span>Mode Bebas (buka semua)</span>
           <input id="parent-unlock-all" type="checkbox" />
         </label>
         <div class="flex gap-2">
-          <button id="parent-cert-btn" type="button" class="game-btn py-2 px-3 rounded-xl border-2 text-xs font-bold" style="flex:1;background:rgba(232,201,114,0.34)">Unduh Sertifikat</button>
-          <button id="parent-reset-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-bold bg-[var(--card)]">Reset</button>
+          <button id="parent-cert-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold" style="flex:1;background:rgba(232,201,114,0.28)">Unduh Sertifikat</button>
+          <button id="parent-reset-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-[var(--card)]">Reset</button>
         </div>
       </div>
     </div>

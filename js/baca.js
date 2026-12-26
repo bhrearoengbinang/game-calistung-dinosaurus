@@ -53,13 +53,20 @@ function renderBacaTab() {
     }
     const kb = document.getElementById('baca-kb');
     if (kb && !kb.children.length) {
-      'abcdefghijklmnopqrstuvwxyz'.split('').forEach(l => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'game-btn py-2 rounded-lg border text-sm font-bold uppercase bg-[var(--background)]';
-        b.textContent = l;
-        b.addEventListener('click', () => handleBacaKey(l));
-        kb.appendChild(b);
+      const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+      kb.className = 'qwerty-wrap';
+      rows.forEach((row, rIdx) => {
+        const rEl = document.createElement('div');
+        rEl.className = `qwerty-row qwerty-row-${rIdx}`;
+        row.split('').forEach(l => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'game-btn qwerty-key';
+          b.textContent = l;
+          b.addEventListener('click', () => handleBacaKey(l));
+          rEl.appendChild(b);
+        });
+        kb.appendChild(rEl);
       });
     }
   }

@@ -109,7 +109,8 @@ function decoSVG(id, size = 48) {
     volcano: '<polygon points="6,42 18,16 30,16 42,42" fill="#735750" stroke="#2F3B34" stroke-width="2.2"/><path d="M18 16 L24 10 L30 16 Z" fill="#D97766"/><path d="M20 16 L22 28 L26 24 L28 16" fill="#E09F5A"/>',
     pond:    '<ellipse cx="24" cy="32" rx="19" ry="10" fill="#74A9C4" stroke="#2F3B34" stroke-width="2"/><path d="M14 31 Q20 28 26 31 M22 35 Q28 33 34 35" stroke="#DCEEF8" stroke-width="2" stroke-linecap="round"/>',
     nest:    '<ellipse cx="24" cy="35" rx="17" ry="8" fill="#B58D5E" stroke="#2F3B34" stroke-width="2"/><ellipse cx="19" cy="28" rx="6" ry="8" fill="#EFEAE1" stroke="#2F3B34" stroke-width="1.8"/><ellipse cx="29" cy="29" rx="6" ry="7.5" fill="#DCE9DB" stroke="#2F3B34" stroke-width="1.8"/>',
-    pine:    '<rect x="20" y="34" width="8" height="10" fill="#8A6852" stroke="#2F3B34" stroke-width="1.8"/><polygon points="24,8 38,24 10,24" fill="#5D8768" stroke="#2F3B34" stroke-width="2"/><polygon points="24,18 40,35 8,35" fill="#6E9475" stroke="#2F3B34" stroke-width="2"/>'
+    pine:    '<rect x="20" y="34" width="8" height="10" fill="#8A6852" stroke="#2F3B34" stroke-width="1.8"/><polygon points="24,8 38,24 10,24" fill="#5D8768" stroke="#2F3B34" stroke-width="2"/><polygon points="24,18 40,35 8,35" fill="#6E9475" stroke="#2F3B34" stroke-width="2"/>',
+    skeleton:'<rect x="8" y="38" width="32" height="6" rx="2" fill="#8C6214"/><path d="M12 36 Q16 20 30 20 L34 12 L42 15 L40 22 L32 23 L32 36 M22 21 V36 M18 26 H28" fill="none" stroke="#E9C45A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="16" r="1.4" fill="#2F3B34"/>'
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">${m[id] || m.fern}</svg>`;
 }
@@ -123,13 +124,27 @@ const DECOS = [
 ];
 
 const FOSSILS = [
-  { id: 'skull',  name: 'Tengkorak T-Rex',  reward: 8,  svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M12 36 Q12 18 32 16 Q52 16 54 30 L50 38 L34 38 L30 46 L18 46 Z" fill="#EFEAE1" stroke="#3B352D" stroke-width="2.6"/><circle cx="38" cy="26" r="5" fill="#6B5B4A"/><circle cx="26" cy="28" r="3" fill="#6B5B4A"/><path d="M36 38 L40 42 L44 38 L48 42" fill="none" stroke="#3B352D" stroke-width="2.2"/></svg>' },
-  { id: 'rib',    name: 'Tulang Rusuk',     reward: 6,  svg: '<svg viewBox="0 0 64 64" width="52" height="52"><line x1="32" y1="10" x2="32" y2="54" stroke="#EFEAE1" stroke-width="6" stroke-linecap="round"/><path d="M14 20 Q32 26 50 20 M12 32 Q32 38 52 32 M16 44 Q32 50 48 44" fill="none" stroke="#EFEAE1" stroke-width="5" stroke-linecap="round"/><path d="M14 20 Q32 26 50 20 M12 32 Q32 38 52 32 M16 44 Q32 50 48 44" fill="none" stroke="#3B352D" stroke-width="1.6" stroke-linecap="round"/></svg>' },
-  { id: 'claw',   name: 'Cakar Raptor',     reward: 7,  svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M16 48 Q20 18 50 14 Q36 30 30 50 Z" fill="#EFEAE1" stroke="#3B352D" stroke-width="2.6" stroke-linejoin="round"/></svg>' },
-  { id: 'print',  name: 'Jejak Kaki Purba', reward: 6,  svg: '<svg viewBox="0 0 64 64" width="52" height="52"><ellipse cx="32" cy="40" rx="13" ry="11" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.4"/><ellipse cx="18" cy="22" rx="5" ry="9" transform="rotate(-20 18 22)" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.2"/><ellipse cx="32" cy="18" rx="5" ry="10" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.2"/><ellipse cx="46" cy="22" rx="5" ry="9" transform="rotate(20 46 22)" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.2"/></svg>' },
-  { id: 'ammon',  name: 'Kerang Amonit',    reward: 9,  svg: '<svg viewBox="0 0 64 64" width="52" height="52"><circle cx="32" cy="32" r="20" fill="#E6D8C3" stroke="#3B352D" stroke-width="2.5"/><path d="M32 32 m-3 0 a3 3 0 1 0 6 0 a6 6 0 1 0 -12 0 a10 10 0 1 0 20 0 a14 14 0 1 0 -28 0" fill="none" stroke="#3B352D" stroke-width="2.2"/></svg>' },
-  { id: 'eggf',   name: 'Telur Fosil',      reward: 10, svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M32 10 C18 10 12 26 12 38 C12 50 20 56 32 56 C44 56 52 50 52 38 C52 26 46 10 32 10 Z" fill="#E6D8C3" stroke="#3B352D" stroke-width="2.6"/><path d="M22 30 L30 34 L36 28 L44 35" fill="none" stroke="#6B5B4A" stroke-width="2.4"/></svg>' }
+  { id: 'skull',  name: 'Tengkorak T-Rex',  reward: 8,  fact: 'Gigi T-Rex sangat besar dan kuat!', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M12 36 Q12 18 32 16 Q52 16 54 30 L50 38 L34 38 L30 46 L18 46 Z" fill="#EFEAE1" stroke="#3B352D" stroke-width="2.6"/><circle cx="38" cy="26" r="5" fill="#6B5B4A"/><circle cx="26" cy="28" r="3" fill="#6B5B4A"/><path d="M36 38 L40 42 L44 38 L48 42" fill="none" stroke="#3B352D" stroke-width="2.2"/></svg>' },
+  { id: 'rib',    name: 'Tulang Rusuk',     reward: 6,  fact: 'Melindungi jantung dino yang besar.', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><line x1="32" y1="10" x2="32" y2="54" stroke="#EFEAE1" stroke-width="6" stroke-linecap="round"/><path d="M14 20 Q32 26 50 20 M12 32 Q32 38 52 32 M16 44 Q32 50 48 44" fill="none" stroke="#EFEAE1" stroke-width="5" stroke-linecap="round"/><path d="M14 20 Q32 26 50 20 M12 32 Q32 38 52 32 M16 44 Q32 50 48 44" fill="none" stroke="#3B352D" stroke-width="1.6" stroke-linecap="round"/></svg>' },
+  { id: 'claw',   name: 'Cakar Raptor',     reward: 7,  fact: 'Cakar melengkung tajam milik Raptor.', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M16 48 Q20 18 50 14 Q36 30 30 50 Z" fill="#EFEAE1" stroke="#3B352D" stroke-width="2.6" stroke-linejoin="round"/></svg>' },
+  { id: 'print',  name: 'Jejak Kaki Purba', reward: 6,  fact: 'Jejak kaki dino yang mengeras di batu.', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><ellipse cx="32" cy="40" rx="13" ry="11" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.4"/><ellipse cx="18" cy="22" rx="5" ry="9" transform="rotate(-20 18 22)" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.2"/><ellipse cx="32" cy="18" rx="5" ry="10" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.2"/><ellipse cx="46" cy="22" rx="5" ry="9" transform="rotate(20 46 22)" fill="#C7BEB0" stroke="#3B352D" stroke-width="2.2"/></svg>' },
+  { id: 'ammon',  name: 'Kerang Amonit',    reward: 9,  fact: 'Kerang laut spiral dari zaman purba.', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><circle cx="32" cy="32" r="20" fill="#E6D8C3" stroke="#3B352D" stroke-width="2.5"/><path d="M32 32 m-3 0 a3 3 0 1 0 6 0 a6 6 0 1 0 -12 0 a10 10 0 1 0 20 0 a14 14 0 1 0 -28 0" fill="none" stroke="#3B352D" stroke-width="2.2"/></svg>' },
+  { id: 'eggf',   name: 'Telur Fosil',      reward: 10, fact: 'Telur dino yang menjadi batu jutaan tahun.', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M32 10 C18 10 12 26 12 38 C12 50 20 56 32 56 C44 56 52 50 52 38 C52 26 46 10 32 10 Z" fill="#E6D8C3" stroke="#3B352D" stroke-width="2.6"/><path d="M22 30 L30 34 L36 28 L44 35" fill="none" stroke="#6B5B4A" stroke-width="2.4"/></svg>' }
 ];
+
+function habitatSceneSVG(id) {
+  const scenes = {
+    fern:    `<rect width="160" height="84" fill="#DCE9DB"/><circle cx="132" cy="20" r="10" fill="#E8C972"/><path d="M0 54 Q40 34 86 52 Q126 36 160 52 V84 H0 Z" fill="#8FB594"/><path d="M0 64 Q56 56 112 66 Q140 60 160 64 V84 H0 Z" fill="#5E8565"/><path d="M24 62 V38 M24 44 Q14 40 12 48 M24 44 Q34 40 36 48 M118 62 V42 M118 48 Q109 44 107 52 M118 48 Q127 44 129 52" stroke="#3D5C43" stroke-width="3" stroke-linecap="round"/>`,
+    swamp:   `<rect width="160" height="84" fill="#CFE3E0"/><path d="M0 48 Q45 36 92 48 Q125 38 160 48 V84 H0 Z" fill="#7EA8A2"/><rect y="56" width="160" height="28" fill="#4D7D78"/><path d="M20 66 Q38 62 56 66 M94 72 Q114 68 134 72" stroke="#A7CCC8" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="42" cy="60" rx="10" ry="3.5" fill="#6E9475"/><ellipse cx="118" cy="64" rx="11" ry="3.5" fill="#6E9475"/>`,
+    canyon:  `<rect width="160" height="84" fill="#F0DEC9"/><circle cx="30" cy="22" r="11" fill="#E8C972"/><path d="M0 58 L22 34 H50 L62 58 H88 L104 28 H138 L152 58 H160 V84 H0 Z" fill="#C97F66"/><path d="M0 64 Q55 58 110 66 Q138 62 160 66 V84 H0 Z" fill="#A65E47"/>`,
+    volcano: `<rect width="160" height="84" fill="#E6D6CE"/><circle cx="80" cy="18" r="12" fill="#C8B6AE" opacity=".6"/><circle cx="94" cy="12" r="8" fill="#C8B6AE" opacity=".45"/><polygon points="44,68 70,26 94,26 120,68" fill="#735750"/><path d="M70 26 L82 18 L94 26 Z" fill="#D97766"/><path d="M76 26 L78 44 L84 38 L88 26" fill="#E6A15C"/><rect y="64" width="160" height="20" fill="#5A423C"/>`,
+    beach:   `<rect width="160" height="84" fill="#D4E6EE"/><circle cx="128" cy="20" r="10" fill="#E8C972"/><rect y="48" width="160" height="18" fill="#5D90B5"/><path d="M0 62 Q40 54 80 62 Q120 70 160 60 V84 H0 Z" fill="#DECAA2"/><circle cx="48" cy="70" r="6" fill="#E6D8C3" stroke="#8C7B66" stroke-width="1.5"/>`,
+    ice:     `<rect width="160" height="84" fill="#DCEAF2"/><polygon points="10,64 38,24 66,64" fill="#B8D4E6"/><polygon points="88,64 118,20 148,64" fill="#A7C8DD"/><rect y="62" width="160" height="22" fill="#F2F7FA"/><polygon points="28,64 42,38 56,64" fill="#628EA8"/><polygon points="116,64 128,42 140,64" fill="#628EA8"/>`,
+    amber:   `<rect width="160" height="84" fill="#EFE5D1"/><path d="M0 84 V32 Q45 8 80 28 Q120 8 160 32 V84 Z" fill="#C9AE7F"/><polygon points="34,70 46,34 58,70" fill="#E69E45" stroke="#8C5314" stroke-width="1.6"/><polygon points="70,72 84,26 98,72" fill="#F2C94C" stroke="#8C6214" stroke-width="1.6"/><polygon points="106,70 116,42 126,70" fill="#D6863E" stroke="#8C5314" stroke-width="1.6"/><rect y="66" width="160" height="18" fill="#8F6A3C"/>`,
+    sky:     `<rect width="160" height="84" fill="#E3E0EE"/><path d="M18 52 Q36 30 70 48 Q106 28 142 52" fill="none" stroke="#D97766" stroke-width="5"/><path d="M26 56 Q44 38 72 52 Q100 36 134 56" fill="none" stroke="#E8C972" stroke-width="5"/><path d="M34 60 Q52 46 74 56 Q96 44 126 60" fill="none" stroke="#6FA3C7" stroke-width="4"/><path d="M0 68 Q22 52 44 64 Q76 50 108 66 Q134 52 160 64 V84 H0 Z" fill="#FFFFFF"/>`
+  };
+  return `<svg viewBox="0 0 160 84" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[id] || scenes.fern}</svg>`;
+}
 
 // =========================================================================
 // PERSISTENT STATE
@@ -155,6 +170,9 @@ const DEFAULT_STATE = {
     { uid: 2, kind: 'deco', id: 'fern',   x: 0.20, y: 0.72 }
   ],
   foundFossils: [],
+  fossilBonusClaimed: false,
+  mathLevel: 1,
+  mathStep: 0,
   stats: { readCount: 0, writeCount: 0, mathCount: 0, englishCount: 0, digCount: 0 }
 };
 
@@ -266,6 +284,8 @@ function speak(text, opts = {}) {
     }
     if (/kurang tepat/.test(lower)) return playMp3File('./audio/fx/kurang_tepat.mp3', onEnd);
     if (/benar sekali|hebat/.test(lower)) return playMp3File('./audio/fx/benar.mp3', onEnd);
+    const fossilHit = FOSSILS.find(f => lower.includes(f.name.toLowerCase()));
+    if (fossilHit) return playMp3File(`./audio/fx/got_${fossilHit.id}.mp3`, onEnd);
     if (/fosil/.test(lower)) return playMp3File('./audio/fx/fosil.mp3', onEnd);
     const mathToks = lower.match(/\b(\d{1,2}|tambah|kurang)\b/g);
     if (mathToks && /tambah|kurang/.test(lower)) {

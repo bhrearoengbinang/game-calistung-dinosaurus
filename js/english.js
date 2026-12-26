@@ -23,8 +23,16 @@ const EN_WORDS = [
 let enMode = 'listen'; // 'listen' | 'spell'
 let enTarget = null;
 let enSpellTyped = '';
+let enShuffledLetters = [];
+let enUsedIndices = [];
 let enLocked = false;
 let enTimer = null;
+let enFallbackTimer = null;
+
+function clearEnTimers() {
+  if (enTimer) { clearTimeout(enTimer); enTimer = null; }
+  if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; }
+}
 
 function renderEnglishTab() {
   document.querySelectorAll('.en-mode-btn').forEach(b => {
@@ -37,10 +45,19 @@ function renderEnglishTab() {
 }
 
 function newEnglishWord(shouldSpeak = true) {
-  if (enTimer) { clearTimeout(enTimer); enTimer = null; }
+  clearEnTimers();
   enLocked = false;
   enSpellTyped = '';
-  enTarget = EN_WORDS[Math.floor(Math.random() * EN_WORDS.length)];
+  enUsedIndices = [];
+  const prevWord = enTarget ? enTarget.word : '';
+  const pool = EN_WORDS.filter(x => x.word !== prevWord);
+  enTarget = pool[Math.floor(Math.random() * pool.length)];
+  // Shuffle ONCE per word so tile positions stay fixed while spelling!
+  enShuffledLetters = enTarget.word.split('');
+  for (let i = enShuffledLetters.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [enShuffledLetters[i], enShuffledLetters[j]] = [enShuffledLetters[j], enShuffledLetters[i]];
+  }
   const fb = document.getElementById('en-feedback');
   if (fb) fb.textContent = enMode === 'listen' ? 'Dengarkan kata Inggrisnya lalu pilih gambar!' : 'Susun huruf bahasa Inggris sesuai gambar!';
   drawEnglishPanel();
@@ -85,26 +102,34 @@ function drawEnglishPanel() {
         return `<span class="w-9 h-10 rounded-xl border-2 flex items-center justify-center text-lg font-extrabold uppercase" style="border-color:${f ? '#5D90B5' : 'var(--border)'};background:${f ? 'rgba(93,144,181,0.18)' : 'var(--card)'}">${f}</span>`;
       }).join('');
     }
-    const letters = enTarget.word.split('').sort(() => Math.random() - 0.5);
     const tray = document.getElementById('en-spell-tray');
     if (tray) {
       tray.innerHTML = '';
-      const usedCount = {};
-      enSpellTyped.split('').forEach(c => { usedCount[c] = (usedCount[c] || 0) + 1; });
-      letters.forEach(ch => {
+      enShuffledLetters.forEach((ch, idx) => {
         const b = document.createElement('button');
         b.type = 'button';
-        const used = usedCount[ch] > 0;
-        if (used) usedCount[ch] -= 1;
+        const used = enUsedIndices.includes(idx);
         b.className = 'game-btn w-11 h-11 rounded-xl border-2 text-lg font-extrabold uppercase bg-[var(--background)]';
-        b.style.opacity = used ? '0.3' : '1';
+        b.style.opacity = used ? '0.28' : '1';
+        b.style.borderColor = 'var(--border)';
         b.disabled = used;
         b.textContent = ch;
-        b.addEventListener('click', () => handleEnSpell(ch));
+        b.addEventListener('click', () => handleEnSpell(ch, idx));
         tray.appendChild(b);
       });
     }
   }
+}
+
+function advanceEnAfterDelay(ms) {
+  let done = false;
+  const go = () => {
+    if (done) return;
+    done = true;
+    clearEnTimers();
+    if (activeTab === 'english') newEnglishWord(true);
+  };
+  return go;
 }
 
 function handleEnPick(opt, btn) {
@@ -118,27 +143,37 @@ function handleEnPick(opt, btn) {
     sfx.success();
     awardCoins(1, 3);
     if (fb) fb.textContent = `Benar sekali! "${enTarget.word}" = ${enTarget.id} (+3 Koin)`;
-    const go = () => { if (activeTab === 'english') newEnglishWord(true); };
-    const t = setTimeout(go, 2400);
-    speak('Benar sekali!', { onEnd: () => { clearTimeout(t); enTimer = setTimeout(go, 600); } });
+    const go = advanceEnAfterDelay();
+    enFallbackTimer = setTimeout(go, 3200);
+    speak('Benar sekali!', {
+      onEnd: () => {
+        if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; }
+        enTimer = setTimeout(go, 700);
+      }
+    });
   } else {
     enLocked = true;
     btn.classList.add('anim-wobble');
     setTimeout(() => btn.classList.remove('anim-wobble'), 360);
     sfx.softNo();
     if (fb) fb.textContent = 'Kurang tepat.';
-    let adv = false;
-    const go = () => { if (adv) return; adv = true; if (activeTab === 'english') newEnglishWord(true); };
-    const t = setTimeout(go, 3800);
-    speak('Kurang tepat', { onEnd: () => { clearTimeout(t); enTimer = setTimeout(go, 700); } });
+    const go = advanceEnAfterDelay();
+    enFallbackTimer = setTimeout(go, 3800);
+    speak('Kurang tepat', {
+      onEnd: () => {
+        if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; }
+        enTimer = setTimeout(go, 700);
+      }
+    });
   }
 }
 
-function handleEnSpell(ch) {
-  if (enLocked) return;
+function handleEnSpell(ch, idx) {
+  if (enLocked || enUsedIndices.includes(idx)) return;
   const want = enTarget.word[enSpellTyped.length];
   if (ch === want) {
     enSpellTyped += ch;
+    enUsedIndices.push(idx);
     sfx.pop();
     drawEnglishPanel();
     if (enSpellTyped.length >= enTarget.word.length) {
@@ -148,9 +183,15 @@ function handleEnSpell(ch) {
       awardCoins(1, 4);
       const fb = document.getElementById('en-feedback');
       if (fb) fb.textContent = `Hebat! "${enTarget.word.toUpperCase()}" (+4 Koin)`;
-      const go = () => { if (activeTab === 'english') newEnglishWord(true); };
-      const t = setTimeout(go, 2400);
-      speak(enTarget.word, { lang: 'en-US', onEnd: () => { clearTimeout(t); enTimer = setTimeout(go, 700); } });
+      const go = advanceEnAfterDelay();
+      enFallbackTimer = setTimeout(go, 3200);
+      speak(enTarget.word, {
+        lang: 'en-US',
+        onEnd: () => {
+          if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; }
+          enTimer = setTimeout(go, 700);
+        }
+      });
     }
   } else {
     sfx.softNo();
