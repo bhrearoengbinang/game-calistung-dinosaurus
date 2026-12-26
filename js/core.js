@@ -135,7 +135,7 @@ const FOSSILS = [
 const FOSSIL_SETS = [
   {
     id: 'trex_gold', name: 'T-Rex Emas', color: '#E9C45A', stroke: '#8C6214',
-    bones: ['Tengkorak', 'Rahang', 'Tulang Rusuk', 'Ekor Panjang', 'Kaki Belakang', 'Cakar Tajam'],
+    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
     svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
       <path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${st}" stroke-width="8" stroke-linecap="round"/><path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
       <path d="M68 90 Q98 70 132 76 L146 46" stroke="${st}" stroke-width="10" stroke-linecap="round"/><path d="M68 90 Q98 70 132 76 L146 46" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
@@ -147,7 +147,7 @@ const FOSSIL_SETS = [
   },
   {
     id: 'tricera_set', name: 'Triceratops', color: '#8BB2CC', stroke: '#3B5C73',
-    bones: ['Tanduk Depan', 'Perisai Kepala', 'Tulang Punggung', 'Ekor Kuat', 'Kaki Depan', 'Kaki Belakang'],
+    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
     svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
       <path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${st}" stroke-width="9" stroke-linecap="round"/><path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>
       <path d="M62 88 Q98 62 140 78" stroke="${st}" stroke-width="11" stroke-linecap="round"/><path d="M62 88 Q98 62 140 78" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/>
@@ -160,7 +160,7 @@ const FOSSIL_SETS = [
   },
   {
     id: 'stego_set', name: 'Stegosaurus', color: '#89A87E', stroke: '#3F5C36',
-    bones: ['Pelat Punggung', 'Kepala Kecil', 'Tulang Rusuk', 'Duri Ekor', 'Kaki Depan', 'Kaki Belakang'],
+    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
     svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
       <polygon points="74,78 86,44 98,74" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
       <polygon points="98,72 112,34 126,70" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
@@ -174,7 +174,7 @@ const FOSSIL_SETS = [
   },
   {
     id: 'ptero_set', name: 'Pteranodon', color: '#B59BC7', stroke: '#5B4270',
-    bones: ['Sayap Kiri', 'Sayap Kanan', 'Paruh Panjang', 'Jambul Kepala', 'Tulang Dada', 'Kaki Terbang'],
+    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
     svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
       <path d="M120 82 Q68 28 16 56 Q56 84 108 92 Z" fill="${col}" stroke="${st}" stroke-width="4" stroke-linejoin="round"/>
       <path d="M120 82 Q172 28 224 56 Q184 84 132 92 Z" fill="${col}" stroke="${st}" stroke-width="4" stroke-linejoin="round"/>
@@ -186,7 +186,7 @@ const FOSSIL_SETS = [
   },
   {
     id: 'bronto_set', name: 'Brachiosaurus', color: '#7CA89E', stroke: '#365C54',
-    bones: ['Leher Panjang', 'Kepala Tinggi', 'Tulang Rusuk', 'Ekor Berat', 'Kaki Depan', 'Kaki Belakang'],
+    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
     svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
       <path d="M26 122 Q44 106 76 102" stroke="${st}" stroke-width="10" stroke-linecap="round"/><path d="M26 122 Q44 106 76 102" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
       <path d="M74 102 Q104 82 134 86 Q152 60 172 28" stroke="${st}" stroke-width="12" stroke-linecap="round"/><path d="M74 102 Q104 82 134 86 Q152 60 172 28" stroke="${col}" stroke-width="6" stroke-linecap="round"/>
@@ -196,6 +196,24 @@ const FOSSIL_SETS = [
     </svg>`
   }
 ];
+
+function fossilPartSVG(partIdx, col = '#E9C45A', st = '#8C6214', size = 40) {
+  const parts = [
+    // 0: Kepala
+    `<path d="M8 22 Q10 10 26 11 L38 15 L40 23 L26 24 L36 30 L18 32 L10 27 Z" fill="${col}" stroke="${st}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="18" r="2.8" fill="${st}"/>`,
+    // 1: Leher
+    `<path d="M12 36 Q18 22 30 12" stroke="${st}" stroke-width="10" stroke-linecap="round"/><path d="M12 36 Q18 22 30 12" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/><line x1="15" y1="27" x2="21" y2="30" stroke="${st}" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="19" x2="27" y2="22" stroke="${st}" stroke-width="2" stroke-linecap="round"/>`,
+    // 2: Badan (tulang rusuk)
+    `<path d="M10 22 Q24 14 38 22" stroke="${st}" stroke-width="5" stroke-linecap="round"/><path d="M10 22 Q24 14 38 22" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/><path d="M14 20 Q16 32 20 34 M24 17 Q26 32 29 34 M34 20 Q36 31 38 33" stroke="${st}" stroke-width="4.5" stroke-linecap="round"/><path d="M14 20 Q16 32 20 34 M24 17 Q26 32 29 34 M34 20 Q36 31 38 33" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`,
+    // 3: Tangan / Cakar depan
+    `<path d="M12 16 L24 22 L32 30" stroke="${st}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16 L24 22 L32 30" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 30 L39 29 M32 30 L36 36" stroke="${st}" stroke-width="2.4" stroke-linecap="round"/>`,
+    // 4: Kaki belakang
+    `<path d="M18 9 L14 24 L26 36 L36 38" stroke="${st}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 9 L14 24 L26 36 L36 38" stroke="${col}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+    // 5: Ekor
+    `<path d="M39 28 Q22 30 9 14" stroke="${st}" stroke-width="7.5" stroke-linecap="round"/><path d="M39 28 Q22 30 9 14" stroke="${col}" stroke-width="3.8" stroke-linecap="round"/>`
+  ];
+  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">${parts[partIdx] || parts[0]}</svg>`;
+}
 
 function habitatSceneSVG(id) {
   const scenes = {
@@ -241,6 +259,7 @@ const DEFAULT_STATE = {
   assembledSets: [],
   dinoFood: 0,
   eggWarmth: 0,
+  incubatingEggs: [],
   mathLevel: 1,
   mathStep: 0,
   scores: {
@@ -291,6 +310,7 @@ function loadState() {
       foundFossils: Array.isArray(p.foundFossils) ? p.foundFossils : [],
       collectedBones: (p.collectedBones && typeof p.collectedBones === 'object') ? p.collectedBones : {},
       assembledSets: Array.isArray(p.assembledSets) ? p.assembledSets : [],
+      incubatingEggs: Array.isArray(p.incubatingEggs) ? p.incubatingEggs : [],
       scores: baseScores,
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
     };
@@ -413,6 +433,7 @@ function speak(text, opts = {}) {
 
   const lower = String(text || '').toLowerCase().trim();
   if (state.voiceMode === 'mp3') {
+    if (opts.mp3) return playMp3File(opts.mp3, onEnd);
     if (lang === 'en-US') {
       const slug = lower.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
       return playMp3File(`./audio/en/${slug}.mp3`, onEnd);

@@ -98,23 +98,42 @@ function renderTamanShop() {
     dGrid.innerHTML = '';
     DINOS.forEach(d => {
       const owned = state.unlockAll || state.ownedDinos.includes(d.id);
+      const incubating = !owned && Array.isArray(state.incubatingEggs) && state.incubatingEggs.includes(d.id);
       const equipped = state.activeDino === d.id;
-      dGrid.appendChild(makeShopCard({
+      const card = makeShopCard({
         visual: owned ? dinoSVG(d.id, 46) : eggSVG(d.egg, d.spot, 44),
-        name: owned ? d.name : `Telur ${d.name}`,
-        cost: d.cost, owned, equipped,
+        name: owned ? d.name : incubating ? `Inkubator: ${d.name}` : `Telur ${d.name}`,
+        cost: d.cost, owned: owned || incubating, equipped,
         onClick: () => {
+          if (incubating) {
+            sfx.pop();
+            if (typeof switchTab === 'function') switchTab('baca');
+            return;
+          }
           if (!owned) {
-            if (state.coins < d.cost) { sfx.softNo(); showToast(`Butuh ${d.cost} Koin untuk menetaskan ${d.name}!`); return; }
+            if (state.coins < d.cost) { sfx.softNo(); showToast(`Butuh ${d.cost} Koin untuk membeli telur ${d.name}!`); return; }
             state.coins -= d.cost;
-            state.ownedDinos.push(d.id);
-            state.parkItems.push({ uid: Date.now(), kind: 'dino', id: d.id, x: 0.25 + Math.random() * 0.5, y: 0.6 + Math.random() * 0.2 });
-            sfx.hatch(); showToast(`Telur ${d.name} menetas di Taman Dino!`);
+            state.incubatingEggs = state.incubatingEggs || [];
+            if (!state.incubatingEggs.includes(d.id)) state.incubatingEggs.push(d.id);
+            sfx.coin();
+            showToast(`Telur ${d.name} masuk Inkubator! Buka Baca & Tulis untuk menetaskannya.`);
+            saveState(); renderTamanTab();
+            return;
           } else sfx.pop();
           state.activeDino = d.id;
           saveState(); renderTamanTab();
         }
-      }));
+      });
+      if (incubating) {
+        const b = card.querySelector('button');
+        if (b) {
+          b.textContent = 'Tetaskan (Baca)';
+          b.style.borderColor = '#B8624C';
+          b.style.background = 'rgba(201,116,94,0.18)';
+          b.style.color = '#7C3E2E';
+        }
+      }
+      dGrid.appendChild(card);
     });
   }
 

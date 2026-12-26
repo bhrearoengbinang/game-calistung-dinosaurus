@@ -192,7 +192,10 @@ function renderFosilMuseum() {
       box.style.opacity = got ? '1' : '0.45';
       box.style.borderColor = placed ? '#4E7356' : got ? '#C9A652' : 'var(--border)';
       box.style.background = placed ? 'rgba(78,115,86,0.12)' : 'var(--surface)';
-      box.innerHTML = `<div class="museum-q" style="font-size:0.9rem;border-style:${got ? 'solid' : 'dashed'}">${placed ? '✓' : got ? bi + 1 : '?'}</div><span class="museum-label">${got ? bName : 'Terkunci'}</span>`;
+      const iconHtml = got
+        ? fossilPartSVG(bi, placed ? set.color : '#EFEAE1', placed ? set.stroke : '#6B5B4A', 38)
+        : `<div class="museum-q" style="font-size:0.9rem;border-style:dashed">?</div>`;
+      box.innerHTML = `${iconHtml}<span class="museum-label">${bName}${placed ? ' ✓' : ''}</span>`;
       if (got && !isAssembled && bones.length >= 6 && !assemblyPlaced.has(bi)) {
         box.addEventListener('click', () => {
           assemblyPlaced.add(bi);
@@ -220,11 +223,12 @@ function renderFosilMuseum() {
   const nextBox = document.getElementById('fosil-reward-box');
   if (!nextBox) return;
   if (isAssembled) {
-    nextBox.innerHTML = `<div class="flex items-center gap-3"><div style="width:120px;height:78px;shrink:0">${set.svg(set.color, set.stroke)}</div><div class="text-xs"><strong>Kerangka ${set.name} sudah selesai dirakit.</strong> Pilih set fosil berikutnya di atas untuk koleksi selanjutnya.</div></div>`;
+    nextBox.innerHTML = `<div class="flex items-center gap-3"><div style="width:126px;height:82px" class="shrink-0">${set.svg(set.color, set.stroke)}</div><div class="text-xs"><strong>Kerangka ${set.name} sudah selesai dirakit.</strong> Pilih set fosil berikutnya di atas untuk koleksi selanjutnya.</div></div>`;
   } else if (bones.length >= 6) {
-    nextBox.innerHTML = `<div class="flex items-center gap-3 flex-wrap"><div style="width:120px;height:78px;opacity:${0.35 + assemblyPlaced.size * 0.11}">${set.svg(set.color, set.stroke)}</div><div class="text-xs"><strong>Semua 6 tulang ${set.name} terkumpul.</strong> Ketuk 6 tulang di atas satu per satu untuk merakitnya (${assemblyPlaced.size}/6) dan dapat <strong>+30 Koin</strong>.</div></div>`;
+    nextBox.innerHTML = `<div class="flex items-center gap-3 flex-wrap"><div style="width:126px;height:82px;opacity:${0.25 + assemblyPlaced.size * 0.125}" class="shrink-0">${set.svg(set.color, set.stroke)}</div><div class="text-xs"><strong>Semua 6 bagian (${set.bones.join(', ')}) terkumpul.</strong> Ketuk 6 bagian di atas satu per satu untuk menyusun kerangka ${set.name} (${assemblyPlaced.size}/6) dan dapat <strong>+30 Koin</strong>.</div></div>`;
   } else {
-    nextBox.innerHTML = `<div class="text-xs muted">Tulang <strong>${set.name}</strong>: ${bones.length}/6 terkumpul. Selesaikan papan 3×4 untuk menyingkap tulang berikutnya.</div>`;
+    const nextPart = set.bones.find((_, i) => !bones.includes(i)) || set.bones[0];
+    nextBox.innerHTML = `<div class="flex items-center gap-3"><div style="width:96px;height:64px;opacity:0.22" class="shrink-0">${set.svg('#C9C2B3', '#6B6558')}</div><div class="text-xs muted">Bagian <strong>${set.name}</strong>: ${bones.length}/6 terkumpul. Selesaikan papan 3×4 untuk membuka bagian <strong>${nextPart}</strong>.</div></div>`;
   }
 }
 

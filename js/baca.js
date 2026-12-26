@@ -47,18 +47,21 @@ function renderBacaTab() {
 
   if (bacaPhase === 'write') {
     const prompt = document.getElementById('baca-write-target');
-    const curLetter = item.key[bacaTyped.length] || '';
     if (prompt) prompt.textContent = bacaWriteMode === 'hand'
-      ? `Tulis huruf: ${curLetter.toUpperCase()} (kata ${item.key.toUpperCase()})`
+      ? `Tulis kata: ${item.key.toUpperCase()}`
       : `Ketik kata: ${item.key.toUpperCase()}`;
 
     const slots = document.getElementById('baca-write-slots');
     if (slots) {
-      slots.innerHTML = item.key.split('').map((ch, i) => {
-        const filled = bacaTyped[i] || '';
-        const isCur = i === bacaTyped.length;
-        return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold uppercase" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled || (isCur ? ch : '')}</span>`;
-      }).join('');
+      if (bacaWriteMode === 'hand') {
+        slots.innerHTML = `<span class="px-4 py-1.5 rounded-xl border text-xl font-semibold uppercase" style="border-color:#4E7356;background:rgba(78,115,86,0.12);letter-spacing:0.14em">${item.key.toUpperCase()}</span>`;
+      } else {
+        slots.innerHTML = item.key.split('').map((ch, i) => {
+          const filled = bacaTyped[i] || '';
+          const isCur = i === bacaTyped.length;
+          return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold uppercase" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled || (isCur ? ch : '')}</span>`;
+        }).join('');
+      }
     }
 
     const bHand = document.getElementById('baca-mode-hand');
@@ -72,7 +75,7 @@ function renderBacaTab() {
     if (typePanel) typePanel.classList.toggle('hidden', bacaWriteMode !== 'type');
 
     if (bacaWriteMode === 'hand') {
-      resetDrawCanvas(curLetter);
+      resetDrawCanvas(item.key);
     } else {
       const kb = document.getElementById('baca-kb');
       if (kb && !kb.children.length) {
@@ -95,7 +98,7 @@ function renderBacaTab() {
   }
 }
 
-function resetDrawCanvas(letter) {
+function resetDrawCanvas(word) {
   const c = document.getElementById('baca-draw-canvas');
   if (!c) return;
   const ctx = c.getContext('2d');
@@ -104,45 +107,38 @@ function resetDrawCanvas(letter) {
   // Subtle guide lines
   ctx.fillStyle = '#FFFEFA';
   ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = 'rgba(47,59,52,0.12)';
+  ctx.strokeStyle = 'rgba(47,59,52,0.14)';
   ctx.lineWidth = 1.5;
   ctx.setLineDash([6, 6]);
-  ctx.beginPath(); ctx.moveTo(16, c.height * 0.5); ctx.lineTo(c.width - 16, c.height * 0.5); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(16, c.height * 0.8); ctx.lineTo(c.width - 16, c.height * 0.8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(18, c.height * 0.5); ctx.lineTo(c.width - 18, c.height * 0.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(18, c.height * 0.78); ctx.lineTo(c.width - 18, c.height * 0.78); ctx.stroke();
   ctx.setLineDash([]);
-  // Faint tracing letter watermark
-  if (letter) {
+  // Faint tracing FULL WORD watermark
+  if (word) {
+    const upper = String(word).toUpperCase();
+    const fontSize = upper.length <= 4 ? 108 : upper.length === 5 ? 92 : 76;
     ctx.fillStyle = 'rgba(78,115,86,0.16)';
-    ctx.font = '600 156px Fredoka, system-ui, sans-serif';
+    ctx.font = `600 ${fontSize}px Fredoka, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(letter.toUpperCase(), c.width / 2, c.height / 2 + 6);
+    ctx.fillText(upper, c.width / 2, c.height / 2 + 4);
   }
 }
 
 function checkHandwritingDone() {
   const fb = document.getElementById('baca-feedback');
-  if (drawPoints < 8) {
+  if (drawPoints < 12) {
     sfx.softNo();
-    if (fb) fb.textContent = 'Coba tebalkan hurufnya dulu di kotak tulis';
+    if (fb) fb.textContent = 'Coba tebalkan seluruh kata dulu di kotak tulis';
     return;
   }
   const item = BACA_SENTENCES[bacaIdx % BACA_SENTENCES.length];
-  const ch = item.key[bacaTyped.length];
-  if (!ch) return;
-  bacaTyped += ch;
-  sfx.pop();
-  if (bacaTyped.length >= item.key.length) {
-    state.stats.writeCount += 1;
-    recordScore('read', true);
-    sfx.success();
-    awardCoins(1, 3);
-    if (fb) fb.textContent = `Bagus sekali. Kata "${item.key.toUpperCase()}" selesai ditulis (+3 Koin)`;
-    setTimeout(nextBacaSentence, 1000);
-  } else {
-    if (fb) fb.textContent = 'Mantap. Lanjut tulis huruf berikutnya';
-    renderBacaTab();
-  }
+  state.stats.writeCount += 1;
+  recordScore('read', true);
+  sfx.success();
+  awardCoins(1, 3);
+  if (fb) fb.textContent = `Bagus sekali. Kata "${item.key.toUpperCase()}" selesai ditulis (+3 Koin)`;
+  setTimeout(nextBacaSentence, 1000);
 }
 
 function stopBacaMic() {
@@ -156,18 +152,37 @@ function renderBacaEggBar() {
   const wrap = document.getElementById('baca-egg-bar');
   if (!wrap) return;
   const w = Math.min(3, Number(state.eggWarmth) || 0);
-  const spot = w === 0 ? '#D4846A' : w === 1 ? '#C9745E' : '#9E4E3A';
+  const queue = Array.isArray(state.incubatingEggs) ? state.incubatingEggs : [];
+  const nextId = queue[0] || null;
+  const d = nextId ? DINOS.find(x => x.id === nextId) : null;
+  const eggColor = d ? d.egg : '#F4EFE6';
+  const spotColor = d ? d.spot : (w === 0 ? '#D4846A' : w === 1 ? '#C9745E' : '#9E4E3A');
+  const title = d
+    ? `Inkubator: Telur ${d.name}${queue.length > 1 ? ` (+${queue.length - 1} antre)` : ''}`
+    : 'Inkubator Telur (Beli telur di Taman Dino atau baca untuk +10 Koin)';
   wrap.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px">
-      <div style="flex-shrink:0">${eggSVG('#F4EFE6', spot, 40)}</div>
+      <div style="flex-shrink:0">${eggSVG(eggColor, spotColor, 42)}</div>
       <div style="flex:1;min-width:0">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">
-          <span>Inkubator Telur (Baca &amp; tulis untuk menghangatkan)</span>
-          <span class="tabular-nums">${w}/3</span>
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600">
+          <span>${title}</span>
+          <span class="tabular-nums shrink-0">${w}/3</span>
         </div>
         <div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${Math.round((w / 3) * 100)}%;background:#C9745E"></div></div>
       </div>
     </div>`;
+}
+
+function showHatchReveal(dino) {
+  const modal = document.getElementById('hatch-reveal-modal');
+  const art = document.getElementById('hatch-reveal-art');
+  const title = document.getElementById('hatch-reveal-title');
+  const desc = document.getElementById('hatch-reveal-desc');
+  if (!modal) return;
+  if (art) art.innerHTML = dinoSVG(dino.id, 132);
+  if (title) title.textContent = `${dino.name} Menetas!`;
+  if (desc) desc.textContent = `Selamat! Telur ${dino.name} sudah pecah dan sekarang bermain di Taman Dino.`;
+  modal.classList.remove('hidden');
 }
 
 function warmEggStep() {
@@ -175,9 +190,22 @@ function warmEggStep() {
   let msg = '';
   if (state.eggWarmth >= 3) {
     state.eggWarmth = 0;
-    sfx.hatch();
-    awardCoins(1, 10);
-    msg = ' · Telur menetas hangat! Bonus +10 Koin';
+    state.incubatingEggs = Array.isArray(state.incubatingEggs) ? state.incubatingEggs : [];
+    if (state.incubatingEggs.length > 0) {
+      const hatchedId = state.incubatingEggs.shift();
+      const dino = DINOS.find(x => x.id === hatchedId) || DINOS[0];
+      if (!state.ownedDinos.includes(hatchedId)) state.ownedDinos.push(hatchedId);
+      state.parkItems.push({ uid: Date.now(), kind: 'dino', id: hatchedId, x: 0.25 + Math.random() * 0.5, y: 0.6 + Math.random() * 0.2 });
+      state.activeDino = hatchedId;
+      sfx.hatch();
+      saveState();
+      showHatchReveal(dino);
+      msg = ` · Telur ${dino.name} menetas!`;
+    } else {
+      sfx.hatch();
+      awardCoins(1, 10);
+      msg = ' · Telur hangat! Bonus +10 Koin';
+    }
   }
   renderBacaEggBar();
   return msg;
@@ -283,9 +311,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (mType) mType.addEventListener('click', () => { bacaWriteMode = 'type'; sfx.pop(); renderBacaTab(); });
   if (clr) clr.addEventListener('click', () => {
     const item = BACA_SENTENCES[bacaIdx % BACA_SENTENCES.length];
-    sfx.pop(); resetDrawCanvas(item.key[bacaTyped.length] || '');
+    sfx.pop(); resetDrawCanvas(item.key);
   });
   if (done) done.addEventListener('click', checkHandwritingDone);
+
+  const hatchClose = document.getElementById('hatch-reveal-close');
+  const hatchTaman = document.getElementById('hatch-reveal-taman');
+  const hatchModal = document.getElementById('hatch-reveal-modal');
+  if (hatchClose && hatchModal) hatchClose.addEventListener('click', () => { sfx.pop(); hatchModal.classList.add('hidden'); });
+  if (hatchTaman && hatchModal) hatchTaman.addEventListener('click', () => {
+    sfx.pop(); hatchModal.classList.add('hidden');
+    if (typeof switchTab === 'function') switchTab('taman');
+  });
 
   if (canvas) {
     const ctx = canvas.getContext('2d');

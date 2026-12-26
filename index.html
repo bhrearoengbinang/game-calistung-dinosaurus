@@ -148,7 +148,7 @@
           </div>
           <div id="baca-write-slots" class="flex flex-wrap justify-center gap-2"></div>
           <div id="baca-hand-panel" class="flex flex-col items-center gap-2">
-            <canvas id="baca-draw-canvas" width="260" height="220" class="draw-canvas"></canvas>
+            <canvas id="baca-draw-canvas" width="480" height="185" class="draw-canvas"></canvas>
             <div class="flex gap-2">
               <button id="baca-draw-clear" type="button" class="game-btn px-4 py-2 rounded-xl border text-xs font-semibold bg-[var(--background)]">Hapus</button>
               <button id="baca-draw-done" type="button" class="btn-primary">Sudah Ditulis</button>
@@ -193,7 +193,8 @@
     <section id="tab-english" class="tab-panel hidden space-y-3">
       <div class="game-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button data-enmode="learn" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Belajar</button>
             <button data-enmode="listen" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Dengar &amp; Tebak</button>
             <button data-enmode="spell" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Susun Huruf</button>
           </div>
@@ -207,7 +208,13 @@
           <button data-encat="Hewan" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Hewan</button>
           <button data-encat="Objek" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Objek</button>
         </div>
-        <div id="en-listen-panel" class="space-y-3">
+        <div id="en-learn-panel" class="space-y-3">
+          <div id="en-learn-grid" class="learn-grid"></div>
+          <div class="flex justify-center">
+            <button id="en-goto-quiz-btn" type="button" class="btn-primary">Mulai Tes (Dengar &amp; Tebak)</button>
+          </div>
+        </div>
+        <div id="en-listen-panel" class="hidden space-y-3">
           <div id="en-listen-word" class="rounded-2xl border p-3 text-2xl font-semibold text-center" style="background:rgba(93,144,181,0.1)"></div>
           <div id="en-choices" class="grid-4"></div>
         </div>
@@ -318,6 +325,20 @@
         <div class="flex gap-2">
           <button id="parent-cert-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold" style="flex:1;background:rgba(232,201,114,0.28)">Unduh Sertifikat</button>
           <button id="parent-reset-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-[var(--card)]">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: REVEAL TELUR MENETAS -->
+    <div id="hatch-reveal-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3 text-center">
+        <div class="text-xs font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Telur Menetas!</div>
+        <div id="hatch-reveal-art" class="flex justify-center py-2"></div>
+        <h2 id="hatch-reveal-title" class="text-2xl font-semibold" style="margin:0">Dino Baru!</h2>
+        <p id="hatch-reveal-desc" class="text-sm muted" style="margin:0"></p>
+        <div class="flex gap-2 justify-center" style="padding-top:6px">
+          <button id="hatch-reveal-close" type="button" class="game-btn py-2 px-4 rounded-xl border text-xs font-semibold bg-[var(--card)]">Lanjut Belajar</button>
+          <button id="hatch-reveal-taman" type="button" class="btn-primary">Lihat di Taman Dino</button>
         </div>
       </div>
     </div>

@@ -44,7 +44,7 @@ const EN_WORDS = [
   { word: 'tree',     id: 'Pohon',      cat: 'Objek', svg: decoSVG('pine', 48) }
 ];
 
-let enMode = 'listen'; // 'listen' | 'spell'
+let enMode = 'learn'; // 'learn' | 'listen' | 'spell'
 let enCat = 'Semua';
 let enTarget = null;
 let enSpellTyped = '';
@@ -94,18 +94,60 @@ function newEnglishWord(shouldSpeak = true) {
     [enShuffledLetters[i], enShuffledLetters[j]] = [enShuffledLetters[j], enShuffledLetters[i]];
   }
   const fb = document.getElementById('en-feedback');
-  if (fb) fb.textContent = enMode === 'listen' ? 'Dengarkan kata Inggrisnya lalu pilih gambar' : 'Susun huruf bahasa Inggris sesuai gambar';
+  if (fb) fb.textContent = enMode === 'learn'
+    ? 'Ketuk gambar untuk mendengar bahasa Indonesia lalu bahasa Inggris'
+    : enMode === 'listen'
+      ? 'Dengarkan kata Inggrisnya lalu pilih gambar'
+      : 'Susun huruf bahasa Inggris sesuai gambar';
   drawEnglishPanel();
-  if (shouldSpeak && activeTab === 'english') speak(enTarget.word, { lang: 'en-US' });
+  if (shouldSpeak && enMode !== 'learn' && activeTab === 'english') speak(enTarget.word, { lang: 'en-US' });
+}
+
+function speakBilingualCard(item) {
+  const idClean = String(item.id).replace(/\s*\(\d+\)/g, '').trim();
+  const fb = document.getElementById('en-feedback');
+  if (fb) fb.textContent = `${idClean} = ${item.word.toUpperCase()}`;
+  speak(idClean, {
+    lang: 'id-ID',
+    mp3: `./audio/id_vocab/${item.word}.mp3`,
+    onEnd: () => {
+      enTimer = setTimeout(() => {
+        speak(item.word, { lang: 'en-US' });
+      }, 280);
+    }
+  });
 }
 
 function drawEnglishPanel() {
+  const learnBox = document.getElementById('en-learn-panel');
   const lBox = document.getElementById('en-listen-panel');
   const sBox = document.getElementById('en-spell-panel');
+  const spBtn = document.getElementById('en-speak-btn');
+  if (learnBox) learnBox.classList.toggle('hidden', enMode !== 'learn');
   if (lBox) lBox.classList.toggle('hidden', enMode !== 'listen');
   if (sBox) sBox.classList.toggle('hidden', enMode !== 'spell');
+  if (spBtn) spBtn.classList.toggle('hidden', enMode === 'learn');
 
-  if (enMode === 'listen') {
+  if (enMode === 'learn') {
+    const grid = document.getElementById('en-learn-grid');
+    if (grid) {
+      grid.innerHTML = '';
+      getEnPool().forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'game-btn learn-card';
+        b.innerHTML = `<div class="learn-pic">${item.svg}</div><div class="learn-id">${item.id}</div><div class="learn-en">${item.word.toUpperCase()}</div>`;
+        b.addEventListener('click', () => {
+          clearEnTimers();
+          grid.querySelectorAll('.learn-card').forEach(c => c.classList.remove('is-active'));
+          b.classList.add('is-active');
+          sfx.pop();
+          speakBilingualCard(item);
+        });
+        grid.appendChild(b);
+      });
+    }
+  } else if (enMode === 'listen') {
     const lbl = document.getElementById('en-listen-word');
     if (lbl) lbl.textContent = `${enTarget.word.toUpperCase()} (${enTarget.cat})`;
     const pool = EN_WORDS.filter(x => x.word !== enTarget.word).sort(() => Math.random() - 0.5).slice(0, 3);
@@ -262,4 +304,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }));
   const sp = document.getElementById('en-speak-btn');
   if (sp) sp.addEventListener('click', () => { if (enTarget) speak(enTarget.word, { lang: 'en-US' }); });
+  const goQuiz = document.getElementById('en-goto-quiz-btn');
+  if (goQuiz) goQuiz.addEventListener('click', () => { enMode = 'listen'; sfx.pop(); renderEnglishTab(); newEnglishWord(true); });
 });

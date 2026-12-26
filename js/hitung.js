@@ -42,29 +42,59 @@ function syncHitungStartUI() {
   if (body) body.classList.toggle('hidden', !hitungStarted);
 }
 
+const MATH_ENCOUNTERS = [
+  { id: 'start', label: 'Mulai!', svg: '' },
+  { id: 'fern', label: 'Ketemu Daun Pakis!', svg: () => decoSVG('fern', 30) },
+  { id: 'rock', label: 'Ketemu Batu Purba!', svg: () => decoSVG('rock', 28) },
+  { id: 'pine', label: 'Ketemu Pohon Pinus!', svg: () => decoSVG('pine', 30) },
+  { id: 'pond', label: 'Ketemu Kolam Purba!', svg: () => decoSVG('pond', 30) },
+  { id: 'nest', label: 'Sampai di Sarang!', svg: () => eggSVG('#EFEAE1', '#C9745E', 34) }
+];
+
 function renderHitungStage() {
   const wrap = document.getElementById('hitung-dino-stage');
   if (!wrap) return;
   const step = Math.min(5, Number(state.mathStep) || 0);
   const th = getMathTheme();
-  const xStart = 12, xEnd = 86;
+  const xStart = 11, xEnd = 87;
   const dinoPct = xStart + ((xEnd - xStart) * step) / 5;
-  const dots = [0, 1, 2, 3, 4, 5].map(i => {
+  const enc = MATH_ENCOUNTERS[step] || MATH_ENCOUNTERS[0];
+
+  const backdrop = `<svg viewBox="0 0 600 96" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
+    <path d="M0 70 Q90 36 190 66 Q300 28 420 64 Q515 38 600 62 V96 H0 Z" fill="${th.ground}" opacity="0.22"/>
+    <path d="M0 76 Q120 60 250 74 Q390 58 510 72 Q565 65 600 72 V96 H0 Z" fill="${th.ground}" opacity="0.34"/>
+    <circle cx="520" cy="24" r="16" fill="#E8C972" opacity="0.65"/>
+    <ellipse cx="140" cy="22" rx="28" ry="10" fill="#FFFFFF" opacity="0.52"/>
+    <ellipse cx="360" cy="18" rx="34" ry="11" fill="#FFFFFF" opacity="0.46"/>
+  </svg>`;
+
+  const nodes = [0, 1, 2, 3, 4, 5].map(i => {
     const px = xStart + ((xEnd - xStart) * i) / 5;
     const active = i <= step;
-    return `<div style="position:absolute;left:${px}%;bottom:16px;transform:translateX(-50%);width:${i === 5 ? 18 : 13}px;height:${i === 5 ? 18 : 13}px;border-radius:999px;background:${active ? '#E8C972' : 'rgba(255,255,255,0.72)'};border:1.8px solid #2F3B34"></div>`;
+    const isCurrent = i === step && i > 0;
+    const eItem = MATH_ENCOUNTERS[i];
+    const iconHtml = i > 0
+      ? `<div style="position:absolute;left:${px}%;bottom:30px;transform:translateX(-50%) scale(${isCurrent ? 1.18 : 0.92});opacity:${active ? 1 : 0.55};transition:transform 0.28s var(--ease),opacity 0.28s var(--ease);pointer-events:none">${eItem.svg()}</div>`
+      : '';
+    return `${iconHtml}<div style="position:absolute;left:${px}%;bottom:14px;transform:translateX(-50%);width:${i === 5 ? 18 : 13}px;height:${i === 5 ? 18 : 13}px;border-radius:999px;background:${active ? '#E8C972' : 'rgba(255,255,255,0.78)'};border:1.8px solid #2F3B34"></div>`;
   }).join('');
+
+  const bubbleHtml = step > 0
+    ? `<div style="position:absolute;left:${Math.min(82, Math.max(18, dinoPct))}%;bottom:84px;transform:translateX(-50%);background:#FFFEFA;border:1.5px solid #2F3B34;border-radius:10px;padding:3px 9px;font-size:11px;font-weight:600;color:#252E28;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);z-index:4">${enc.label}</div>`
+    : '';
+
   wrap.style.background = `linear-gradient(180deg, ${th.bg} 0%, ${th.bg} 66%, ${th.ground} 67%, ${th.accent} 100%)`;
   wrap.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;font-weight:600;color:#252E28">
+    <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;font-weight:600;color:#252E28">
       <span>${th.name}</span>
-      <span style="background:rgba(255,255,255,0.86);padding:2px 8px;border-radius:999px;border:1px solid rgba(47,59,52,0.22)" class="tabular-nums">Jejak ${step}/5</span>
+      <span style="background:rgba(255,255,255,0.9);padding:2px 8px;border-radius:999px;border:1px solid rgba(47,59,52,0.22)" class="tabular-nums">Jejak ${step}/5</span>
     </div>
-    <div style="position:relative;height:78px">
-      <div style="position:absolute;left:${xStart}%;right:${100 - xEnd}%;bottom:22px;height:4px;border-top:2.5px dashed rgba(255,255,255,0.78)"></div>
-      ${dots}
-      <div style="position:absolute;left:${dinoPct}%;bottom:24px;transform:translateX(-50%);transition:left 0.35s cubic-bezier(0.22,1,0.36,1)">${dinoSVG(state.activeDino, 54, state.activeAcc)}</div>
-      <div style="position:absolute;left:${xEnd + 2}%;bottom:24px;transform:translateX(-15%)">${eggSVG('#EFEAE1', '#C9745E', 38)}</div>
+    <div style="position:relative;height:112px;overflow:hidden">
+      ${backdrop}
+      <div style="position:absolute;left:${xStart}%;right:${100 - xEnd}%;bottom:20px;height:4px;border-top:2.5px dashed rgba(255,255,255,0.85)"></div>
+      ${nodes}
+      ${bubbleHtml}
+      <div style="position:absolute;left:${dinoPct}%;bottom:24px;transform:translateX(-50%);transition:left 0.35s cubic-bezier(0.22,1,0.36,1);z-index:3">${dinoSVG(state.activeDino, 54, state.activeAcc)}</div>
     </div>
   `;
 }
