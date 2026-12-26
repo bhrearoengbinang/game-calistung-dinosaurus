@@ -30,7 +30,7 @@
           <span id="hdr-stars" class="tabular-nums">0</span>
         </div>
         <div id="hdr-coins-pill" class="pill pill-coin">
-          <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#E9C45A" stroke="#8C6214" stroke-width="2"/><circle cx="12" cy="12" r="6.7" fill="none" stroke="#B88B23" stroke-width="1.3"/></svg>
+          <img src="./assets/coin.png" alt="Koin" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
           <span id="hdr-coins" class="tabular-nums">0</span>
         </div>
         <button id="btn-voice-toggle" type="button" class="game-btn pill" title="Suara">
@@ -269,7 +269,7 @@
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold" style="margin:0">Taman Dino &amp; Toko Koin</h2>
           <div class="pill pill-coin">
-            <svg width="15" height="15" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#E9C45A" stroke="#8C6214" stroke-width="2"/><circle cx="12" cy="12" r="6.7" fill="none" stroke="#B88B23" stroke-width="1.3"/></svg>
+            <img src="./assets/coin.png" alt="Koin" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
             <span id="taman-coins-label" class="tabular-nums">0</span>
           </div>
         </div>
@@ -346,6 +346,22 @@
           <button id="hatch-reveal-close" type="button" class="game-btn py-2 px-4 rounded-xl border text-xs font-semibold bg-[var(--card)]">Lanjut Belajar</button>
           <button id="hatch-reveal-taman" type="button" class="btn-primary">Lihat di Taman Dino</button>
         </div>
+      </div>
+    </div>
+
+    <!-- MODAL: MODE SUSUN FOSIL (DRAG & DROP) -->
+    <div id="fossil-assemble-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3" style="max-width:560px">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Mode Susun Fosil</div>
+            <h2 id="assemble-title" class="text-lg font-semibold" style="margin:0">Susun Fosil</h2>
+          </div>
+          <button id="assemble-close" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+        <div id="assemble-stage" style="position:relative;width:100%;height:240px;border-radius:14px;border:1.5px solid var(--line-strong);background:#EFECE3;overflow:hidden;touch-action:none"></div>
+        <div id="assemble-tray" class="grid-3" style="gap:8px"></div>
+        <p id="assemble-hint" class="text-xs muted text-center" style="margin:0">Seret (drag) tiap potongan tulang ke bagian yang sesuai</p>
       </div>
     </div>
 

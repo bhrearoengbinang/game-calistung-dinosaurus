@@ -51,7 +51,8 @@ function renderTamanStage() {
     const growth = item.kind === 'dino' ? getDinoGrowthScale(item.id) : 1;
     const totalScale = userScale * growth;
     el.style.transform = `translate(-50%, -50%) scale(${totalScale.toFixed(2)})`;
-    const isSelDeco = selectedParkUid === item.uid && item.kind === 'deco';
+    const isResizable = item.kind === 'deco' || item.kind === 'fossil';
+    const isSelDeco = selectedParkUid === item.uid && isResizable;
     if (isSelDeco) {
       el.style.outline = '1.5px dashed #4E7356';
       el.style.outlineOffset = '4px';
@@ -61,7 +62,9 @@ function renderTamanStage() {
     }
     el.innerHTML = item.kind === 'dino'
       ? dinoSVG(item.id, 62, item.id === state.activeDino ? state.activeAcc : 'none')
-      : decoSVG(item.id, 52);
+      : item.kind === 'fossil'
+        ? fossilSkeletonHTML(item.id, 84)
+        : decoSVG(item.id, 52);
 
     if (isSelDeco) {
       const handle = document.createElement('div');
@@ -105,13 +108,13 @@ function renderTamanStage() {
       }
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       sfx.pop();
-      if (changed && item.kind === 'deco') renderTamanStage();
+      if (changed && isResizable) renderTamanStage();
     });
     el.addEventListener('pointermove', e => {
       if (activeParkPtrs.has(e.pointerId)) {
         activeParkPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       }
-      if (activeParkPtrs.size === 2 && selectedParkUid === item.uid && item.kind === 'deco') {
+      if (activeParkPtrs.size === 2 && selectedParkUid === item.uid && isResizable) {
         const pts = Array.from(activeParkPtrs.values());
         const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         if (lastPinchDist && dist > 8) {
@@ -140,7 +143,7 @@ function renderTamanStage() {
     el.addEventListener('pointerup', endPtr);
     el.addEventListener('pointercancel', endPtr);
     el.addEventListener('wheel', e => {
-      if (item.kind !== 'deco') return;
+      if (!isResizable) return;
       e.preventDefault();
       const cur = Number(item.scale) || 1;
       item.scale = Math.max(0.55, Math.min(2.4, cur + (e.deltaY < 0 ? 0.12 : -0.12)));

@@ -25,11 +25,7 @@ function ensureCanvasSize(canvas, ctx) {
 
 // Inline SVG Icon Kit (100% Huawei / older-Android safe, zero missing emojis!)
 function coinSVG(size = 16, cls = '') {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0 ${cls}" style="vertical-align:-0.18em" aria-hidden="true">` +
-    `<circle cx="12" cy="12" r="10" fill="#E9C45A" stroke="#8C6214" stroke-width="2"/>` +
-    `<circle cx="12" cy="12" r="6.7" fill="none" stroke="#B88B23" stroke-width="1.3"/>` +
-    `<path d="M12 7 L13.4 10.2 L16.8 10.5 L14.2 12.8 L15 16.2 L12 14.4 L9 16.2 L9.8 12.8 L7.2 10.5 L10.6 10.2 Z" fill="#8C6214" opacity="0.72"/>` +
-    `</svg>`;
+  return `<img src="./assets/coin.png" alt="Koin" width="${size}" height="${size}" class="inline-block shrink-0 ${cls}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:-0.2em;pointer-events:none" draggable="false" />`;
 }
 function starSVG(size = 16) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0" style="vertical-align:-0.18em" aria-hidden="true">` +
@@ -61,37 +57,28 @@ const HABITATS = [
 ];
 
 function dinoSVG(id, size = 56, accId = 'none') {
-  const bodies = {
-    bronto:  `<path d="M12 48 Q4 44 2 35 Q8 42 18 42 Z" fill="#7EA886" stroke="#2F3B34" stroke-width="2.4"/><path d="M18 48 V36 Q18 28 32 28 Q38 28 41 16 Q43 10 52 12 Q57 14 54 20 Q50 23 46 23 Q46 36 46 48 H39 V41 H25 V48 Z" fill="#7EA886" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="49" cy="16" r="1.8" fill="#2F3B34"/><circle cx="28" cy="34" r="3" fill="#5B8263"/><circle cx="37" cy="35" r="2.5" fill="#5B8263"/>`,
-    trex:    `<path d="M14 42 Q6 42 4 32 Q12 36 22 36 Z" fill="#C9745E" stroke="#2F3B34" stroke-width="2.4"/><path d="M20 48 V32 Q20 22 34 22 L36 12 Q46 10 54 16 L54 24 L42 25 L43 32 L49 32 L49 36 L42 36 L42 48 H35 V40 H27 V48 Z" fill="#C9745E" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="44" cy="17" r="1.9" fill="#2F3B34"/><path d="M44 23 L46 25 L48 23 L50 25" stroke="#FFFFFF" stroke-width="1.6"/>`,
-    stego:   `<polygon points="22,28 26,16 30,28" fill="#D49A4A" stroke="#2F3B34" stroke-width="1.8"/><polygon points="30,26 35,14 40,26" fill="#D49A4A" stroke="#2F3B34" stroke-width="1.8"/><polygon points="39,28 43,19 46,30" fill="#D49A4A" stroke="#2F3B34" stroke-width="1.8"/><path d="M12 46 Q6 44 4 37 Q10 40 16 40 Z" fill="#8A9E74" stroke="#2F3B34" stroke-width="2.3"/><path d="M16 48 V38 Q16 26 34 26 Q46 26 50 36 L55 37 Q56 42 50 43 L46 43 V48 H39 V43 H24 V48 Z" fill="#8A9E74" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="51" cy="39" r="1.5" fill="#2F3B34"/>`,
-    tricera: `<path d="M14 46 H46 V38 Q46 26 30 26 Q14 26 14 38 Z" fill="#6F94AD" stroke="#2F3B34" stroke-width="2.4"/><path d="M40 28 L46 14 Q56 18 52 34 Z" fill="#5D8096" stroke="#2F3B34" stroke-width="2.2"/><path d="M48 34 L58 29 M46 27 L55 20" stroke="#F5F1E6" stroke-width="3" stroke-linecap="round"/><circle cx="48" cy="32" r="1.7" fill="#2F3B34"/><rect x="19" y="42" width="7" height="7" rx="2" fill="#6F94AD" stroke="#2F3B34" stroke-width="2"/><rect x="35" y="42" width="7" height="7" rx="2" fill="#6F94AD" stroke="#2F3B34" stroke-width="2"/>`,
-    ptero:   `<path d="M32 30 Q18 14 4 22 Q16 32 28 36 Z M32 30 Q46 14 60 22 Q48 32 36 36 Z" fill="#9E82B3" stroke="#2F3B34" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="32" cy="34" rx="9" ry="7" fill="#B59BC7" stroke="#2F3B34" stroke-width="2"/><polygon points="32,27 28,17 36,19" fill="#E6C567" stroke="#2F3B34" stroke-width="1.8"/><polygon points="32,37 29,48 35,44" fill="#E6C567" stroke="#2F3B34" stroke-width="1.8"/><circle cx="30" cy="31" r="1.5" fill="#2F3B34"/><circle cx="34" cy="31" r="1.5" fill="#2F3B34"/>`,
-    ankylo:  `<ellipse cx="32" cy="38" rx="21" ry="12" fill="#9C846E" stroke="#2F3B34" stroke-width="2.4"/><path d="M18 31 L22 25 L26 31 M29 29 L33 23 L37 29 M40 31 L44 25 L48 31" fill="#D49A4A" stroke="#2F3B34" stroke-width="1.8"/><circle cx="10" cy="40" r="5" fill="#D49A4A" stroke="#2F3B34" stroke-width="2"/><circle cx="52" cy="37" r="6" fill="#9C846E" stroke="#2F3B34" stroke-width="2"/><circle cx="54" cy="36" r="1.6" fill="#2F3B34"/>`,
-    spino:   `<path d="M16 28 Q26 6 40 28 Z" fill="#D98B68" stroke="#2F3B34" stroke-width="2.2"/><path d="M10 46 Q4 40 6 33 Q12 38 18 38 Z" fill="#5D928B" stroke="#2F3B34" stroke-width="2.2"/><path d="M18 48 V34 Q18 26 34 26 L44 19 L56 22 L56 27 L44 28 L42 36 V48 H35 V41 H25 V48 Z" fill="#5D928B" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="46" cy="23" r="1.6" fill="#2F3B34"/>`,
-    diplo:   `<path d="M8 46 Q2 42 2 34 Q8 42 20 42 Z" fill="#6F8FAD" stroke="#2F3B34" stroke-width="2.2"/><path d="M18 48 V36 Q18 29 30 29 Q36 29 44 12 Q47 8 53 10 Q56 13 52 17 Q46 18 44 21 Q44 34 44 48 H37 V42 H25 V48 Z" fill="#6F8FAD" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="13" r="1.6" fill="#2F3B34"/>`
+  const safeId = ['bronto','trex','stego','tricera','ptero','ankylo','spino','diplo'].includes(id) ? id : 'bronto';
+  const DINO_IMG_ANCHOR = {
+    bronto:  { hx: 76, hy: 22, bx: 68, by: 42, s: 0.9 },
+    trex:    { hx: 74, hy: 24, bx: 60, by: 44, s: 0.95 },
+    stego:   { hx: 82, hy: 50, bx: 70, by: 62, s: 0.65 },
+    tricera: { hx: 74, hy: 42, bx: 60, by: 58, s: 0.8 },
+    ptero:   { hx: 50, hy: 34, bx: 50, by: 54, s: 0.72 },
+    ankylo:  { hx: 80, hy: 46, bx: 68, by: 60, s: 0.72 },
+    spino:   { hx: 72, hy: 32, bx: 58, by: 50, s: 0.82 },
+    diplo:   { hx: 78, hy: 20, bx: 66, by: 42, s: 0.85 }
   };
-  const DINO_ACC_ANCHOR = {
-    bronto:  { hx: 49, hy: 15, bx: 44, by: 26, s: 1.0 },
-    trex:    { hx: 44, hy: 16, bx: 38, by: 26, s: 1.05 },
-    stego:   { hx: 51, hy: 38, bx: 44, by: 41, s: 0.72 },
-    tricera: { hx: 48, hy: 31, bx: 42, by: 38, s: 0.85 },
-    ptero:   { hx: 32, hy: 30, bx: 32, by: 36, s: 0.78 },
-    ankylo:  { hx: 53, hy: 35, bx: 45, by: 40, s: 0.78 },
-    spino:   { hx: 46, hy: 22, bx: 40, by: 30, s: 0.88 },
-    diplo:   { hx: 50, hy: 12, bx: 43, by: 24, s: 0.92 }
-  };
-  const anc = DINO_ACC_ANCHOR[id] || DINO_ACC_ANCHOR.bronto;
-  const s = anc.s;
+  const a = DINO_IMG_ANCHOR[safeId];
+  const s = a.s;
   const accs = {
     none: '',
-    hat:     `<g transform="translate(${anc.hx},${anc.hy - 5 * s}) scale(${s})"><path d="M-9 2 Q0 -8 9 2 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.8"/><rect x="-11" y="1" width="22" height="3" rx="1.5" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.2"/></g>`,
-    glasses: `<g transform="translate(${anc.hx},${anc.hy}) scale(${s})"><rect x="-7.5" y="-3" width="6.5" height="5" rx="1.4" fill="#232B38"/><rect x="1" y="-3" width="6.5" height="5" rx="1.4" fill="#232B38"/><line x1="-1" y1="-0.5" x2="1" y2="-0.5" stroke="#232B38" stroke-width="1.8"/></g>`,
-    scarf:   `<g transform="translate(${anc.bx},${anc.by}) scale(${s})"><rect x="-7" y="-2.5" width="14" height="5" rx="2" fill="#E6C567" stroke="#2F3B34" stroke-width="1.5"/><path d="M2 1 L7 8 L2 9 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.3"/></g>`,
-    crown:   `<g transform="translate(${anc.hx},${anc.hy - 6 * s}) scale(${s})"><path d="M-7 2 L-6 -5 L-2 -1 L0 -7 L2 -1 L6 -5 L7 2 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="1.5" stroke-linejoin="round"/></g>`,
-    amber:   `<g transform="translate(${anc.bx},${anc.by + 2 * s}) scale(${s})"><circle cx="0" cy="0" r="4.5" fill="#E69E45" stroke="#8C5314" stroke-width="1.6"/><circle cx="-1" cy="-1" r="1.2" fill="#FFF7DC"/></g>`
+    hat:     `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(0, a.hy - 12)}%;width:${Math.round(size * 0.4 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 32 20"><path d="M4 15 Q16 0 28 15 Z" fill="#D97766" stroke="#2F3B34" stroke-width="2"/><rect x="1" y="13" width="30" height="4" rx="2" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
+    glasses: `<svg style="position:absolute;left:${a.hx}%;top:${a.hy + 3}%;width:${Math.round(size * 0.34 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 12"><rect x="1" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><rect x="16" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><line x1="12" y1="6" x2="16" y2="6" stroke="#232B38" stroke-width="2"/></svg>`,
+    scarf:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by}%;width:${Math.round(size * 0.36 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 20"><rect x="2" y="4" width="22" height="7" rx="3" fill="#E6C567" stroke="#2F3B34" stroke-width="1.8"/><path d="M14 9 L23 18 L15 19 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
+    crown:   `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(0, a.hy - 13)}%;width:${Math.round(size * 0.34 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 18"><path d="M3 16 L4 4 L10 10 L14 2 L18 10 L24 4 L25 16 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    amber:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by + 4}%;width:${Math.round(size * 0.24 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#E69E45" stroke="#8C5314" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="#FFF7DC"/></svg>`
   };
-  return `<svg width="${size}" height="${size}" viewBox="0 0 64 60" fill="none" aria-hidden="true">${bodies[id] || bodies.bronto}${accs[accId] || ''}</svg>`;
+  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex-shrink:0"><img src="./assets/dino_${safeId}.png" alt="${safeId}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" />${accs[accId] || ''}</span>`;
 }
 
 const DINOS = [
@@ -115,16 +102,14 @@ const ACCESSORIES = [
 ];
 
 function decoSVG(id, size = 48) {
-  const m = {
-    fern:    '<line x1="24" y1="44" x2="24" y2="20" stroke="#4C7053" stroke-width="3.5"/><path d="M24 22 Q10 18 8 30 Q18 30 24 22 Z M24 22 Q38 18 40 30 Q30 30 24 22 Z M24 30 Q12 28 10 38 Q18 36 24 30 Z M24 30 Q36 28 38 38 Q30 36 24 30 Z" fill="#6E9475" stroke="#2F3B34" stroke-width="1.8"/>',
-    rock:    '<polygon points="10,38 16,22 30,18 40,28 38,40 14,42" fill="#9E978B" stroke="#2F3B34" stroke-width="2.2"/><circle cx="24" cy="30" r="3" fill="#7D766B"/>',
-    volcano: '<polygon points="6,42 18,16 30,16 42,42" fill="#735750" stroke="#2F3B34" stroke-width="2.2"/><path d="M18 16 L24 10 L30 16 Z" fill="#D97766"/><path d="M20 16 L22 28 L26 24 L28 16" fill="#E09F5A"/>',
-    pond:    '<ellipse cx="24" cy="32" rx="19" ry="10" fill="#74A9C4" stroke="#2F3B34" stroke-width="2"/><path d="M14 31 Q20 28 26 31 M22 35 Q28 33 34 35" stroke="#DCEEF8" stroke-width="2" stroke-linecap="round"/>',
-    nest:    '<ellipse cx="24" cy="35" rx="17" ry="8" fill="#B58D5E" stroke="#2F3B34" stroke-width="2"/><ellipse cx="19" cy="28" rx="6" ry="8" fill="#EFEAE1" stroke="#2F3B34" stroke-width="1.8"/><ellipse cx="29" cy="29" rx="6" ry="7.5" fill="#DCE9DB" stroke="#2F3B34" stroke-width="1.8"/>',
-    pine:    '<rect x="20" y="34" width="8" height="10" fill="#8A6852" stroke="#2F3B34" stroke-width="1.8"/><polygon points="24,8 38,24 10,24" fill="#5D8768" stroke="#2F3B34" stroke-width="2"/><polygon points="24,18 40,35 8,35" fill="#6E9475" stroke="#2F3B34" stroke-width="2"/>',
-    skeleton:'<rect x="8" y="38" width="32" height="6" rx="2" fill="#8C6214"/><path d="M12 36 Q16 20 30 20 L34 12 L42 15 L40 22 L32 23 L32 36 M22 21 V36 M18 26 H28" fill="none" stroke="#E9C45A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="37" cy="16" r="1.4" fill="#2F3B34"/>'
-  };
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">${m[id] || m.fern}</svg>`;
+  if (id === 'skeleton') return fossilSkeletonHTML('trex_gold', size);
+  const safeId = ['fern','rock','pine','nest','volcano','pond'].includes(id) ? id : 'fern';
+  return `<img src="./assets/deco_${safeId}.png" alt="${safeId}" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;pointer-events:none" draggable="false" />`;
+}
+function fossilSkeletonHTML(setId, width = 120, isGray = false) {
+  const safe = ['trex_gold','tricera_set','stego_set','ptero_set','bronto_set'].includes(setId) ? setId : 'trex_gold';
+  const filt = isGray ? 'filter:grayscale(1) opacity(0.35);' : '';
+  return `<img src="./assets/fossil_${safe}.png" alt="${safe}" style="width:${width}px;height:auto;max-height:${Math.round(width * 0.78)}px;object-fit:contain;display:inline-block;pointer-events:none;${filt}" draggable="false" />`;
 }
 const DECOS = [
   { id: 'fern',    name: 'Pakis Purba',   cost: 0 },
@@ -144,98 +129,75 @@ const FOSSILS = [
   { id: 'eggf',   name: 'Telur Fosil',      reward: 10, fact: 'Telur dino yang menjadi batu jutaan tahun.', svg: '<svg viewBox="0 0 64 64" width="52" height="52"><path d="M32 10 C18 10 12 26 12 38 C12 50 20 56 32 56 C44 56 52 50 52 38 C52 26 46 10 32 10 Z" fill="#E6D8C3" stroke="#3B352D" stroke-width="2.6"/><path d="M22 30 L30 34 L36 28 L44 35" fill="none" stroke="#6B5B4A" stroke-width="2.4"/></svg>' }
 ];
 
-const FOSSIL_SETS = [
-  {
-    id: 'trex_gold', name: 'T-Rex Emas', color: '#E9C45A', stroke: '#8C6214',
-    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
-      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
-      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
-      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${s(5)}" stroke-width="8" stroke-linecap="round"/><path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${c(5)}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M68 90 Q98 70 132 76" stroke="${s(2)}" stroke-width="10" stroke-linecap="round"/><path d="M68 90 Q98 70 132 76" stroke="${c(2)}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M84 78 Q88 106 94 114 M102 76 Q106 108 112 114 M120 78 Q124 106 128 112" stroke="${s(2)}" stroke-width="7" stroke-linecap="round"/><path d="M84 78 Q88 106 94 114 M102 76 Q106 108 112 114 M120 78 Q124 106 128 112" stroke="${c(2)}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M132 76 L146 46" stroke="${s(1)}" stroke-width="10" stroke-linecap="round"/><path d="M132 76 L146 46" stroke="${c(1)}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M138 40 Q158 22 192 32 L196 46 L168 48 L190 58 L160 62 L144 52 Z" fill="${c(0)}" stroke="${s(0)}" stroke-width="4" stroke-linejoin="round"/><circle cx="164" cy="36" r="5" fill="${s(0)}"/>
-      <path d="M88 98 L76 128 L94 146 M112 98 L122 126 L138 146" stroke="${s(4)}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 98 L76 128 L94 146 M112 98 L122 126 L138 146" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="138" y1="88" x2="156" y2="96" stroke="${s(3)}" stroke-width="6" stroke-linecap="round"/><line x1="138" y1="88" x2="156" y2="96" stroke="${c(3)}" stroke-width="3" stroke-linecap="round"/>
-    </svg>`;
-    }
-  },
-  {
-    id: 'tricera_set', name: 'Triceratops', color: '#8BB2CC', stroke: '#3B5C73',
-    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
-      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
-      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
-      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${s(5)}" stroke-width="9" stroke-linecap="round"/><path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${c(5)}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M62 88 Q98 62 132 76" stroke="${s(2)}" stroke-width="11" stroke-linecap="round"/><path d="M62 88 Q98 62 132 76" stroke="${c(2)}" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M78 82 Q82 114 90 118 M98 76 Q102 114 110 118 M118 78 Q122 112 128 116" stroke="${s(2)}" stroke-width="7" stroke-linecap="round"/><path d="M78 82 Q82 114 90 118 M98 76 Q102 114 110 118 M118 78 Q122 112 128 116" stroke="${c(2)}" stroke-width="3.5" stroke-linecap="round"/>
-      <line x1="126" y1="74" x2="144" y2="78" stroke="${s(1)}" stroke-width="11" stroke-linecap="round"/><line x1="126" y1="74" x2="144" y2="78" stroke="${c(1)}" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M136 80 L152 38 Q186 44 176 92 Z" fill="${c(0)}" stroke="${s(0)}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M168 62 L212 46 M166 78 L210 72" stroke="${s(0)}" stroke-width="7" stroke-linecap="round"/><path d="M168 62 L212 46 M166 78 L210 72" stroke="${c(0)}" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="164" cy="70" r="4.5" fill="${s(0)}"/>
-      <path d="M74 96 L70 144 M94 96 L94 144" stroke="${s(4)}" stroke-width="9" stroke-linecap="round"/><path d="M74 96 L70 144 M94 96 L94 144" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M124 96 L124 144 M142 96 L146 144" stroke="${s(3)}" stroke-width="9" stroke-linecap="round"/><path d="M124 96 L124 144 M142 96 L146 144" stroke="${c(3)}" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>`;
-    }
-  },
-  {
-    id: 'stego_set', name: 'Stegosaurus', color: '#89A87E', stroke: '#3F5C36',
-    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
-      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
-      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
-      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <polygon points="74,78 86,44 98,74" fill="${c(2)}" stroke="${s(2)}" stroke-width="3.5" stroke-linejoin="round"/>
-      <polygon points="98,72 112,34 126,70" fill="${c(2)}" stroke="${s(2)}" stroke-width="3.5" stroke-linejoin="round"/>
-      <polygon points="124,72 138,40 150,76" fill="${c(2)}" stroke="${s(2)}" stroke-width="3.5" stroke-linejoin="round"/>
-      <polygon points="50,92 58,64 68,84" fill="${c(5)}" stroke="${s(5)}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M22 92 L12 68 M34 94 L22 72" stroke="${s(5)}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M26 102 Q48 88 70 86" stroke="${s(5)}" stroke-width="11" stroke-linecap="round"/><path d="M26 102 Q48 88 70 86" stroke="${c(5)}" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M68 86 Q106 66 154 90" stroke="${s(2)}" stroke-width="11" stroke-linecap="round"/><path d="M68 86 Q106 66 154 90" stroke="${c(2)}" stroke-width="5.5" stroke-linecap="round"/>
-      <line x1="152" y1="90" x2="176" y2="104" stroke="${s(1)}" stroke-width="10" stroke-linecap="round"/><line x1="152" y1="90" x2="176" y2="104" stroke="${c(1)}" stroke-width="5" stroke-linecap="round"/>
-      <ellipse cx="188" cy="106" rx="18" ry="11" fill="${c(0)}" stroke="${s(0)}" stroke-width="4"/><circle cx="192" cy="104" r="3.5" fill="${s(0)}"/>
-      <path d="M84 96 L82 144 M104 96 L104 144" stroke="${s(4)}" stroke-width="9" stroke-linecap="round"/><path d="M84 96 L82 144 M104 96 L104 144" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M136 96 L136 144 M154 96 L156 144" stroke="${s(3)}" stroke-width="9" stroke-linecap="round"/><path d="M136 96 L136 144 M154 96 L156 144" stroke="${c(3)}" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>`;
-    }
-  },
-  {
-    id: 'ptero_set', name: 'Pteranodon', color: '#B59BC7', stroke: '#5B4270',
-    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
-      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
-      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
-      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M120 82 Q68 28 16 56 Q56 84 108 92 Z" fill="${c(3)}" stroke="${s(3)}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M120 82 Q172 28 224 56 Q184 84 132 92 Z" fill="${c(3)}" stroke="${s(3)}" stroke-width="4" stroke-linejoin="round"/>
-      <ellipse cx="120" cy="90" rx="18" ry="14" fill="${c(2)}" stroke="${s(2)}" stroke-width="4"/>
-      <line x1="120" y1="78" x2="120" y2="66" stroke="${s(1)}" stroke-width="8" stroke-linecap="round"/><line x1="120" y1="78" x2="120" y2="66" stroke="${c(1)}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M120 76 L104 36 L134 52 Z" fill="${c(0)}" stroke="${s(0)}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="120" cy="64" r="3.5" fill="${s(0)}"/>
-      <path d="M120 104 L114 118 L126 118 Z" fill="${c(5)}" stroke="${s(5)}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M120 92 L106 138 M120 92 L134 138" stroke="${s(4)}" stroke-width="7" stroke-linecap="round"/><path d="M120 92 L106 138 M120 92 L134 138" stroke="${c(4)}" stroke-width="3.5" stroke-linecap="round"/>
-    </svg>`;
-    }
-  },
-  {
-    id: 'bronto_set', name: 'Brachiosaurus', color: '#7CA89E', stroke: '#365C54',
-    bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
-      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
-      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
-      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M26 122 Q44 106 76 102" stroke="${s(5)}" stroke-width="10" stroke-linecap="round"/><path d="M26 122 Q44 106 76 102" stroke="${c(5)}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M74 102 Q104 82 134 86" stroke="${s(2)}" stroke-width="12" stroke-linecap="round"/><path d="M74 102 Q104 82 134 86" stroke="${c(2)}" stroke-width="6" stroke-linecap="round"/>
-      <path d="M88 94 Q92 120 98 124 M106 88 Q110 120 116 124 M124 88 Q128 118 134 122" stroke="${s(2)}" stroke-width="7" stroke-linecap="round"/><path d="M88 94 Q92 120 98 124 M106 88 Q110 120 116 124 M124 88 Q128 118 134 122" stroke="${c(2)}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M134 86 Q152 60 172 28" stroke="${s(1)}" stroke-width="12" stroke-linecap="round"/><path d="M134 86 Q152 60 172 28" stroke="${c(1)}" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="188" cy="26" rx="18" ry="12" fill="${c(0)}" stroke="${s(0)}" stroke-width="4"/><circle cx="192" cy="24" r="3.5" fill="${s(0)}"/>
-      <path d="M78 102 L76 148 M96 102 L96 148" stroke="${s(4)}" stroke-width="9" stroke-linecap="round"/><path d="M78 102 L76 148 M96 102 L96 148" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M128 96 L128 148 M142 96 L146 148" stroke="${s(3)}" stroke-width="9" stroke-linecap="round"/><path d="M128 96 L128 148 M142 96 L146 148" stroke="${c(3)}" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>`;
-    }
+const FOSSIL_PART_CLIPS = {
+  trex_gold:   [
+    'polygon(68% 0%, 100% 0%, 100% 42%, 68% 42%)',   // 0: Kepala
+    'polygon(58% 12%, 75% 12%, 75% 42%, 58% 42%)',  // 1: Leher
+    'polygon(32% 18%, 68% 18%, 68% 58%, 32% 58%)',  // 2: Badan
+    'polygon(62% 40%, 88% 40%, 88% 72%, 62% 72%)',  // 3: Tangan
+    'polygon(32% 52%, 66% 52%, 66% 100%, 32% 100%)',// 4: Kaki
+    'polygon(0% 18%, 36% 18%, 36% 65%, 0% 65%)'     // 5: Ekor
+  ],
+  tricera_set: [
+    'polygon(60% 0%, 100% 0%, 100% 68%, 60% 68%)',  // 0: Kepala
+    'polygon(52% 18%, 68% 18%, 68% 68%, 52% 68%)',  // 1: Leher
+    'polygon(24% 14%, 58% 14%, 58% 68%, 24% 68%)',  // 2: Badan
+    'polygon(54% 60%, 82% 60%, 82% 100%, 54% 100%)',// 3: Tangan
+    'polygon(22% 58%, 54% 58%, 54% 100%, 22% 100%)',// 4: Kaki
+    'polygon(0% 35%, 28% 35%, 28% 82%, 0% 82%)'     // 5: Ekor
+  ],
+  stego_set: [
+    'polygon(76% 32%, 100% 32%, 100% 72%, 76% 72%)',// 0: Kepala
+    'polygon(66% 32%, 82% 32%, 82% 72%, 66% 72%)',  // 1: Leher
+    'polygon(24% 0%, 72% 0%, 72% 68%, 24% 68%)',    // 2: Badan
+    'polygon(56% 60%, 82% 60%, 82% 100%, 56% 100%)',// 3: Tangan
+    'polygon(26% 60%, 56% 60%, 56% 100%, 26% 100%)',// 4: Kaki
+    'polygon(0% 24%, 28% 24%, 28% 85%, 0% 85%)'     // 5: Ekor
+  ],
+  ptero_set: [
+    'polygon(36% 0%, 70% 0%, 70% 42%, 36% 42%)',    // 0: Kepala
+    'polygon(40% 32%, 60% 32%, 60% 52%, 40% 52%)',  // 1: Leher
+    'polygon(34% 40%, 66% 40%, 66% 76%, 34% 76%)',  // 2: Badan
+    'polygon(0% 18%, 38% 18%, 38% 82%, 0% 82%), polygon(62% 18%, 100% 18%, 100% 82%, 62% 82%)', // 3: Tangan/Sayap
+    'polygon(32% 70%, 68% 70%, 68% 100%, 32% 100%)',// 4: Kaki
+    'polygon(42% 62%, 58% 62%, 58% 88%, 42% 88%)'   // 5: Ekor
+  ],
+  bronto_set: [
+    'polygon(68% 0%, 100% 0%, 100% 28%, 68% 28%)',  // 0: Kepala
+    'polygon(54% 12%, 82% 12%, 82% 58%, 54% 58%)',  // 1: Leher
+    'polygon(24% 38%, 64% 38%, 64% 72%, 24% 72%)',  // 2: Badan
+    'polygon(48% 62%, 76% 62%, 76% 100%, 48% 100%)',// 3: Tangan
+    'polygon(24% 62%, 50% 62%, 50% 100%, 24% 100%)',// 4: Kaki
+    'polygon(0% 52%, 28% 52%, 28% 95%, 0% 95%)'     // 5: Ekor
+  ]
+};
+
+function renderLayeredFossilHTML(setId, owned = null) {
+  const safe = ['trex_gold','tricera_set','stego_set','ptero_set','bronto_set'].includes(setId) ? setId : 'trex_gold';
+  const src = `./assets/fossil_${safe}.png`;
+  if (!owned || owned.length >= 6) {
+    return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center"><img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" /></div>`;
   }
+  const clips = FOSSIL_PART_CLIPS[safe] || FOSSIL_PART_CLIPS.trex_gold;
+  const overlays = owned.map(idx => {
+    const clip = clips[idx];
+    if (!clip) return '';
+    // Support dual-wing clip via two layers if comma-separated
+    return clip.split('), ').map(p => p.endsWith(')') ? p : p + ')').map(pc =>
+      `<img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:${pc};pointer-events:none" draggable="false" />`
+    ).join('');
+  }).join('');
+  return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center">` +
+    `<img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;filter:grayscale(1) contrast(0.75) opacity(0.32);pointer-events:none" draggable="false" />` +
+    `${overlays}</div>`;
+}
+
+const FOSSIL_SETS = [
+  { id: 'trex_gold',   name: 'T-Rex Emas',    color: '#E9C45A', stroke: '#8C6214', bones: ['Kepala','Leher','Badan','Tangan','Kaki','Ekor'], svg: (c, s, owned = null) => renderLayeredFossilHTML('trex_gold', owned) },
+  { id: 'tricera_set', name: 'Triceratops',   color: '#8BB2CC', stroke: '#3B5C73', bones: ['Kepala','Leher','Badan','Tangan','Kaki','Ekor'], svg: (c, s, owned = null) => renderLayeredFossilHTML('tricera_set', owned) },
+  { id: 'stego_set',   name: 'Stegosaurus',   color: '#89A87E', stroke: '#3F5C36', bones: ['Kepala','Leher','Badan','Tangan','Kaki','Ekor'], svg: (c, s, owned = null) => renderLayeredFossilHTML('stego_set', owned) },
+  { id: 'ptero_set',   name: 'Pteranodon',    color: '#B59BC7', stroke: '#5B4270', bones: ['Kepala','Leher','Badan','Tangan','Kaki','Ekor'], svg: (c, s, owned = null) => renderLayeredFossilHTML('ptero_set', owned) },
+  { id: 'bronto_set',  name: 'Brachiosaurus', color: '#7CA89E', stroke: '#365C54', bones: ['Kepala','Leher','Badan','Tangan','Kaki','Ekor'], svg: (c, s, owned = null) => renderLayeredFossilHTML('bronto_set', owned) }
 ];
 
 function fossilPartSVG(partIdx, col = '#E9C45A', st = '#8C6214', size = 40) {
