@@ -34,6 +34,13 @@ function renderTamanStage() {
   stage.style.background = `linear-gradient(180deg, ${h.sky} 0%, ${h.horizon} 62%, ${h.ground} 63%, ${h.accent} 100%)`;
   stage.innerHTML = '';
 
+  stage.onclick = e => {
+    if (e.target === stage && selectedParkUid !== null) {
+      selectedParkUid = null;
+      renderTamanStage();
+    }
+  };
+
   state.parkItems.forEach(item => {
     const el = document.createElement('div');
     el.className = 'absolute cursor-grab active:cursor-grabbing select-none';
@@ -44,15 +51,48 @@ function renderTamanStage() {
     const growth = item.kind === 'dino' ? getDinoGrowthScale(item.id) : 1;
     const totalScale = userScale * growth;
     el.style.transform = `translate(-50%, -50%) scale(${totalScale.toFixed(2)})`;
-    if (selectedParkUid === item.uid && item.kind === 'deco') {
-      el.style.filter = 'drop-shadow(0 0 4px rgba(78,115,86,0.55))';
+    const isSelDeco = selectedParkUid === item.uid && item.kind === 'deco';
+    if (isSelDeco) {
+      el.style.outline = '1.5px dashed #4E7356';
+      el.style.outlineOffset = '4px';
+      el.style.borderRadius = '8px';
+      el.style.background = 'rgba(255,254,250,0.28)';
+      el.style.zIndex = '10';
     }
     el.innerHTML = item.kind === 'dino'
       ? dinoSVG(item.id, 62, item.id === state.activeDino ? state.activeAcc : 'none')
       : decoSVG(item.id, 52);
 
+    if (isSelDeco) {
+      const handle = document.createElement('div');
+      handle.title = 'Tarik untuk mengubah ukuran';
+      handle.style.cssText = 'position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:4px;background:#4E7356;border:2px solid #FFFFFF;cursor:nwse-resize;box-shadow:0 1px 4px rgba(0,0,0,0.22);touch-action:none;';
+      handle.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const startX = ev.clientX;
+        const startY = ev.clientY;
+        const startScale = Number(item.scale) || 1;
+        const onMove = mv => {
+          const delta = ((mv.clientX - startX) + (mv.clientY - startY)) / 95;
+          item.scale = Math.max(0.55, Math.min(2.4, startScale + delta));
+          el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          saveState();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+      el.appendChild(handle);
+    }
+
     el.addEventListener('pointerdown', e => {
       e.preventDefault();
+      e.stopPropagation();
+      const changed = selectedParkUid !== item.uid;
       selectedParkUid = item.uid;
       activeParkPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activeParkPtrs.size === 1) {
@@ -65,6 +105,7 @@ function renderTamanStage() {
       }
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       sfx.pop();
+      if (changed && item.kind === 'deco') renderTamanStage();
     });
     el.addEventListener('pointermove', e => {
       if (activeParkPtrs.has(e.pointerId)) {

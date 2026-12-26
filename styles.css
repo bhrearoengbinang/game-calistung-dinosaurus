@@ -151,8 +151,8 @@ button { cursor: pointer; }
 }
 .mem-card.is-open { background: #FFFFFF; border-color: #C9A652; }
 .mem-card.is-gone { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.94); }
-.mem-face { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 600; color: var(--ink); line-height: 1.15; text-align: center; }
-.mem-face svg { width: 42px; height: 42px; }
+.mem-face { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.mem-face svg { width: 74px; height: 74px; max-width: 90%; max-height: 90%; }
 .mem-back { opacity: 0.6; }
 
 /* Museum & Reward */

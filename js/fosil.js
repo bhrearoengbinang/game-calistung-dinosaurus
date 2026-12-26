@@ -79,7 +79,7 @@ function renderFosilBoard() {
       btn.disabled = true;
     } else if (card.flipped) {
       btn.classList.add('is-open');
-      btn.innerHTML = `<div class="mem-face">${card.svg}<span>${card.name}</span></div>`;
+      btn.innerHTML = `<div class="mem-face">${card.svg}</div>`;
     } else {
       btn.innerHTML = `<div class="mem-back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 3.5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg></div>`;
     }
@@ -232,15 +232,17 @@ function renderFosilMuseum() {
           assemblyPlaced.add(bi);
           sfx.pop();
           if (assemblyPlaced.size >= 6) {
+            const completedSet = set;
             state.assembledSets = state.assembledSets || [];
             if (!state.assembledSets.includes(set.id)) state.assembledSets.push(set.id);
             if (!state.ownedDecos.includes('skeleton')) state.ownedDecos.push('skeleton');
             state.parkItems.push({ uid: Date.now(), kind: 'deco', id: 'skeleton', x: 0.72, y: 0.66 });
             sfx.hatch();
             awardCoins(3, 30);
-            showToast(`Kerangka ${set.name} selesai dirakit (+30 Koin)`);
+            assemblyPlaced = new Set();
             const nextIdx = FOSSIL_SETS.findIndex(x => !state.assembledSets.includes(x.id));
             if (nextIdx >= 0) state.fossilSetIdx = nextIdx;
+            showFossilCompleteModal(completedSet);
           }
           saveState();
           renderFosilMuseum();
@@ -263,7 +265,28 @@ function renderFosilMuseum() {
   }
 }
 
+function showFossilCompleteModal(set) {
+  const modal = document.getElementById('fossil-complete-modal');
+  const art = document.getElementById('fossil-complete-art');
+  const title = document.getElementById('fossil-complete-title');
+  const desc = document.getElementById('fossil-complete-desc');
+  if (!modal) return;
+  if (art) art.innerHTML = set.svg(set.color, set.stroke);
+  if (title) title.textContent = `Selamat! Fosil ${set.name}!`;
+  if (desc) desc.textContent = `Kamu berhasil mendapatkan dan menyusun fosil ${set.name}! Bonus +30 Koin dan sudah dipajang di Taman Dino.`;
+  modal.classList.remove('hidden');
+  showToast(`Selamat! Kamu berhasil mendapatkan fosil ${set.name} (+30 Koin)`);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const nb = document.getElementById('fosil-new-btn');
   if (nb) nb.addEventListener('click', () => { sfx.pop(); initFosilDig(true); });
+  const fClose = document.getElementById('fossil-complete-close');
+  const fTaman = document.getElementById('fossil-complete-taman');
+  const fModal = document.getElementById('fossil-complete-modal');
+  if (fClose && fModal) fClose.addEventListener('click', () => { sfx.pop(); fModal.classList.add('hidden'); initFosilDig(true); });
+  if (fTaman && fModal) fTaman.addEventListener('click', () => {
+    sfx.pop(); fModal.classList.add('hidden');
+    if (typeof switchTab === 'function') switchTab('taman');
+  });
 });
