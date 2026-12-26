@@ -1,6 +1,6 @@
 'use strict';
 // =========================================================================
-// TAB 2: BACA & TULIS (KALIMAT PENDEK 3–5 KATA + MIC SUARA + KETIK KATA)
+// TAB 2: BACA & TULIS (MIC SUARA + TULIS TANGAN KANVAS / KETIK QWERTY)
 // =========================================================================
 const BACA_SENTENCES = [
   { text: 'Dino makan daun hijau',       key: 'daun',   dino: 'bronto' },
@@ -19,14 +19,17 @@ const BACA_SENTENCES = [
 
 let bacaIdx = 0;
 let bacaPhase = 'read'; // 'read' | 'write'
+let bacaWriteMode = 'hand'; // 'hand' | 'type'
 let bacaRec = null;
 let bacaListening = false;
 let bacaTyped = '';
+let drawActive = false;
+let drawPoints = 0;
 
 function renderBacaTab() {
   const item = BACA_SENTENCES[bacaIdx % BACA_SENTENCES.length];
   const ill = document.getElementById('baca-dino-art');
-  if (ill) ill.innerHTML = dinoSVG(item.dino, 68);
+  if (ill) ill.innerHTML = dinoSVG(item.dino, 64);
   const sent = document.getElementById('baca-sentence');
   if (sent) sent.textContent = item.text;
 
@@ -38,37 +41,106 @@ function renderBacaTab() {
   const micBtn = document.getElementById('baca-mic-btn');
   if (micBtn) {
     micBtn.textContent = bacaListening ? 'Berhenti' : 'Mulai Baca (Mic)';
-    micBtn.style.background = bacaListening ? '#C9745E' : '#5C8263';
+    micBtn.style.background = bacaListening ? '#B8624C' : '#4E7356';
   }
 
   if (bacaPhase === 'write') {
     const prompt = document.getElementById('baca-write-target');
-    if (prompt) prompt.textContent = `Ketik kata: ${item.key.toUpperCase()}`;
+    const curLetter = item.key[bacaTyped.length] || '';
+    if (prompt) prompt.textContent = bacaWriteMode === 'hand'
+      ? `Tulis huruf: ${curLetter.toUpperCase()} (kata ${item.key.toUpperCase()})`
+      : `Ketik kata: ${item.key.toUpperCase()}`;
+
     const slots = document.getElementById('baca-write-slots');
     if (slots) {
       slots.innerHTML = item.key.split('').map((ch, i) => {
         const filled = bacaTyped[i] || '';
-        return `<span class="w-10 h-11 rounded-xl border-2 flex items-center justify-center text-xl font-extrabold uppercase" style="border-color:${filled ? '#5C8263' : 'var(--border)'};background:${filled ? 'rgba(110,148,117,0.2)' : 'var(--card)'}">${filled}</span>`;
+        const isCur = i === bacaTyped.length;
+        return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold uppercase" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled || (isCur ? ch : '')}</span>`;
       }).join('');
     }
-    const kb = document.getElementById('baca-kb');
-    if (kb && !kb.children.length) {
-      const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
-      kb.className = 'qwerty-wrap';
-      rows.forEach((row, rIdx) => {
-        const rEl = document.createElement('div');
-        rEl.className = `qwerty-row qwerty-row-${rIdx}`;
-        row.split('').forEach(l => {
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'game-btn qwerty-key';
-          b.textContent = l;
-          b.addEventListener('click', () => handleBacaKey(l));
-          rEl.appendChild(b);
+
+    const bHand = document.getElementById('baca-mode-hand');
+    const bType = document.getElementById('baca-mode-type');
+    if (bHand) { bHand.style.background = bacaWriteMode === 'hand' ? 'rgba(78,115,86,0.16)' : 'var(--card)'; bHand.style.borderColor = bacaWriteMode === 'hand' ? '#4E7356' : 'var(--border)'; }
+    if (bType) { bType.style.background = bacaWriteMode === 'type' ? 'rgba(78,115,86,0.16)' : 'var(--card)'; bType.style.borderColor = bacaWriteMode === 'type' ? '#4E7356' : 'var(--border)'; }
+
+    const handPanel = document.getElementById('baca-hand-panel');
+    const typePanel = document.getElementById('baca-type-panel');
+    if (handPanel) handPanel.classList.toggle('hidden', bacaWriteMode !== 'hand');
+    if (typePanel) typePanel.classList.toggle('hidden', bacaWriteMode !== 'type');
+
+    if (bacaWriteMode === 'hand') {
+      resetDrawCanvas(curLetter);
+    } else {
+      const kb = document.getElementById('baca-kb');
+      if (kb && !kb.children.length) {
+        const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+        rows.forEach((row, rIdx) => {
+          const rEl = document.createElement('div');
+          rEl.className = `qwerty-row qwerty-row-${rIdx}`;
+          row.split('').forEach(l => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'game-btn qwerty-key';
+            b.textContent = l;
+            b.addEventListener('click', () => handleBacaKey(l));
+            rEl.appendChild(b);
+          });
+          kb.appendChild(rEl);
         });
-        kb.appendChild(rEl);
-      });
+      }
     }
+  }
+}
+
+function resetDrawCanvas(letter) {
+  const c = document.getElementById('baca-draw-canvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  drawPoints = 0;
+  ctx.clearRect(0, 0, c.width, c.height);
+  // Subtle guide lines
+  ctx.fillStyle = '#FFFEFA';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = 'rgba(47,59,52,0.12)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(16, c.height * 0.5); ctx.lineTo(c.width - 16, c.height * 0.5); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(16, c.height * 0.8); ctx.lineTo(c.width - 16, c.height * 0.8); ctx.stroke();
+  ctx.setLineDash([]);
+  // Faint tracing letter watermark
+  if (letter) {
+    ctx.fillStyle = 'rgba(78,115,86,0.16)';
+    ctx.font = '600 156px Fredoka, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(letter.toUpperCase(), c.width / 2, c.height / 2 + 6);
+  }
+}
+
+function checkHandwritingDone() {
+  const fb = document.getElementById('baca-feedback');
+  if (drawPoints < 8) {
+    sfx.softNo();
+    if (fb) fb.textContent = 'Coba tebalkan hurufnya dulu di kotak tulis';
+    return;
+  }
+  const item = BACA_SENTENCES[bacaIdx % BACA_SENTENCES.length];
+  const ch = item.key[bacaTyped.length];
+  if (!ch) return;
+  bacaTyped += ch;
+  sfx.pop();
+  if (bacaTyped.length >= item.key.length) {
+    state.stats.writeCount += 1;
+    recordScore('read', true);
+    sfx.success();
+    awardCoins(1, 3);
+    if (fb) fb.textContent = `Bagus sekali. Kata "${item.key.toUpperCase()}" selesai ditulis (+3 Koin)`;
+    setTimeout(nextBacaSentence, 1000);
+  } else {
+    if (fb) fb.textContent = 'Mantap. Lanjut tulis huruf berikutnya';
+    renderBacaTab();
   }
 }
 
@@ -76,18 +148,19 @@ function stopBacaMic() {
   bacaListening = false;
   if (bacaRec) { try { bacaRec.abort(); } catch (_) {} bacaRec = null; }
   const btn = document.getElementById('baca-mic-btn');
-  if (btn) { btn.textContent = 'Mulai Baca (Mic)'; btn.style.background = '#5C8263'; }
+  if (btn) { btn.textContent = 'Mulai Baca (Mic)'; btn.style.background = '#4E7356'; }
 }
 
 function finishBacaRead() {
   stopBacaMic();
   state.stats.readCount += 1;
+  recordScore('read', true);
   sfx.success();
   awardCoins(1, 3);
   bacaPhase = 'write';
   bacaTyped = '';
   const fb = document.getElementById('baca-feedback');
-  if (fb) fb.textContent = 'Bagus! Sekarang ketik kata kuncinya untuk bonus +2 Koin!';
+  if (fb) fb.textContent = 'Bagus. Sekarang tulis hurufnya untuk bonus +3 Koin';
   renderBacaTab();
 }
 
@@ -101,13 +174,15 @@ function handleBacaKey(letter) {
     renderBacaTab();
     if (bacaTyped.length >= item.key.length) {
       state.stats.writeCount += 1;
+      recordScore('read', true);
       sfx.coin();
       awardCoins(1, 2);
       const fb = document.getElementById('baca-feedback');
-      if (fb) fb.textContent = 'Sempurna! +2 Koin! Lanjut kalimat baru...';
-      setTimeout(() => nextBacaSentence(), 1000);
+      if (fb) fb.textContent = 'Sempurna (+2 Koin). Lanjut kalimat baru';
+      setTimeout(nextBacaSentence, 1000);
     }
   } else {
+    recordScore('read', false);
     sfx.softNo();
   }
 }
@@ -118,7 +193,7 @@ function nextBacaSentence() {
   bacaPhase = 'read';
   bacaTyped = '';
   const fb = document.getElementById('baca-feedback');
-  if (fb) fb.textContent = 'Baca kalimatnya dengan keras (aplikasi tidak membacakan soal).';
+  if (fb) fb.textContent = 'Baca kalimatnya dengan keras (aplikasi tidak membacakan soal)';
   renderBacaTab();
 }
 
@@ -127,7 +202,7 @@ function startBacaMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fb = document.getElementById('baca-feedback');
   if (!SR) {
-    if (fb) fb.textContent = 'Mikrofon tidak didukung browser ini. Pakai tombol "Terbaca" ya.';
+    if (fb) fb.textContent = 'Mikrofon tidak didukung browser ini. Pakai tombol "Terbaca"';
     sfx.softNo(); return;
   }
   try {
@@ -135,7 +210,7 @@ function startBacaMic() {
     bacaRec.lang = 'id-ID';
     bacaRec.interimResults = false;
     bacaListening = true;
-    if (fb) fb.textContent = 'Mendengarkan... silakan baca kalimatnya!';
+    if (fb) fb.textContent = 'Mendengarkan... silakan baca kalimatnya';
     renderBacaTab();
     bacaRec.onresult = ev => {
       const said = ev.results[0][0].transcript.toLowerCase();
@@ -144,12 +219,13 @@ function startBacaMic() {
       if (hits >= Math.ceil(targetWords.length * 0.6)) {
         finishBacaRead();
       } else {
+        recordScore('read', false);
         sfx.softNo();
-        if (fb) fb.textContent = `Terdengar "${said}". Coba baca pelan-pelan lagi ya!`;
+        if (fb) fb.textContent = `Terdengar "${said}". Coba baca pelan-pelan lagi`;
       }
     };
     bacaRec.onerror = () => {
-      if (fb) fb.textContent = 'Suara kurang jelas / offline. Gunakan tombol "Terbaca".';
+      if (fb) fb.textContent = 'Suara kurang jelas atau offline. Gunakan tombol "Terbaca"';
       stopBacaMic();
     };
     bacaRec.onend = () => { bacaListening = false; bacaRec = null; renderBacaTab(); };
@@ -161,7 +237,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const mic = document.getElementById('baca-mic-btn');
   const ok = document.getElementById('baca-manual-ok');
   const skip = document.getElementById('baca-next-btn');
+  const mHand = document.getElementById('baca-mode-hand');
+  const mType = document.getElementById('baca-mode-type');
+  const clr = document.getElementById('baca-draw-clear');
+  const done = document.getElementById('baca-draw-done');
+  const canvas = document.getElementById('baca-draw-canvas');
+
   if (mic) mic.addEventListener('click', startBacaMic);
   if (ok) ok.addEventListener('click', finishBacaRead);
   if (skip) skip.addEventListener('click', nextBacaSentence);
+  if (mHand) mHand.addEventListener('click', () => { bacaWriteMode = 'hand'; sfx.pop(); renderBacaTab(); });
+  if (mType) mType.addEventListener('click', () => { bacaWriteMode = 'type'; sfx.pop(); renderBacaTab(); });
+  if (clr) clr.addEventListener('click', () => {
+    const item = BACA_SENTENCES[bacaIdx % BACA_SENTENCES.length];
+    sfx.pop(); resetDrawCanvas(item.key[bacaTyped.length] || '');
+  });
+  if (done) done.addEventListener('click', checkHandwritingDone);
+
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    const getPt = e => {
+      const r = canvas.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+    };
+    canvas.addEventListener('pointerdown', e => {
+      e.preventDefault(); drawActive = true;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+      const p = getPt(e);
+      ctx.strokeStyle = '#252E28'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); drawPoints += 1;
+    });
+    canvas.addEventListener('pointermove', e => {
+      if (!drawActive) return;
+      e.preventDefault();
+      const p = getPt(e);
+      ctx.lineTo(p.x, p.y); ctx.stroke(); drawPoints += 1;
+    });
+    canvas.addEventListener('pointerup', () => { drawActive = false; });
+    canvas.addEventListener('pointercancel', () => { drawActive = false; });
+  }
 });

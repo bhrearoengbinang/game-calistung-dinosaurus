@@ -1,17 +1,31 @@
 'use strict';
 // =========================================================================
-// TAB 5: MEMORI FOSIL 3×4 (COCOKKAN 2 KARTU + MUSEUM & KERANGKA EMAS)
+// TAB 5: MEMORI FOSIL 3×4 (KARTU DINO & POHON → BUKA SEMUA = 1 FOSIL!)
 // =========================================================================
-let memCards = []; // [{ uid, id, flipped, matched }]
+let memCards = []; // [{ uid, key, name, svg, flipped, matched }]
 let memOpen = [];
 let memLock = false;
 let memPairsFound = 0;
 
+function getMemThemePool() {
+  const dinoCards = DINOS.map(d => ({ key: `d_${d.id}`, name: d.name, svg: dinoSVG(d.id, 48) }));
+  const natureCards = DECOS.map(x => ({ key: `n_${x.id}`, name: x.name, svg: decoSVG(x.id, 44) }));
+  return [...dinoCards, ...natureCards];
+}
+
 function initFosilDig(forceNew = true) {
   if (forceNew || !memCards.length) {
-    const deck = [...FOSSILS, ...FOSSILS].map((f, i) => ({
+    const pool = getMemThemePool();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const chosen = pool.slice(0, 6);
+    const deck = [...chosen, ...chosen].map((item, i) => ({
       uid: i + 1,
-      id: f.id,
+      key: item.key,
+      name: item.name,
+      svg: item.svg,
       flipped: false,
       matched: false
     }));
@@ -24,7 +38,7 @@ function initFosilDig(forceNew = true) {
     memLock = false;
     memPairsFound = 0;
     const fb = document.getElementById('fosil-feedback');
-    if (fb) fb.textContent = 'Buka 2 kartu fosil yang sama untuk mengoleksinya';
+    if (fb) fb.textContent = 'Buka semua 6 pasang kartu untuk mendapatkan 1 fosil';
   }
   renderFosilBoard();
   renderFosilMuseum();
@@ -35,7 +49,6 @@ function renderFosilBoard() {
   if (!board) return;
   board.innerHTML = '';
   memCards.forEach(card => {
-    const f = FOSSILS.find(x => x.id === card.id);
     const showFace = card.flipped || card.matched;
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -43,13 +56,31 @@ function renderFosilBoard() {
     if (card.matched) btn.classList.add('is-matched');
     else if (card.flipped) btn.classList.add('is-open');
     btn.innerHTML = showFace
-      ? `<div class="mem-face">${f.svg}<span>${f.name}</span></div>`
+      ? `<div class="mem-face">${card.svg}<span>${card.name}</span></div>`
       : `<div class="mem-back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 0c0 1.8-2.5 2-2.5 3.5"/><circle cx="12" cy="16.5" r=".6" fill="currentColor"/></svg></div>`;
     btn.addEventListener('click', () => handleMemFlip(card));
     board.appendChild(btn);
   });
   const prog = document.getElementById('fosil-mem-prog');
-  if (prog) prog.textContent = `${memPairsFound} / ${FOSSILS.length} pasang`;
+  if (prog) prog.textContent = `${memPairsFound} / 6 pasang terbuka`;
+}
+
+function awardOneFossilAfterClear() {
+  const missing = FOSSILS.filter(f => !state.foundFossils.includes(f.id));
+  const prize = missing.length
+    ? missing[Math.floor(Math.random() * missing.length)]
+    : FOSSILS[Math.floor(Math.random() * FOSSILS.length)];
+  const isNew = !state.foundFossils.includes(prize.id);
+  if (isNew) state.foundFossils.push(prize.id);
+  state.stats.digCount += 1;
+  sfx.hatch();
+  awardCoins(2, isNew ? prize.reward + 6 : 10);
+  const fb = document.getElementById('fosil-feedback');
+  if (fb) fb.textContent = `Semua kartu terbuka. Selamat, kamu mendapatkan ${prize.name} (+${isNew ? prize.reward + 6 : 10} Koin)`;
+  const factEl = document.getElementById('fosil-fact');
+  if (factEl) factEl.textContent = `${prize.name}: ${prize.fact}`;
+  speak(`Selamat, kamu mendapatkan ${prize.name}`);
+  renderFosilMuseum();
 }
 
 function handleMemFlip(card) {
@@ -63,31 +94,27 @@ function handleMemFlip(card) {
   const [a, b] = memOpen;
   memOpen = [];
 
-  if (a.id === b.id) {
+  if (a.key === b.key) {
     a.matched = true;
     b.matched = true;
     memPairsFound += 1;
-    const f = FOSSILS.find(x => x.id === a.id);
-    const isNew = !state.foundFossils.includes(f.id);
-    if (isNew) state.foundFossils.push(f.id);
-    state.stats.digCount += 1;
-    sfx.hatch();
-    awardCoins(1, isNew ? f.reward : 4);
-    const fb = document.getElementById('fosil-feedback');
-    if (fb) fb.textContent = `Selamat, kamu mendapatkan ${f.name} (+${isNew ? f.reward : 4} Koin)`;
-    speak(`Selamat, kamu mendapatkan ${f.name}`);
-
-    if (memPairsFound >= FOSSILS.length) {
-      awardCoins(2, 12);
-      if (fb) fb.textContent = 'Semua pasangan terbuka! Bonus +12 Koin. Ketuk "Main Lagi" untuk papan baru.';
-    }
+    recordScore('fosil', true);
     renderFosilBoard();
-    renderFosilMuseum();
+
+    if (memPairsFound >= 6) {
+      awardOneFossilAfterClear();
+    } else {
+      sfx.coin();
+      awardCoins(0, 1);
+      const fb = document.getElementById('fosil-feedback');
+      if (fb) fb.textContent = `Cocok (${a.name}). Sisa ${6 - memPairsFound} pasang lagi untuk dapat 1 fosil`;
+    }
   } else {
     memLock = true;
+    recordScore('fosil', false);
     sfx.softNo();
     const fb = document.getElementById('fosil-feedback');
-    if (fb) fb.textContent = 'Belum sama. Coba ingat posisinya ya';
+    if (fb) fb.textContent = 'Belum sama. Coba ingat posisinya';
     setTimeout(() => {
       a.flipped = false;
       b.flipped = false;
@@ -122,7 +149,6 @@ function renderFosilMuseum() {
     grid.appendChild(box);
   });
 
-  // What next after collecting all 6 fossils: assemble Golden T-Rex Skeleton in Taman Dino!
   const nextBox = document.getElementById('fosil-reward-box');
   if (!nextBox) return;
   const allFound = FOSSILS.every(f => state.foundFossils.includes(f.id));
@@ -145,7 +171,7 @@ function renderFosilMuseum() {
       renderFosilMuseum();
     });
   } else {
-    nextBox.innerHTML = `<div class="flex items-center gap-3">${decoSVG('skeleton', 38)}<div class="text-xs"><strong>Kerangka T-Rex Emas sudah dipajang di Taman Dino.</strong> Main lagi untuk mengumpulkan bonus Koin.</div></div>`;
+    nextBox.innerHTML = `<div class="flex items-center gap-3">${decoSVG('skeleton', 38)}<div class="text-xs"><strong>Kerangka T-Rex Emas sudah dipajang di Taman Dino.</strong> Selesaikan papan 3×4 lagi untuk mengumpulkan bonus Koin.</div></div>`;
   }
 }
 

@@ -173,14 +173,43 @@ const DEFAULT_STATE = {
   fossilBonusClaimed: false,
   mathLevel: 1,
   mathStep: 0,
+  scores: {
+    read:    { ok: 0, total: 0 },
+    math:    { ok: 0, total: 0 },
+    english: { ok: 0, total: 0 },
+    fosil:   { ok: 0, total: 0 }
+  },
   stats: { readCount: 0, writeCount: 0, mathCount: 0, englishCount: 0, digCount: 0 }
 };
+
+function footprintSVG(label, isMissing = false) {
+  const fill = isMissing ? 'rgba(201,116,94,0.12)' : 'rgba(78,115,86,0.16)';
+  const stroke = isMissing ? '#B8624C' : '#4E7356';
+  const dash = isMissing ? ' stroke-dasharray="4 3"' : '';
+  return `<svg width="68" height="74" viewBox="0 0 64 70" fill="none" aria-label="${label}">
+    <ellipse cx="16" cy="20" rx="6" ry="11" transform="rotate(-18 16 20)" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>
+    <ellipse cx="32" cy="14" rx="6.5" ry="12" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>
+    <ellipse cx="48" cy="20" rx="6" ry="11" transform="rotate(18 48 20)" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>
+    <path d="M14 44 C14 31, 50 31, 50 44 C50 58, 41 64, 32 64 C23 64, 14 58, 14 44 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2"${dash}/>
+    <text x="32" y="51" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="20" font-weight="600" fill="${isMissing ? '#9E4E3A' : '#252E28'}">${label}</text>
+  </svg>`;
+}
 
 let state = loadState();
 function loadState() {
   try {
     const p = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!p) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    const baseScores = JSON.parse(JSON.stringify(DEFAULT_STATE.scores));
+    const savedScores = p.scores || {};
+    Object.keys(baseScores).forEach(k => {
+      if (savedScores[k]) {
+        baseScores[k] = {
+          ok: Number(savedScores[k].ok) || 0,
+          total: Number(savedScores[k].total) || 0
+        };
+      }
+    });
     return {
       ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
       ...p,
@@ -190,11 +219,45 @@ function loadState() {
       ownedDecos: Array.isArray(p.ownedDecos) ? p.ownedDecos : ['fern'],
       parkItems: Array.isArray(p.parkItems) ? p.parkItems : DEFAULT_STATE.parkItems.slice(),
       foundFossils: Array.isArray(p.foundFossils) ? p.foundFossils : [],
+      scores: baseScores,
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
     };
   } catch (_) {
     return JSON.parse(JSON.stringify(DEFAULT_STATE));
   }
+}
+
+function recordScore(area, isCorrect) {
+  if (!state.scores) state.scores = JSON.parse(JSON.stringify(DEFAULT_STATE.scores));
+  if (!state.scores[area]) state.scores[area] = { ok: 0, total: 0 };
+  state.scores[area].total += 1;
+  if (isCorrect) state.scores[area].ok += 1;
+  saveState();
+}
+
+function getScoreSummary() {
+  const areas = [
+    { key: 'read',    label: 'Baca & Tulis', color: '#4E7356' },
+    { key: 'math',    label: 'Hitung 1–20',  color: '#B8624C' },
+    { key: 'english', label: 'English',      color: '#4B7A9E' },
+    { key: 'fosil',   label: 'Memori Fosil', color: '#9A7222' }
+  ];
+  let sumOk = 0, sumTotal = 0;
+  const rows = areas.map(a => {
+    const s = (state.scores && state.scores[a.key]) || { ok: 0, total: 0 };
+    sumOk += s.ok; sumTotal += s.total;
+    const pct = s.total > 0 ? Math.round((s.ok / s.total) * 100) : null;
+    return { ...a, ok: s.ok, total: s.total, pct };
+  });
+  const overall = sumTotal > 0 ? Math.round((sumOk / sumTotal) * 100) : null;
+  let grade = 'Belum ada nilai';
+  if (overall !== null) {
+    if (overall >= 90) grade = 'Sangat Baik';
+    else if (overall >= 75) grade = 'Baik';
+    else if (overall >= 60) grade = 'Cukup';
+    else grade = 'Perlu Latihan';
+  }
+  return { overall, grade, sumOk, sumTotal, rows };
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}

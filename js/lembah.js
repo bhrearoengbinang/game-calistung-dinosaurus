@@ -47,12 +47,29 @@ function renderLembah() {
     grid.appendChild(card);
   });
 
-  const sr = document.getElementById('lembah-stat-read');
-  const sm = document.getElementById('lembah-stat-math');
-  const se = document.getElementById('lembah-stat-eng');
-  const sf = document.getElementById('lembah-stat-fosil');
-  if (sr) sr.textContent = `${state.stats.readCount}`;
-  if (sm) sm.textContent = `${state.stats.mathCount}`;
-  if (se) se.textContent = `${state.stats.englishCount}`;
-  if (sf) sf.textContent = `${state.foundFossils.length}/${FOSSILS.length}`;
+  const reportWrap = document.getElementById('lembah-score-report');
+  if (reportWrap && typeof getScoreSummary === 'function') {
+    const sum = getScoreSummary();
+    const overallText = sum.overall === null ? '—' : `${sum.overall}`;
+    reportWrap.innerHTML = `
+      <div class="score-summary">
+        <div class="score-overall">
+          <div class="score-big tabular-nums">${overallText}</div>
+          <div>
+            <div class="text-sm font-semibold">Nilai Keseluruhan</div>
+            <div class="text-xs muted">${sum.grade}${sum.sumTotal ? ` · ${sum.sumOk}/${sum.sumTotal} benar` : ' · Mulai bermain untuk melihat nilai'}</div>
+          </div>
+        </div>
+        <div class="score-bars">
+          ${sum.rows.map(r => `
+            <div class="score-row">
+              <div class="score-row-top">
+                <span>${r.label}</span>
+                <span class="tabular-nums">${r.pct === null ? '—' : `${r.pct}`} <span class="muted">(${r.ok}/${r.total})</span></span>
+              </div>
+              <div class="score-track"><div class="score-fill" style="width:${r.pct || 0}%;background:${r.color}"></div></div>
+            </div>`).join('')}
+        </div>
+      </div>`;
+  }
 }
