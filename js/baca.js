@@ -58,12 +58,12 @@ function renderBacaTab() {
     const formatted = formatCaseWord(item.key);
     const prompt = document.getElementById('baca-write-target');
     if (prompt) prompt.textContent = bacaWriteMode === 'hand'
-      ? (bacaShowHint ? `Tulis kata: ${formatted}` : `Tulis kata dari kalimat (${item.key.length} huruf)`)
-      : (bacaShowHint ? `Ketik kata: ${formatted}` : `Ketik kata (${item.key.length} huruf)`);
+      ? `Tulis kata: ${formatted}`
+      : `Ketik kata: ${formatted}`;
 
     const hintBtn = document.getElementById('baca-hint-btn');
     if (hintBtn) {
-      hintBtn.textContent = bacaShowHint ? 'Sembunyikan' : 'Bantuan';
+      hintBtn.textContent = bacaShowHint ? 'Sembunyikan Panduan' : 'Bantuan';
       hintBtn.style.borderColor = bacaShowHint ? '#8C6214' : 'var(--border)';
       hintBtn.style.background = bacaShowHint ? 'rgba(232,201,114,0.24)' : 'var(--card)';
     }
@@ -77,14 +77,12 @@ function renderBacaTab() {
     const slots = document.getElementById('baca-write-slots');
     if (slots) {
       if (bacaWriteMode === 'hand') {
-        const display = bacaShowHint ? formatted : '• '.repeat(item.key.length).trim();
-        slots.innerHTML = `<span class="px-4 py-1.5 rounded-xl border text-xl font-semibold" style="border-color:${bacaShowHint ? '#4E7356' : 'var(--border)'};background:${bacaShowHint ? 'rgba(78,115,86,0.12)' : 'var(--surface-2)'};letter-spacing:0.12em">${display}</span>`;
+        slots.innerHTML = `<span class="px-4 py-1.5 rounded-xl border text-xl font-semibold" style="border-color:#4E7356;background:rgba(78,115,86,0.12);letter-spacing:0.12em">${formatted}</span>`;
       } else {
         slots.innerHTML = item.key.split('').map((ch, i) => {
           const filled = bacaTyped[i] || '';
           const isCur = i === bacaTyped.length;
-          const hintCh = (bacaShowHint && isCur) ? formatCaseWord(ch) : '';
-          return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled ? formatCaseWord(filled) : hintCh}</span>`;
+          return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled ? formatCaseWord(filled) : (isCur ? formatCaseWord(ch) : '')}</span>`;
         }).join('');
       }
     }

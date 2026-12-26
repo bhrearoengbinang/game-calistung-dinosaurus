@@ -211,17 +211,20 @@ function handleHitungPick(num, btn) {
     const encSlug = encSlugs[state.mathStep === 0 ? 5 : state.mathStep] || 'daun_pakis';
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
-    hitungFallback = setTimeout(go, 5200);
+    hitungFallback = setTimeout(go, 8500);
     speak('Benar sekali!', {
       onEnd: () => {
         if (!hitungStarted || activeTab !== 'hitung') return;
-        speak(`Kamu bertemu ${encName}`, {
-          mp3: `./audio/enc/${encSlug}.mp3`,
-          onEnd: () => {
-            if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
-            hitungTimer = setTimeout(go, 600);
-          }
-        });
+        hitungTimer = setTimeout(() => {
+          if (!hitungStarted || activeTab !== 'hitung') return;
+          speak(`Kamu bertemu ${encName}`, {
+            mp3: `./audio/enc/${encSlug}.mp3`,
+            onEnd: () => {
+              if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
+              hitungTimer = setTimeout(go, 950);
+            }
+          });
+        }, 220);
       }
     });
   } else {

@@ -7,6 +7,12 @@ let memOpen = [];
 let memLock = false;
 let memPairsFound = 0;
 let assemblyPlaced = new Set();
+let lastGainedPart = -1;
+let fosilNextTimer = null;
+
+function clearFosilTimer() {
+  if (fosilNextTimer) { clearTimeout(fosilNextTimer); fosilNextTimer = null; }
+}
 
 function getCurFossilSet() {
   const idx = Math.min(FOSSIL_SETS.length - 1, Number(state.fossilSetIdx) || 0);
@@ -21,6 +27,8 @@ function getMemThemePool() {
 
 function initFosilDig(forceNew = true) {
   if (forceNew || !memCards.length) {
+    clearFosilTimer();
+    lastGainedPart = -1;
     const pool = getMemThemePool();
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -95,18 +103,37 @@ function awardBoneOnClear() {
     const pick = missingIdx[0];
     arr.push(pick);
     state.collectedBones[set.id] = arr;
+    lastGainedPart = pick;
     gainedName = `${set.bones[pick]} ${set.name}`;
     coinGain = 14;
   } else {
+    lastGainedPart = -1;
     gainedName = `Bonus Fosil ${set.name}`;
   }
   state.stats.digCount += 1;
   sfx.hatch();
   awardCoins(2, coinGain);
-  const fb = document.getElementById('fosil-feedback');
-  if (fb) fb.textContent = `Fosil terlihat penuh. Kamu mendapatkan ${gainedName} (+${coinGain} Koin)`;
-  speak('Fosil ditemukan!');
+  // Immediately re-render so the newly gained body part lights up in full color!
+  renderFosilBoard();
   renderFosilMuseum();
+  const fb = document.getElementById('fosil-feedback');
+  if (fb) fb.textContent = `Fosil ditemukan! Kamu mendapatkan ${gainedName} (+${coinGain} Koin)`;
+
+  clearFosilTimer();
+  let reshuffled = false;
+  const doReshuffle = () => {
+    if (reshuffled) return;
+    reshuffled = true;
+    clearFosilTimer();
+    if (activeTab === 'fosil') initFosilDig(true);
+  };
+  fosilNextTimer = setTimeout(doReshuffle, 4200);
+  speak('Fosil ditemukan!', {
+    onEnd: () => {
+      clearFosilTimer();
+      fosilNextTimer = setTimeout(doReshuffle, 1400);
+    }
+  });
 }
 
 function handleMemFlip(card) {
@@ -191,13 +218,15 @@ function renderFosilMuseum() {
       const box = document.createElement('button');
       box.type = 'button';
       box.className = 'museum-item';
+      const isNew = !isAssembled && bi === lastGainedPart;
       box.style.opacity = got ? '1' : '0.45';
-      box.style.borderColor = placed ? '#4E7356' : got ? '#C9A652' : 'var(--border)';
-      box.style.background = placed ? 'rgba(78,115,86,0.12)' : 'var(--surface)';
+      box.style.borderColor = isNew ? '#B8624C' : placed ? '#4E7356' : got ? '#C9A652' : 'var(--border)';
+      box.style.background = isNew ? 'rgba(233,196,90,0.34)' : placed ? 'rgba(78,115,86,0.12)' : 'var(--surface)';
+      box.style.boxShadow = isNew ? '0 0 0 2px rgba(201,116,94,0.35)' : 'none';
       const iconHtml = got
-        ? fossilPartSVG(bi, placed ? set.color : '#EFEAE1', placed ? set.stroke : '#6B5B4A', 38)
+        ? fossilPartSVG(bi, (placed || isNew) ? set.color : '#EFEAE1', (placed || isNew) ? set.stroke : '#6B5B4A', 38)
         : `<div class="museum-q" style="font-size:0.9rem;border-style:dashed">?</div>`;
-      box.innerHTML = `${iconHtml}<span class="museum-label">${bName}${placed ? ' ✓' : ''}</span>`;
+      box.innerHTML = `${iconHtml}<span class="museum-label">${bName}${isNew ? ' (BARU!)' : placed ? ' ✓' : ''}</span>`;
       if (got && !isAssembled && bones.length >= 6 && !assemblyPlaced.has(bi)) {
         box.addEventListener('click', () => {
           assemblyPlaced.add(bi);
