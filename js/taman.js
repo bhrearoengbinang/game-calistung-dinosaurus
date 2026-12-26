@@ -1,0 +1,173 @@
+'use strict';
+// =========================================================================
+// TAB 6: TAMAN DINO & TOKO KOIN (SIDE-BY-SIDE STUDIO, STRICT COIN ECONOMY)
+// =========================================================================
+let activeShopCat = 'telur'; // 'telur' | 'aksesoris' | 'dekorasi'
+let dragParkUid = null;
+
+function renderTamanTab() {
+  document.querySelectorAll('.taman-cat-btn').forEach(btn => {
+    const on = btn.dataset.tcat === activeShopCat;
+    btn.style.background = on ? 'rgba(110,148,117,0.24)' : 'var(--card)';
+    btn.style.borderColor = on ? '#5C8263' : 'var(--border)';
+  });
+  document.querySelectorAll('.taman-cat-panel').forEach(p => {
+    p.classList.toggle('hidden', p.id !== `taman-panel-${activeShopCat}`);
+  });
+  renderTamanStage();
+  renderTamanShop();
+}
+
+function renderTamanStage() {
+  const stage = document.getElementById('taman-stage');
+  if (!stage) return;
+  const h = HABITATS.find(x => x.id === state.activeHabitat) || HABITATS[0];
+  stage.style.background = `linear-gradient(180deg, ${h.sky} 0%, ${h.horizon} 62%, ${h.ground} 63%, ${h.accent} 100%)`;
+  stage.innerHTML = '';
+
+  state.parkItems.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'absolute cursor-grab active:cursor-grabbing select-none';
+    el.style.left = `${item.x * 100}%`;
+    el.style.top = `${item.y * 100}%`;
+    el.style.transform = 'translate(-50%, -50%)';
+    el.style.touchAction = 'none';
+    el.innerHTML = item.kind === 'dino'
+      ? dinoSVG(item.id, 62, item.id === state.activeDino ? state.activeAcc : 'none')
+      : decoSVG(item.id, 52);
+
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      dragParkUid = item.uid;
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      sfx.pop();
+    });
+    el.addEventListener('pointermove', e => {
+      if (dragParkUid !== item.uid) return;
+      const r = stage.getBoundingClientRect();
+      item.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+      item.y = Math.max(0.18, Math.min(0.90, (e.clientY - r.top) / r.height));
+      el.style.left = `${item.x * 100}%`;
+      el.style.top = `${item.y * 100}%`;
+    });
+    el.addEventListener('pointerup', () => {
+      if (dragParkUid === item.uid) { dragParkUid = null; saveState(); }
+    });
+    stage.appendChild(el);
+  });
+}
+
+function makeShopCard({ visual, name, cost, owned, equipped, onClick }) {
+  const wrap = document.createElement('div');
+  wrap.className = 'flex flex-col gap-1';
+  const card = document.createElement('div');
+  card.className = 'rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 text-center cursor-pointer';
+  card.style.minHeight = '82px';
+  card.style.borderColor = equipped ? '#5C8263' : 'var(--border)';
+  card.style.background = equipped ? 'rgba(110,148,117,0.16)' : 'var(--background)';
+  card.innerHTML = `${visual}<span class="text-[11px] font-bold leading-tight">${name}</span>`;
+  card.addEventListener('click', onClick);
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'w-full py-1.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1';
+  if (equipped) {
+    btn.textContent = '✓ Dipakai';
+    btn.style.borderColor = '#5C8263'; btn.style.background = 'rgba(110,148,117,0.24)'; btn.style.color = '#2E4C34';
+  } else if (owned) {
+    btn.textContent = 'Pasang / Pakai';
+    btn.style.borderColor = '#5D90B5'; btn.style.background = 'rgba(93,144,181,0.18)'; btn.style.color = '#294C66';
+  } else {
+    const can = state.coins >= cost;
+    btn.innerHTML = can ? `Beli ${cost} ${coinSVG(12)}` : `${lockSVG(12)} ${cost} ${coinSVG(12)}`;
+    btn.style.borderColor = can ? '#B88B23' : 'var(--border)';
+    btn.style.background = can ? 'rgba(233,196,90,0.34)' : 'var(--card)';
+  }
+  btn.addEventListener('click', onClick);
+  wrap.append(card, btn);
+  return wrap;
+}
+
+function renderTamanShop() {
+  const coinsLbl = document.getElementById('taman-coins-label');
+  if (coinsLbl) coinsLbl.textContent = String(state.coins);
+
+  // 1. Telur & Dino
+  const dGrid = document.getElementById('shop-dino-grid');
+  if (dGrid) {
+    dGrid.innerHTML = '';
+    DINOS.forEach(d => {
+      const owned = state.unlockAll || state.ownedDinos.includes(d.id);
+      const equipped = state.activeDino === d.id;
+      dGrid.appendChild(makeShopCard({
+        visual: owned ? dinoSVG(d.id, 46) : eggSVG(d.egg, d.spot, 44),
+        name: owned ? d.name : `Telur ${d.name}`,
+        cost: d.cost, owned, equipped,
+        onClick: () => {
+          if (!owned) {
+            if (state.coins < d.cost) { sfx.softNo(); showToast(`Butuh ${d.cost} Koin untuk menetaskan ${d.name}!`); return; }
+            state.coins -= d.cost;
+            state.ownedDinos.push(d.id);
+            state.parkItems.push({ uid: Date.now(), kind: 'dino', id: d.id, x: 0.25 + Math.random() * 0.5, y: 0.6 + Math.random() * 0.2 });
+            sfx.hatch(); showToast(`Telur ${d.name} menetas di Taman Dino!`);
+          } else sfx.pop();
+          state.activeDino = d.id;
+          saveState(); renderTamanTab();
+        }
+      }));
+    });
+  }
+
+  // 2. Aksesoris
+  const aGrid = document.getElementById('shop-acc-grid');
+  if (aGrid) {
+    aGrid.innerHTML = '';
+    ACCESSORIES.forEach(a => {
+      const owned = state.unlockAll || state.ownedAccs.includes(a.id);
+      const equipped = state.activeAcc === a.id;
+      aGrid.appendChild(makeShopCard({
+        visual: dinoSVG(state.activeDino, 46, a.id),
+        name: a.name, cost: a.cost, owned, equipped,
+        onClick: () => {
+          if (!owned) {
+            if (state.coins < a.cost) { sfx.softNo(); showToast(`Butuh ${a.cost} Koin untuk membeli ${a.name}!`); return; }
+            state.coins -= a.cost;
+            state.ownedAccs.push(a.id);
+            sfx.coin(); showToast(`${a.name} dibeli & dipakai!`);
+          } else sfx.pop();
+          state.activeAcc = a.id;
+          saveState(); renderTamanTab();
+        }
+      }));
+    });
+  }
+
+  // 3. Dekorasi Taman
+  const decoGrid = document.getElementById('shop-deco-grid');
+  if (decoGrid) {
+    decoGrid.innerHTML = '';
+    DECOS.forEach(dec => {
+      const owned = state.unlockAll || state.ownedDecos.includes(dec.id);
+      decoGrid.appendChild(makeShopCard({
+        visual: decoSVG(dec.id, 44),
+        name: dec.name, cost: dec.cost, owned, equipped: false,
+        onClick: () => {
+          if (!owned) {
+            if (state.coins < dec.cost) { sfx.softNo(); showToast(`Butuh ${dec.cost} Koin untuk membeli ${dec.name}!`); return; }
+            state.coins -= dec.cost;
+            state.ownedDecos.push(dec.id);
+            sfx.coin(); showToast(`${dec.name} ditambahkan ke Taman!`);
+          } else sfx.pop();
+          state.parkItems.push({ uid: Date.now(), kind: 'deco', id: dec.id, x: 0.2 + Math.random() * 0.6, y: 0.62 + Math.random() * 0.22 });
+          saveState(); renderTamanTab();
+        }
+      }));
+    });
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.taman-cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => { activeShopCat = btn.dataset.tcat; sfx.pop(); renderTamanTab(); });
+  });
+});

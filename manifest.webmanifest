@@ -1,0 +1,21 @@
+{
+  "name": "Lembah Dino — Game Calistung & Bahasa Inggris",
+  "short_name": "Lembah Dino",
+  "description": "Game edukasi PWA offline bertema Dinosaurus untuk usia 6–7 tahun: Baca kalimat pendek, Tulis, Hitung 1–20, Bahasa Inggris dasar, Gali Fosil, dan Taman Dino.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F1E6",
+  "theme_color": "#6E9475",
+  "lang": "id",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

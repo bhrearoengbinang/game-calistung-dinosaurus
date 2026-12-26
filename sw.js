@@ -1,0 +1,55 @@
+const CACHE_NAME = 'lembah-dino-pwa-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './styles.css',
+  './manifest.webmanifest',
+  './icons/icon.svg',
+  './fonts/fredoka-latin.woff2',
+  './js/core.js',
+  './js/lembah.js',
+  './js/baca.js',
+  './js/hitung.js',
+  './js/english.js',
+  './js/fosil.js',
+  './js/taman.js',
+  './js/init.js',
+  './audio/fx/kurang_tepat.mp3',
+  './audio/fx/benar.mp3',
+  './audio/fx/fosil.mp3',
+  './audio/op/tambah.mp3',
+  './audio/op/kurang.mp3',
+  './audio/op/samadengan.mp3'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  const isCode = e.request.mode === 'navigate' || /\.(html|js|css)(\?|$)/.test(e.request.url);
+  if (isCode) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const cp = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(e.request, cp));
+        }
+        return res;
+      }).catch(() => caches.match(e.request))
+    );
+    return;
+  }
+  e.respondWith(
+    caches.match(e.request).then(hit => hit || fetch(e.request).then(res => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const cp = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(e.request, cp));
+      }
+      return res;
+    }))
+  );
+});
