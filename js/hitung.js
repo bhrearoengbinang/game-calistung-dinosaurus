@@ -20,14 +20,22 @@ const STORY_BANK = [
   { q: 'Ptero membawa 16 buah dan memakan 9 buah. Sisa berapa buah?', a: 7, spoken: '16 kurang 9' }
 ];
 
+function getCurHabId() {
+  return state.activeHabitat || 'fern';
+}
+function getCurHabStep() {
+  state.habitatSteps = state.habitatSteps || {};
+  return Math.min(5, Math.max(0, Number(state.habitatSteps[getCurHabId()]) || 0));
+}
+function setCurHabStep(val) {
+  state.habitatSteps = state.habitatSteps || {};
+  state.habitatSteps[getCurHabId()] = val;
+  state.mathStep = val;
+}
+
 function getMathTheme() {
-  const lv = Number(state.mathLevel) || 1;
-  const themes = [
-    { name: `Level ${lv} · Padang Pakis (1–20)`,   bg: '#DCE9DB', ground: '#6E9475', accent: '#4C7053' },
-    { name: `Level ${lv} · Ngarai Merah (1–20)`,   bg: '#F0DEC9', ground: '#B86E56', accent: '#8F4E3A' },
-    { name: `Level ${lv} · Lembah Volcano (1–20)`, bg: '#E6D6CE', ground: '#735750', accent: '#C86D4E' }
-  ];
-  return themes[(lv - 1) % themes.length];
+  const h = HABITATS.find(x => x.id === getCurHabId()) || HABITATS[0];
+  return { name: `${h.name} (1–20)`, bg: h.sky, ground: h.ground, accent: h.accent };
 }
 
 function clearHitungTimers() {
@@ -54,7 +62,7 @@ const MATH_ENCOUNTERS = [
 function renderHitungStage() {
   const wrap = document.getElementById('hitung-dino-stage');
   if (!wrap) return;
-  const step = Math.min(5, Number(state.mathStep) || 0);
+  const step = getCurHabStep();
   const th = getMathTheme();
   const xStart = 11, xEnd = 87;
   const dinoPct = xStart + ((xEnd - xStart) * step) / 5;
@@ -188,27 +196,30 @@ function handleHitungPick(num, btn) {
     btn.style.borderColor = '#4E7356';
     btn.style.background = 'rgba(78,115,86,0.18)';
     state.stats.mathCount += 1;
-    state.mathStep = (Number(state.mathStep) || 0) + 1;
+    const nextStep = getCurHabStep() + 1;
     recordScore('math', true);
 
     const encNames = ['', 'Daun Pakis', 'Batu Purba', 'Pohon Pinus', 'Kolam Purba', 'Sarang Telur'];
-    const encName = encNames[state.mathStep] || 'Sarang Telur';
+    const encName = encNames[Math.min(5, nextStep)] || 'Sarang Telur';
     let bonusMsg = `Benar sekali! Kamu bertemu ${encName}! (+3 Koin)`;
-    if (state.mathStep >= 5) {
-      state.mathStep = 0;
-      state.mathLevel = (Number(state.mathLevel) || 1) + 1;
+    let encSlugIdx = Math.min(5, nextStep);
+    if (nextStep >= 5) {
+      setCurHabStep(0);
       sfx.hatch();
       awardCoins(2, 8);
-      bonusMsg = `Benar sekali! Kamu sampai di Sarang Telur dan naik Level ${state.mathLevel}! (+8 Koin)`;
+      bonusMsg = `Benar sekali! Kamu sampai di Sarang Telur dan kembali ke awal! (+8 Koin)`;
+      encSlugIdx = 5;
     } else {
+      setCurHabStep(nextStep);
       sfx.success();
       awardCoins(1, 3);
     }
+    saveState();
     renderHitungStage();
     if (fb) fb.textContent = bonusMsg;
 
     const encSlugs = ['', 'daun_pakis', 'batu_purba', 'pohon_pinus', 'kolam_purba', 'sarang_telur'];
-    const encSlug = encSlugs[state.mathStep === 0 ? 5 : state.mathStep] || 'daun_pakis';
+    const encSlug = encSlugs[encSlugIdx] || 'daun_pakis';
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
     hitungFallback = setTimeout(go, 8500);

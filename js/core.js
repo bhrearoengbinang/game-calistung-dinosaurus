@@ -31,10 +31,14 @@ function starSVG(size = 16) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0" style="vertical-align:-0.18em" aria-hidden="true">` +
     `<polygon points="12,2.5 14.9,8.4 21.4,9.3 16.7,13.9 17.8,20.4 12,17.3 6.2,20.4 7.3,13.9 2.6,9.3 9.1,8.4" fill="#E8C25B" stroke="#8F6719" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
 }
-function eggSVG(color = '#EFEAE1', spot = '#D4846A', size = 40) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" class="inline-block shrink-0" aria-hidden="true">` +
-    `<path d="M24 5 C14 5 8 18 8 29 C8 38 15 43 24 43 C33 43 40 38 40 29 C40 18 34 5 24 5 Z" fill="${color}" stroke="#2F3B34" stroke-width="2.6"/>` +
-    `<circle cx="19" cy="24" r="3.4" fill="${spot}"/><circle cx="30" cy="30" r="4" fill="${spot}"/><circle cx="24" cy="15" r="2.2" fill="${spot}"/></svg>`;
+function eggSVG(color = '#DCE9DB', spot = '#6E9475', size = 44) {
+  const map = {
+    '#DCE9DB': 'bronto', '#F4DDD5': 'trex', '#E9EEDC': 'stego', '#DCEAF2': 'tricera',
+    '#EAE2F0': 'ptero', '#EFE4D7': 'ankylo', '#D7EBE8': 'spino', '#DCE5F0': 'diplo',
+    '#EFEAE1': 'trex', '#F4EFE6': 'trex'
+  };
+  const key = map[String(color).toUpperCase()] || map[color] || 'bronto';
+  return `<img src="./assets/egg_${key}.png" alt="Telur ${key}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;pointer-events:none" draggable="false" />`;
 }
 function lockSVG(size = 15) {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0" style="vertical-align:-0.16em" aria-hidden="true">` +
@@ -59,24 +63,24 @@ const HABITATS = [
 function dinoSVG(id, size = 56, accId = 'none') {
   const safeId = ['bronto','trex','stego','tricera','ptero','ankylo','spino','diplo'].includes(id) ? id : 'bronto';
   const DINO_IMG_ANCHOR = {
-    bronto:  { hx: 76, hy: 22, bx: 68, by: 42, s: 0.9 },
-    trex:    { hx: 74, hy: 24, bx: 60, by: 44, s: 0.95 },
-    stego:   { hx: 82, hy: 50, bx: 70, by: 62, s: 0.65 },
-    tricera: { hx: 74, hy: 42, bx: 60, by: 58, s: 0.8 },
-    ptero:   { hx: 50, hy: 34, bx: 50, by: 54, s: 0.72 },
-    ankylo:  { hx: 80, hy: 46, bx: 68, by: 60, s: 0.72 },
-    spino:   { hx: 72, hy: 32, bx: 58, by: 50, s: 0.82 },
-    diplo:   { hx: 78, hy: 20, bx: 66, by: 42, s: 0.85 }
+    bronto:  { hx: 82, hy: 22, bx: 74, by: 40, s: 0.85 },
+    trex:    { hx: 76, hy: 24, bx: 68, by: 46, s: 0.90 },
+    stego:   { hx: 85, hy: 56, bx: 74, by: 64, s: 0.62 },
+    tricera: { hx: 79, hy: 44, bx: 66, by: 60, s: 0.78 },
+    ptero:   { hx: 49, hy: 33, bx: 49, by: 54, s: 0.62 },
+    ankylo:  { hx: 82, hy: 46, bx: 70, by: 62, s: 0.68 },
+    spino:   { hx: 78, hy: 32, bx: 68, by: 52, s: 0.78 },
+    diplo:   { hx: 84, hy: 22, bx: 76, by: 42, s: 0.80 }
   };
   const a = DINO_IMG_ANCHOR[safeId];
   const s = a.s;
   const accs = {
     none: '',
-    hat:     `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(0, a.hy - 12)}%;width:${Math.round(size * 0.4 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 32 20"><path d="M4 15 Q16 0 28 15 Z" fill="#D97766" stroke="#2F3B34" stroke-width="2"/><rect x="1" y="13" width="30" height="4" rx="2" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
-    glasses: `<svg style="position:absolute;left:${a.hx}%;top:${a.hy + 3}%;width:${Math.round(size * 0.34 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 12"><rect x="1" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><rect x="16" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><line x1="12" y1="6" x2="16" y2="6" stroke="#232B38" stroke-width="2"/></svg>`,
-    scarf:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by}%;width:${Math.round(size * 0.36 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 20"><rect x="2" y="4" width="22" height="7" rx="3" fill="#E6C567" stroke="#2F3B34" stroke-width="1.8"/><path d="M14 9 L23 18 L15 19 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
-    crown:   `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(0, a.hy - 13)}%;width:${Math.round(size * 0.34 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 18"><path d="M3 16 L4 4 L10 10 L14 2 L18 10 L24 4 L25 16 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="2" stroke-linejoin="round"/></svg>`,
-    amber:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by + 4}%;width:${Math.round(size * 0.24 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#E69E45" stroke="#8C5314" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="#FFF7DC"/></svg>`
+    hat:     `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(4, a.hy - 13)}%;width:${Math.round(size * 0.34 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 32 20"><path d="M4 15 Q16 0 28 15 Z" fill="#D97766" stroke="#2F3B34" stroke-width="2"/><rect x="1" y="13" width="30" height="4" rx="2" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
+    glasses: `<svg style="position:absolute;left:${a.hx}%;top:${a.hy}%;width:${Math.round(size * 0.28 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 12"><rect x="1" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><rect x="16" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><line x1="12" y1="6" x2="16" y2="6" stroke="#232B38" stroke-width="2"/></svg>`,
+    scarf:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by}%;width:${Math.round(size * 0.28 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 20"><rect x="2" y="4" width="22" height="7" rx="3" fill="#E6C567" stroke="#2F3B34" stroke-width="1.8"/><path d="M14 9 L23 18 L15 19 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
+    crown:   `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(4, a.hy - 13)}%;width:${Math.round(size * 0.30 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 18"><path d="M3 16 L4 4 L10 10 L14 2 L18 10 L24 4 L25 16 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="2" stroke-linejoin="round"/></svg>`,
+    amber:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by + 3}%;width:${Math.round(size * 0.20 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#E69E45" stroke="#8C5314" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="#FFF7DC"/></svg>`
   };
   return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex-shrink:0"><img src="./assets/dino_${safeId}.png" alt="${safeId}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" />${accs[accId] || ''}</span>`;
 }
@@ -175,21 +179,21 @@ const FOSSIL_PART_CLIPS = {
 function renderLayeredFossilHTML(setId, owned = null) {
   const safe = ['trex_gold','tricera_set','stego_set','ptero_set','bronto_set'].includes(setId) ? setId : 'trex_gold';
   const src = `./assets/fossil_${safe}.png`;
-  if (!owned || owned.length >= 6) {
+  const count = !owned ? 6 : owned.length;
+  if (count >= 6) {
     return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center"><img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" /></div>`;
   }
-  const clips = FOSSIL_PART_CLIPS[safe] || FOSSIL_PART_CLIPS.trex_gold;
-  const overlays = owned.map(idx => {
-    const clip = clips[idx];
-    if (!clip) return '';
-    // Support dual-wing clip via two layers if comma-separated
-    return clip.split('), ').map(p => p.endsWith(')') ? p : p + ')').map(pc =>
-      `<img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;clip-path:${pc};pointer-events:none" draggable="false" />`
-    ).join('');
-  }).join('');
+  const pct = Math.min(100, Math.round((count / 6) * 100));
+  const softEnd = Math.min(100, pct + 8);
+  const mask = count === 0
+    ? 'linear-gradient(to left, transparent 0%, transparent 100%)'
+    : `linear-gradient(to left, #000 0%, #000 ${pct}%, transparent ${softEnd}%)`;
   return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center">` +
-    `<img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;filter:grayscale(1) contrast(0.75) opacity(0.32);pointer-events:none" draggable="false" />` +
-    `${overlays}</div>`;
+    `<img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;filter:grayscale(1) contrast(0.8) opacity(0.3);pointer-events:none" draggable="false" />` +
+    (count > 0
+      ? `<img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-image:${mask};mask-image:${mask};pointer-events:none" draggable="false" />`
+      : '') +
+    `</div>`;
 }
 
 const FOSSIL_SETS = [
@@ -316,6 +320,7 @@ function loadState() {
       assembledSets: Array.isArray(p.assembledSets) ? p.assembledSets : [],
       dinoFed: (p.dinoFed && typeof p.dinoFed === 'object') ? p.dinoFed : {},
       incubatingEggs: Array.isArray(p.incubatingEggs) ? p.incubatingEggs : [],
+      habitatSteps: (p.habitatSteps && typeof p.habitatSteps === 'object') ? p.habitatSteps : {},
       scores: baseScores,
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
     };

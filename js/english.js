@@ -5,6 +5,9 @@
 function enIcon(inner) {
   return `<svg width="48" height="48" viewBox="0 0 48 48" fill="none" aria-hidden="true">${inner}</svg>`;
 }
+function enImg(name, size = 54) {
+  return `<img src="./assets/${name}.png" alt="${name}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;pointer-events:none" draggable="false" />`;
+}
 const EN_WORDS = [
   // Warna (6)
   { word: 'red',      id: 'Merah',       cat: 'Warna', svg: enIcon('<circle cx="24" cy="24" r="17" fill="#D97766" stroke="#2F3B34" stroke-width="2.2"/>') },
@@ -23,25 +26,25 @@ const EN_WORDS = [
   { word: 'fifteen',  id: 'Lima belas (15)',  cat: 'Angka', svg: '<div class="text-3xl font-semibold tabular-nums">15</div>' },
   { word: 'twenty',   id: 'Dua puluh (20)',   cat: 'Angka', svg: '<div class="text-3xl font-semibold tabular-nums">20</div>' },
   // Hewan (8)
-  { word: 'dinosaur', id: 'Dinosaurus', cat: 'Hewan', svg: dinoSVG('bronto', 52) },
-  { word: 'cat',      id: 'Kucing',     cat: 'Hewan', svg: enIcon('<path d="M12 20L14 10L22 17H26L34 10L36 20A13 12 0 1 1 12 20Z" fill="#E0A55F" stroke="#2F3B34" stroke-width="2"/><circle cx="20" cy="24" r="1.8" fill="#2F3B34"/><circle cx="28" cy="24" r="1.8" fill="#2F3B34"/><path d="M21 29Q24 32 27 29" stroke="#2F3B34" stroke-width="1.8" stroke-linecap="round"/>') },
-  { word: 'dog',      id: 'Anjing',     cat: 'Hewan', svg: enIcon('<ellipse cx="12" cy="24" rx="4.5" ry="9" fill="#9C846E" stroke="#2F3B34" stroke-width="1.8"/><ellipse cx="36" cy="24" rx="4.5" ry="9" fill="#9C846E" stroke="#2F3B34" stroke-width="1.8"/><circle cx="24" cy="24" r="12" fill="#D4B499" stroke="#2F3B34" stroke-width="2"/><circle cx="20" cy="22" r="1.7" fill="#2F3B34"/><circle cx="28" cy="22" r="1.7" fill="#2F3B34"/><ellipse cx="24" cy="27" rx="2.8" ry="2" fill="#2F3B34"/>') },
-  { word: 'bird',     id: 'Burung',     cat: 'Hewan', svg: enIcon('<circle cx="24" cy="25" r="12" fill="#6FA3C7" stroke="#2F3B34" stroke-width="2"/><polygon points="35,23 44,26 35,29" fill="#E8C972" stroke="#2F3B34" stroke-width="1.6"/><circle cx="28" cy="22" r="1.7" fill="#2F3B34"/><path d="M12 24Q6 18 11 14Q16 20 18 23" fill="#5D90B5" stroke="#2F3B34" stroke-width="1.6"/>') },
-  { word: 'fish',     id: 'Ikan',       cat: 'Hewan', svg: enIcon('<ellipse cx="21" cy="24" rx="13" ry="9" fill="#6FA3C7" stroke="#2F3B34" stroke-width="2"/><polygon points="33,24 43,16 43,32" fill="#E8C972" stroke="#2F3B34" stroke-width="1.8"/><circle cx="15" cy="22" r="1.8" fill="#2F3B34"/>') },
-  { word: 'frog',     id: 'Katak',      cat: 'Hewan', svg: enIcon('<circle cx="17" cy="17" r="4.5" fill="#7EA886" stroke="#2F3B34" stroke-width="1.8"/><circle cx="31" cy="17" r="4.5" fill="#7EA886" stroke="#2F3B34" stroke-width="1.8"/><ellipse cx="24" cy="28" rx="15" ry="11" fill="#7EA886" stroke="#2F3B34" stroke-width="2"/><circle cx="17" cy="17" r="1.6" fill="#2F3B34"/><circle cx="31" cy="17" r="1.6" fill="#2F3B34"/><path d="M18 30Q24 34 30 30" stroke="#2F3B34" stroke-width="1.8" stroke-linecap="round"/>') },
-  { word: 'lion',     id: 'Singa',      cat: 'Hewan', svg: enIcon('<circle cx="24" cy="24" r="17" fill="#C98A4B" stroke="#2F3B34" stroke-width="2"/><circle cx="24" cy="24" r="11" fill="#E8C972" stroke="#2F3B34" stroke-width="1.8"/><circle cx="20" cy="22" r="1.7" fill="#2F3B34"/><circle cx="28" cy="22" r="1.7" fill="#2F3B34"/><path d="M21 27Q24 30 27 27" stroke="#2F3B34" stroke-width="1.7" stroke-linecap="round"/>') },
-  { word: 'turtle',   id: 'Kura-kura',  cat: 'Hewan', svg: enIcon('<path d="M10 30A14 12 0 0 1 38 30Z" fill="#6E9475" stroke="#2F3B34" stroke-width="2.2"/><circle cx="40" cy="28" r="5" fill="#8FB594" stroke="#2F3B34" stroke-width="1.8"/><rect x="13" y="30" width="6" height="6" rx="2" fill="#8FB594" stroke="#2F3B34" stroke-width="1.6"/><rect x="29" y="30" width="6" height="6" rx="2" fill="#8FB594" stroke="#2F3B34" stroke-width="1.6"/>') },
+  { word: 'dinosaur', id: 'Dinosaurus', cat: 'Hewan', svg: dinoSVG('bronto', 56) },
+  { word: 'cat',      id: 'Kucing',     cat: 'Hewan', svg: enImg('en_cat', 54) },
+  { word: 'dog',      id: 'Anjing',     cat: 'Hewan', svg: enImg('en_dog', 54) },
+  { word: 'bird',     id: 'Burung',     cat: 'Hewan', svg: enImg('en_bird', 54) },
+  { word: 'fish',     id: 'Ikan',       cat: 'Hewan', svg: enImg('en_fish', 54) },
+  { word: 'frog',     id: 'Katak',      cat: 'Hewan', svg: enImg('en_frog', 54) },
+  { word: 'lion',     id: 'Singa',      cat: 'Hewan', svg: enImg('en_lion', 54) },
+  { word: 'turtle',   id: 'Kura-kura',  cat: 'Hewan', svg: enImg('en_turtle', 54) },
   // Objek Sehari-hari & Alam (10)
-  { word: 'book',     id: 'Buku',       cat: 'Objek', svg: enIcon('<rect x="10" y="9" width="28" height="30" rx="3" fill="#6FA3C7" stroke="#2F3B34" stroke-width="2.2"/><rect x="14" y="9" width="4" height="30" fill="#4B7A9E"/><line x1="22" y1="18" x2="33" y2="18" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/><line x1="22" y1="24" x2="33" y2="24" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>') },
-  { word: 'ball',     id: 'Bola',       cat: 'Objek', svg: enIcon('<circle cx="24" cy="24" r="16" fill="#D97766" stroke="#2F3B34" stroke-width="2.2"/><path d="M9 24Q24 14 39 24M9 24Q24 34 39 24" stroke="#FFFFFF" stroke-width="2.4"/>') },
-  { word: 'cup',      id: 'Cangkir',    cat: 'Objek', svg: enIcon('<rect x="11" y="14" width="22" height="22" rx="4" fill="#EFEAE1" stroke="#2F3B34" stroke-width="2.2"/><path d="M33 18H37A4 4 0 0 1 37 28H33" stroke="#2F3B34" stroke-width="2.2"/>') },
-  { word: 'chair',    id: 'Kursi',      cat: 'Objek', svg: enIcon('<path d="M14 10V38M34 24V38M14 24H34M14 10H30V24" stroke="#8A6852" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>') },
-  { word: 'table',    id: 'Meja',       cat: 'Objek', svg: enIcon('<rect x="7" y="16" width="34" height="6" rx="2" fill="#B58D5E" stroke="#2F3B34" stroke-width="2"/><line x1="12" y1="22" x2="12" y2="38" stroke="#8A6852" stroke-width="4" stroke-linecap="round"/><line x1="36" y1="22" x2="36" y2="38" stroke="#8A6852" stroke-width="4" stroke-linecap="round"/>') },
-  { word: 'apple',    id: 'Apel',       cat: 'Objek', svg: enIcon('<circle cx="24" cy="27" r="13" fill="#D97766" stroke="#2F3B34" stroke-width="2.2"/><line x1="24" y1="14" x2="24" y2="8" stroke="#6E5544" stroke-width="2.8" stroke-linecap="round"/><path d="M24 12Q31 7 33 13Q28 15 24 12Z" fill="#6E9475" stroke="#2F3B34" stroke-width="1.5"/>') },
-  { word: 'egg',      id: 'Telur',      cat: 'Objek', svg: eggSVG('#EFEAE1', '#C9745E', 48) },
-  { word: 'leaf',     id: 'Daun',       cat: 'Objek', svg: enIcon('<path d="M10 38Q10 12 38 10Q36 38 10 38Z" fill="#6E9475" stroke="#2F3B34" stroke-width="2.2"/><line x1="12" y1="36" x2="32" y2="16" stroke="#2F3B34" stroke-width="2"/>') },
-  { word: 'sun',      id: 'Matahari',   cat: 'Objek', svg: enIcon('<circle cx="24" cy="24" r="11" fill="#E8C972" stroke="#8C6214" stroke-width="2"/><g stroke="#E09F5A" stroke-width="2.6" stroke-linecap="round"><line x1="24" y1="4" x2="24" y2="9"/><line x1="24" y1="39" x2="24" y2="44"/><line x1="4" y1="24" x2="9" y2="24"/><line x1="39" y1="24" x2="44" y2="24"/></g>') },
-  { word: 'tree',     id: 'Pohon',      cat: 'Objek', svg: decoSVG('pine', 48) }
+  { word: 'book',     id: 'Buku',       cat: 'Objek', svg: enImg('en_book', 54) },
+  { word: 'ball',     id: 'Bola',       cat: 'Objek', svg: enImg('en_ball', 54) },
+  { word: 'cup',      id: 'Cangkir',    cat: 'Objek', svg: enImg('en_cup', 54) },
+  { word: 'chair',    id: 'Kursi',      cat: 'Objek', svg: enImg('en_chair', 54) },
+  { word: 'table',    id: 'Meja',       cat: 'Objek', svg: enImg('en_table', 54) },
+  { word: 'apple',    id: 'Apel',       cat: 'Objek', svg: enImg('en_apple', 54) },
+  { word: 'egg',      id: 'Telur',      cat: 'Objek', svg: eggSVG('#F4DDD5', '#C9745E', 54) },
+  { word: 'leaf',     id: 'Daun',       cat: 'Objek', svg: enImg('en_leaf', 54) },
+  { word: 'sun',      id: 'Matahari',   cat: 'Objek', svg: enImg('en_sun', 54) },
+  { word: 'tree',     id: 'Pohon',      cat: 'Objek', svg: decoSVG('pine', 54) }
 ];
 
 let enMode = 'learn'; // 'learn' | 'listen' | 'spell'
