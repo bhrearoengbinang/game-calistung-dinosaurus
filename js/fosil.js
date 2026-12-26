@@ -53,8 +53,10 @@ function initFosilDig(forceNew = true) {
 
 function renderFosilBoard() {
   const set = getCurFossilSet();
+  const isAssembled = (state.assembledSets || []).includes(set.id);
+  const owned = isAssembled ? [0, 1, 2, 3, 4, 5] : ((state.collectedBones && state.collectedBones[set.id]) || []);
   const bg = document.getElementById('fosil-reveal-bg');
-  if (bg) bg.innerHTML = set.svg(set.color, set.stroke);
+  if (bg) bg.innerHTML = set.svg(set.color, set.stroke, owned);
 
   const board = document.getElementById('fosil-mem-grid');
   if (!board) return;

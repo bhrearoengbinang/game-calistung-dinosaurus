@@ -20,11 +20,20 @@ const BACA_SENTENCES = [
 let bacaIdx = 0;
 let bacaPhase = 'read'; // 'read' | 'write'
 let bacaWriteMode = 'hand'; // 'hand' | 'type'
+let bacaShowHint = false;
+let bacaCaseMode = 'upper'; // 'upper' | 'lower' | 'title'
 let bacaRec = null;
 let bacaListening = false;
 let bacaTyped = '';
 let drawActive = false;
 let drawPoints = 0;
+
+function formatCaseWord(word, mode = bacaCaseMode) {
+  const s = String(word || '');
+  if (mode === 'lower') return s.toLowerCase();
+  if (mode === 'title') return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+  return s.toUpperCase();
+}
 
 function renderBacaTab() {
   const item = BACA_SENTENCES[bacaIdx % BACA_SENTENCES.length];
@@ -46,20 +55,36 @@ function renderBacaTab() {
   }
 
   if (bacaPhase === 'write') {
+    const formatted = formatCaseWord(item.key);
     const prompt = document.getElementById('baca-write-target');
     if (prompt) prompt.textContent = bacaWriteMode === 'hand'
-      ? `Tulis kata: ${item.key.toUpperCase()}`
-      : `Ketik kata: ${item.key.toUpperCase()}`;
+      ? (bacaShowHint ? `Tulis kata: ${formatted}` : `Tulis kata dari kalimat (${item.key.length} huruf)`)
+      : (bacaShowHint ? `Ketik kata: ${formatted}` : `Ketik kata (${item.key.length} huruf)`);
+
+    const hintBtn = document.getElementById('baca-hint-btn');
+    if (hintBtn) {
+      hintBtn.textContent = bacaShowHint ? 'Sembunyikan' : 'Bantuan';
+      hintBtn.style.borderColor = bacaShowHint ? '#8C6214' : 'var(--border)';
+      hintBtn.style.background = bacaShowHint ? 'rgba(232,201,114,0.24)' : 'var(--card)';
+    }
+
+    document.querySelectorAll('.baca-case-btn').forEach(cb => {
+      const on = cb.dataset.bcase === bacaCaseMode;
+      cb.style.borderColor = on ? '#4E7356' : 'var(--border)';
+      cb.style.background = on ? 'rgba(78,115,86,0.16)' : 'var(--card)';
+    });
 
     const slots = document.getElementById('baca-write-slots');
     if (slots) {
       if (bacaWriteMode === 'hand') {
-        slots.innerHTML = `<span class="px-4 py-1.5 rounded-xl border text-xl font-semibold uppercase" style="border-color:#4E7356;background:rgba(78,115,86,0.12);letter-spacing:0.14em">${item.key.toUpperCase()}</span>`;
+        const display = bacaShowHint ? formatted : '• '.repeat(item.key.length).trim();
+        slots.innerHTML = `<span class="px-4 py-1.5 rounded-xl border text-xl font-semibold" style="border-color:${bacaShowHint ? '#4E7356' : 'var(--border)'};background:${bacaShowHint ? 'rgba(78,115,86,0.12)' : 'var(--surface-2)'};letter-spacing:0.12em">${display}</span>`;
       } else {
         slots.innerHTML = item.key.split('').map((ch, i) => {
           const filled = bacaTyped[i] || '';
           const isCur = i === bacaTyped.length;
-          return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold uppercase" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled || (isCur ? ch : '')}</span>`;
+          const hintCh = (bacaShowHint && isCur) ? formatCaseWord(ch) : '';
+          return `<span class="w-10 h-11 rounded-xl border flex items-center justify-center text-xl font-semibold" style="border-color:${filled ? '#4E7356' : isCur ? '#8C6214' : 'var(--border)'};background:${filled ? 'rgba(78,115,86,0.16)' : isCur ? 'rgba(232,201,114,0.22)' : 'var(--card)'}">${filled ? formatCaseWord(filled) : hintCh}</span>`;
         }).join('');
       }
     }
@@ -113,15 +138,15 @@ function resetDrawCanvas(word) {
   ctx.beginPath(); ctx.moveTo(18, c.height * 0.5); ctx.lineTo(c.width - 18, c.height * 0.5); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(18, c.height * 0.78); ctx.lineTo(c.width - 18, c.height * 0.78); ctx.stroke();
   ctx.setLineDash([]);
-  // Faint tracing FULL WORD watermark
-  if (word) {
-    const upper = String(word).toUpperCase();
-    const fontSize = upper.length <= 4 ? 108 : upper.length === 5 ? 92 : 76;
+  // Show faint tracing FULL WORD watermark only when Bantuan is active
+  if (word && bacaShowHint) {
+    const shown = formatCaseWord(word);
+    const fontSize = shown.length <= 4 ? 108 : shown.length === 5 ? 92 : 76;
     ctx.fillStyle = 'rgba(78,115,86,0.16)';
     ctx.font = `600 ${fontSize}px Fredoka, system-ui, sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(upper, c.width / 2, c.height / 2 + 4);
+    ctx.fillText(shown, c.width / 2, c.height / 2 + 4);
   }
 }
 
@@ -252,6 +277,7 @@ function nextBacaSentence() {
   stopBacaMic();
   bacaIdx = (bacaIdx + 1) % BACA_SENTENCES.length;
   bacaPhase = 'read';
+  bacaShowHint = false;
   bacaTyped = '';
   const fb = document.getElementById('baca-feedback');
   if (fb) fb.textContent = 'Baca kalimatnya dengan keras (aplikasi tidak membacakan soal)';
@@ -307,6 +333,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (mic) mic.addEventListener('click', startBacaMic);
   if (ok) ok.addEventListener('click', finishBacaRead);
   if (skip) skip.addEventListener('click', nextBacaSentence);
+  const hintBtn = document.getElementById('baca-hint-btn');
+  if (hintBtn) hintBtn.addEventListener('click', () => {
+    bacaShowHint = !bacaShowHint;
+    sfx.pop(); renderBacaTab();
+  });
+  document.querySelectorAll('.baca-case-btn').forEach(cb => cb.addEventListener('click', () => {
+    bacaCaseMode = cb.dataset.bcase || 'upper';
+    sfx.pop(); renderBacaTab();
+  }));
   if (mHand) mHand.addEventListener('click', () => { bacaWriteMode = 'hand'; sfx.pop(); renderBacaTab(); });
   if (mType) mType.addEventListener('click', () => { bacaWriteMode = 'type'; sfx.pop(); renderBacaTab(); });
   if (clr) clr.addEventListener('click', () => {

@@ -191,13 +191,15 @@ function handleHitungPick(num, btn) {
     state.mathStep = (Number(state.mathStep) || 0) + 1;
     recordScore('math', true);
 
-    let bonusMsg = 'Benar sekali. +3 Koin';
+    const encNames = ['', 'Daun Pakis', 'Batu Purba', 'Pohon Pinus', 'Kolam Purba', 'Sarang Telur'];
+    const encName = encNames[state.mathStep] || 'Sarang Telur';
+    let bonusMsg = `Benar sekali! Kamu bertemu ${encName}! (+3 Koin)`;
     if (state.mathStep >= 5) {
       state.mathStep = 0;
       state.mathLevel = (Number(state.mathLevel) || 1) + 1;
       sfx.hatch();
       awardCoins(2, 8);
-      bonusMsg = `Naik ke Level ${state.mathLevel}. Bonus +8 Koin`;
+      bonusMsg = `Benar sekali! Kamu sampai di Sarang Telur dan naik Level ${state.mathLevel}! (+8 Koin)`;
     } else {
       sfx.success();
       awardCoins(1, 3);
@@ -205,10 +207,23 @@ function handleHitungPick(num, btn) {
     renderHitungStage();
     if (fb) fb.textContent = bonusMsg;
 
+    const encSlugs = ['', 'daun_pakis', 'batu_purba', 'pohon_pinus', 'kolam_purba', 'sarang_telur'];
+    const encSlug = encSlugs[state.mathStep === 0 ? 5 : state.mathStep] || 'daun_pakis';
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
-    hitungFallback = setTimeout(go, 3200);
-    speak('Benar sekali!', { onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 650); } });
+    hitungFallback = setTimeout(go, 5200);
+    speak('Benar sekali!', {
+      onEnd: () => {
+        if (!hitungStarted || activeTab !== 'hitung') return;
+        speak(`Kamu bertemu ${encName}`, {
+          mp3: `./audio/enc/${encSlug}.mp3`,
+          onEnd: () => {
+            if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
+            hitungTimer = setTimeout(go, 600);
+          }
+        });
+      }
+    });
   } else {
     hitungLocked = true;
     recordScore('math', false);

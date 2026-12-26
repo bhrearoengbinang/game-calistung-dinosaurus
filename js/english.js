@@ -226,6 +226,9 @@ function advanceEnOnce() {
 
 function rewardEnFood() {
   state.dinoFood = (Number(state.dinoFood) || 0) + 1;
+  state.dinoFed = state.dinoFed || {};
+  const dId = state.activeDino || 'bronto';
+  state.dinoFed[dId] = (Number(state.dinoFed[dId]) || 0) + 1;
   let bonus = '';
   if (state.dinoFood >= 5) {
     state.dinoFood = 0;
@@ -233,6 +236,7 @@ function rewardEnFood() {
     awardCoins(1, 10);
     bonus = ' · Pakan penuh! Bonus +10 Koin';
   }
+  saveState();
   renderEnFoodBar();
   return bonus;
 }

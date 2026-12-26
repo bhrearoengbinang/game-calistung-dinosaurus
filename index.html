@@ -141,10 +141,16 @@
         <div id="baca-write-panel" class="hidden space-y-3">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div id="baca-write-target" class="text-sm font-semibold"></div>
-            <div class="flex gap-1.5">
-              <button id="baca-mode-hand" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Tulis Tangan</button>
-              <button id="baca-mode-type" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Ketik QWERTY</button>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="baca-hint-btn" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Bantuan</button>
+              <button id="baca-mode-hand" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Tulis Tangan</button>
+              <button id="baca-mode-type" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Ketik QWERTY</button>
             </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <button data-bcase="upper" type="button" class="baca-case-btn game-btn px-2.5 py-1 rounded-xl border text-[11px] font-semibold">KAPITAL</button>
+            <button data-bcase="lower" type="button" class="baca-case-btn game-btn px-2.5 py-1 rounded-xl border text-[11px] font-semibold">huruf kecil</button>
+            <button data-bcase="title" type="button" class="baca-case-btn game-btn px-2.5 py-1 rounded-xl border text-[11px] font-semibold">Kapital Awal</button>
           </div>
           <div id="baca-write-slots" class="flex flex-wrap justify-center gap-2"></div>
           <div id="baca-hand-panel" class="flex flex-col items-center gap-2">
@@ -270,7 +276,7 @@
         <div class="taman-grid">
           <div class="space-y-3">
             <div id="taman-stage" class="taman-stage"></div>
-            <p class="text-xs muted text-center" style="margin:0">Geser dino dan dekorasi di dalam taman</p>
+            <p class="text-xs muted text-center" style="margin:0">Geser dino dan dekorasi · cubit (pinch) 2 jari pada dekorasi untuk memperbesar</p>
           </div>
           <div class="space-y-3">
             <div class="grid-3">

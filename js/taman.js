@@ -18,6 +18,15 @@ function renderTamanTab() {
   renderTamanShop();
 }
 
+function getDinoGrowthScale(dinoId) {
+  const fed = Number((state.dinoFed && state.dinoFed[dinoId]) || 0);
+  return Math.min(1.68, 0.88 + fed * 0.06);
+}
+
+let activeParkPtrs = new Map();
+let lastPinchDist = null;
+let selectedParkUid = null;
+
 function renderTamanStage() {
   const stage = document.getElementById('taman-stage');
   if (!stage) return;
@@ -30,19 +39,48 @@ function renderTamanStage() {
     el.className = 'absolute cursor-grab active:cursor-grabbing select-none';
     el.style.left = `${item.x * 100}%`;
     el.style.top = `${item.y * 100}%`;
-    el.style.transform = 'translate(-50%, -50%)';
     el.style.touchAction = 'none';
+    const userScale = Math.max(0.55, Math.min(2.4, Number(item.scale) || 1));
+    const growth = item.kind === 'dino' ? getDinoGrowthScale(item.id) : 1;
+    const totalScale = userScale * growth;
+    el.style.transform = `translate(-50%, -50%) scale(${totalScale.toFixed(2)})`;
+    if (selectedParkUid === item.uid && item.kind === 'deco') {
+      el.style.filter = 'drop-shadow(0 0 4px rgba(78,115,86,0.55))';
+    }
     el.innerHTML = item.kind === 'dino'
       ? dinoSVG(item.id, 62, item.id === state.activeDino ? state.activeAcc : 'none')
       : decoSVG(item.id, 52);
 
     el.addEventListener('pointerdown', e => {
       e.preventDefault();
-      dragParkUid = item.uid;
+      selectedParkUid = item.uid;
+      activeParkPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activeParkPtrs.size === 1) {
+        dragParkUid = item.uid;
+        lastPinchDist = null;
+      } else if (activeParkPtrs.size === 2) {
+        dragParkUid = null;
+        const pts = Array.from(activeParkPtrs.values());
+        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       sfx.pop();
     });
     el.addEventListener('pointermove', e => {
+      if (activeParkPtrs.has(e.pointerId)) {
+        activeParkPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (activeParkPtrs.size === 2 && selectedParkUid === item.uid && item.kind === 'deco') {
+        const pts = Array.from(activeParkPtrs.values());
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        if (lastPinchDist && dist > 8) {
+          const cur = Number(item.scale) || 1;
+          item.scale = Math.max(0.55, Math.min(2.4, cur * (dist / lastPinchDist)));
+          el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
+        }
+        lastPinchDist = dist;
+        return;
+      }
       if (dragParkUid !== item.uid) return;
       const r = stage.getBoundingClientRect();
       item.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
@@ -50,9 +88,24 @@ function renderTamanStage() {
       el.style.left = `${item.x * 100}%`;
       el.style.top = `${item.y * 100}%`;
     });
-    el.addEventListener('pointerup', () => {
-      if (dragParkUid === item.uid) { dragParkUid = null; saveState(); }
-    });
+    const endPtr = e => {
+      activeParkPtrs.delete(e.pointerId);
+      if (activeParkPtrs.size < 2) lastPinchDist = null;
+      if (dragParkUid === item.uid || activeParkPtrs.size === 0) {
+        dragParkUid = null;
+        saveState();
+      }
+    };
+    el.addEventListener('pointerup', endPtr);
+    el.addEventListener('pointercancel', endPtr);
+    el.addEventListener('wheel', e => {
+      if (item.kind !== 'deco') return;
+      e.preventDefault();
+      const cur = Number(item.scale) || 1;
+      item.scale = Math.max(0.55, Math.min(2.4, cur + (e.deltaY < 0 ? 0.12 : -0.12)));
+      el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
+      saveState();
+    }, { passive: false });
     stage.appendChild(el);
   });
 }

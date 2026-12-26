@@ -71,13 +71,25 @@ function dinoSVG(id, size = 56, accId = 'none') {
     spino:   `<path d="M16 28 Q26 6 40 28 Z" fill="#D98B68" stroke="#2F3B34" stroke-width="2.2"/><path d="M10 46 Q4 40 6 33 Q12 38 18 38 Z" fill="#5D928B" stroke="#2F3B34" stroke-width="2.2"/><path d="M18 48 V34 Q18 26 34 26 L44 19 L56 22 L56 27 L44 28 L42 36 V48 H35 V41 H25 V48 Z" fill="#5D928B" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="46" cy="23" r="1.6" fill="#2F3B34"/>`,
     diplo:   `<path d="M8 46 Q2 42 2 34 Q8 42 20 42 Z" fill="#6F8FAD" stroke="#2F3B34" stroke-width="2.2"/><path d="M18 48 V36 Q18 29 30 29 Q36 29 44 12 Q47 8 53 10 Q56 13 52 17 Q46 18 44 21 Q44 34 44 48 H37 V42 H25 V48 Z" fill="#6F8FAD" stroke="#2F3B34" stroke-width="2.4" stroke-linejoin="round"/><circle cx="50" cy="13" r="1.6" fill="#2F3B34"/>`
   };
+  const DINO_ACC_ANCHOR = {
+    bronto:  { hx: 49, hy: 15, bx: 44, by: 26, s: 1.0 },
+    trex:    { hx: 44, hy: 16, bx: 38, by: 26, s: 1.05 },
+    stego:   { hx: 51, hy: 38, bx: 44, by: 41, s: 0.72 },
+    tricera: { hx: 48, hy: 31, bx: 42, by: 38, s: 0.85 },
+    ptero:   { hx: 32, hy: 30, bx: 32, by: 36, s: 0.78 },
+    ankylo:  { hx: 53, hy: 35, bx: 45, by: 40, s: 0.78 },
+    spino:   { hx: 46, hy: 22, bx: 40, by: 30, s: 0.88 },
+    diplo:   { hx: 50, hy: 12, bx: 43, by: 24, s: 0.92 }
+  };
+  const anc = DINO_ACC_ANCHOR[id] || DINO_ACC_ANCHOR.bronto;
+  const s = anc.s;
   const accs = {
     none: '',
-    hat:     `<path d="M36 12 Q46 4 56 12 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.8"/><rect x="34" y="11" width="24" height="3" rx="1.5" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.2"/>`,
-    glasses: `<rect x="42" y="14" width="7" height="5" rx="1.5" fill="#232B38"/><rect x="50" y="14" width="7" height="5" rx="1.5" fill="#232B38"/><line x1="49" y1="16" x2="50" y2="16" stroke="#232B38" stroke-width="1.8"/>`,
-    scarf:   `<rect x="36" y="25" width="14" height="5" rx="2" fill="#E6C567" stroke="#2F3B34" stroke-width="1.5"/><path d="M46 28 L52 36 L47 37 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.4"/>`,
-    crown:   `<path d="M40 13 L41 6 L45 10 L48 4 L51 10 L55 6 L56 13 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="1.5" stroke-linejoin="round"/>`,
-    amber:   `<circle cx="43" cy="28" r="4.5" fill="#E69E45" stroke="#8C5314" stroke-width="1.6"/><circle cx="42" cy="27" r="1.2" fill="#FFF7DC"/>`
+    hat:     `<g transform="translate(${anc.hx},${anc.hy - 5 * s}) scale(${s})"><path d="M-9 2 Q0 -8 9 2 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.8"/><rect x="-11" y="1" width="22" height="3" rx="1.5" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.2"/></g>`,
+    glasses: `<g transform="translate(${anc.hx},${anc.hy}) scale(${s})"><rect x="-7.5" y="-3" width="6.5" height="5" rx="1.4" fill="#232B38"/><rect x="1" y="-3" width="6.5" height="5" rx="1.4" fill="#232B38"/><line x1="-1" y1="-0.5" x2="1" y2="-0.5" stroke="#232B38" stroke-width="1.8"/></g>`,
+    scarf:   `<g transform="translate(${anc.bx},${anc.by}) scale(${s})"><rect x="-7" y="-2.5" width="14" height="5" rx="2" fill="#E6C567" stroke="#2F3B34" stroke-width="1.5"/><path d="M2 1 L7 8 L2 9 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.3"/></g>`,
+    crown:   `<g transform="translate(${anc.hx},${anc.hy - 6 * s}) scale(${s})"><path d="M-7 2 L-6 -5 L-2 -1 L0 -7 L2 -1 L6 -5 L7 2 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="1.5" stroke-linejoin="round"/></g>`,
+    amber:   `<g transform="translate(${anc.bx},${anc.by + 2 * s}) scale(${s})"><circle cx="0" cy="0" r="4.5" fill="#E69E45" stroke="#8C5314" stroke-width="1.6"/><circle cx="-1" cy="-1" r="1.2" fill="#FFF7DC"/></g>`
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 64 60" fill="none" aria-hidden="true">${bodies[id] || bodies.bronto}${accs[accId] || ''}</svg>`;
 }
@@ -136,64 +148,93 @@ const FOSSIL_SETS = [
   {
     id: 'trex_gold', name: 'T-Rex Emas', color: '#E9C45A', stroke: '#8C6214',
     bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${st}" stroke-width="8" stroke-linecap="round"/><path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${col}" stroke-width="4" stroke-linecap="round"/>
-      <path d="M68 90 Q98 70 132 76 L146 46" stroke="${st}" stroke-width="10" stroke-linecap="round"/><path d="M68 90 Q98 70 132 76 L146 46" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M84 78 Q88 106 94 114 M102 76 Q106 108 112 114 M120 78 Q124 106 128 112" stroke="${st}" stroke-width="7" stroke-linecap="round"/><path d="M84 78 Q88 106 94 114 M102 76 Q106 108 112 114 M120 78 Q124 106 128 112" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M138 40 Q158 22 192 32 L196 46 L168 48 L190 58 L160 62 L144 52 Z" fill="${col}" stroke="${st}" stroke-width="4" stroke-linejoin="round"/><circle cx="164" cy="36" r="5" fill="${st}"/>
-      <path d="M88 98 L76 128 L94 146 M112 98 L122 126 L138 146" stroke="${st}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 98 L76 128 L94 146 M112 98 L122 126 L138 146" stroke="${col}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <line x1="138" y1="88" x2="156" y2="96" stroke="${st}" stroke-width="6" stroke-linecap="round"/><line x1="138" y1="88" x2="156" y2="96" stroke="${col}" stroke-width="3" stroke-linecap="round"/>
-    </svg>`
+    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
+      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
+      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
+      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
+      <path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${s(5)}" stroke-width="8" stroke-linecap="round"/><path d="M40 106 Q18 96 10 74 Q32 88 68 88" stroke="${c(5)}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M68 90 Q98 70 132 76" stroke="${s(2)}" stroke-width="10" stroke-linecap="round"/><path d="M68 90 Q98 70 132 76" stroke="${c(2)}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M84 78 Q88 106 94 114 M102 76 Q106 108 112 114 M120 78 Q124 106 128 112" stroke="${s(2)}" stroke-width="7" stroke-linecap="round"/><path d="M84 78 Q88 106 94 114 M102 76 Q106 108 112 114 M120 78 Q124 106 128 112" stroke="${c(2)}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M132 76 L146 46" stroke="${s(1)}" stroke-width="10" stroke-linecap="round"/><path d="M132 76 L146 46" stroke="${c(1)}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M138 40 Q158 22 192 32 L196 46 L168 48 L190 58 L160 62 L144 52 Z" fill="${c(0)}" stroke="${s(0)}" stroke-width="4" stroke-linejoin="round"/><circle cx="164" cy="36" r="5" fill="${s(0)}"/>
+      <path d="M88 98 L76 128 L94 146 M112 98 L122 126 L138 146" stroke="${s(4)}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M88 98 L76 128 L94 146 M112 98 L122 126 L138 146" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="138" y1="88" x2="156" y2="96" stroke="${s(3)}" stroke-width="6" stroke-linecap="round"/><line x1="138" y1="88" x2="156" y2="96" stroke="${c(3)}" stroke-width="3" stroke-linecap="round"/>
+    </svg>`;
+    }
   },
   {
     id: 'tricera_set', name: 'Triceratops', color: '#8BB2CC', stroke: '#3B5C73',
     bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${st}" stroke-width="9" stroke-linecap="round"/><path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M62 88 Q98 62 140 78" stroke="${st}" stroke-width="11" stroke-linecap="round"/><path d="M62 88 Q98 62 140 78" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M78 82 Q82 114 90 118 M98 76 Q102 114 110 118 M118 78 Q122 112 128 116" stroke="${st}" stroke-width="7" stroke-linecap="round"/><path d="M78 82 Q82 114 90 118 M98 76 Q102 114 110 118 M118 78 Q122 112 128 116" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M136 80 L152 38 Q186 44 176 92 Z" fill="${col}" stroke="${st}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M168 62 L212 46 M166 78 L210 72" stroke="${st}" stroke-width="7" stroke-linecap="round"/><path d="M168 62 L212 46 M166 78 L210 72" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="164" cy="70" r="4.5" fill="${st}"/>
-      <path d="M74 96 L70 144 M94 96 L94 144 M124 96 L124 144 M142 96 L146 144" stroke="${st}" stroke-width="9" stroke-linecap="round"/><path d="M74 96 L70 144 M94 96 L94 144 M124 96 L124 144 M142 96 L146 144" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>`
+    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
+      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
+      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
+      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
+      <path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${s(5)}" stroke-width="9" stroke-linecap="round"/><path d="M36 102 Q18 98 14 82 Q34 90 66 90" stroke="${c(5)}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M62 88 Q98 62 132 76" stroke="${s(2)}" stroke-width="11" stroke-linecap="round"/><path d="M62 88 Q98 62 132 76" stroke="${c(2)}" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M78 82 Q82 114 90 118 M98 76 Q102 114 110 118 M118 78 Q122 112 128 116" stroke="${s(2)}" stroke-width="7" stroke-linecap="round"/><path d="M78 82 Q82 114 90 118 M98 76 Q102 114 110 118 M118 78 Q122 112 128 116" stroke="${c(2)}" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="126" y1="74" x2="144" y2="78" stroke="${s(1)}" stroke-width="11" stroke-linecap="round"/><line x1="126" y1="74" x2="144" y2="78" stroke="${c(1)}" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M136 80 L152 38 Q186 44 176 92 Z" fill="${c(0)}" stroke="${s(0)}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M168 62 L212 46 M166 78 L210 72" stroke="${s(0)}" stroke-width="7" stroke-linecap="round"/><path d="M168 62 L212 46 M166 78 L210 72" stroke="${c(0)}" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="164" cy="70" r="4.5" fill="${s(0)}"/>
+      <path d="M74 96 L70 144 M94 96 L94 144" stroke="${s(4)}" stroke-width="9" stroke-linecap="round"/><path d="M74 96 L70 144 M94 96 L94 144" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M124 96 L124 144 M142 96 L146 144" stroke="${s(3)}" stroke-width="9" stroke-linecap="round"/><path d="M124 96 L124 144 M142 96 L146 144" stroke="${c(3)}" stroke-width="4.5" stroke-linecap="round"/>
+    </svg>`;
+    }
   },
   {
     id: 'stego_set', name: 'Stegosaurus', color: '#89A87E', stroke: '#3F5C36',
     bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <polygon points="74,78 86,44 98,74" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
-      <polygon points="98,72 112,34 126,70" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
-      <polygon points="124,72 138,40 150,76" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
-      <polygon points="50,92 58,64 68,84" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M22 92 L12 68 M34 94 L22 72" stroke="${st}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M26 102 Q90 60 174 102" stroke="${st}" stroke-width="11" stroke-linecap="round"/><path d="M26 102 Q90 60 174 102" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/>
-      <ellipse cx="188" cy="106" rx="18" ry="11" fill="${col}" stroke="${st}" stroke-width="4"/><circle cx="192" cy="104" r="3.5" fill="${st}"/>
-      <path d="M84 96 L82 144 M104 96 L104 144 M136 96 L136 144 M154 96 L156 144" stroke="${st}" stroke-width="9" stroke-linecap="round"/><path d="M84 96 L82 144 M104 96 L104 144 M136 96 L136 144 M154 96 L156 144" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>`
+    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
+      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
+      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
+      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
+      <polygon points="74,78 86,44 98,74" fill="${c(2)}" stroke="${s(2)}" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon points="98,72 112,34 126,70" fill="${c(2)}" stroke="${s(2)}" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon points="124,72 138,40 150,76" fill="${c(2)}" stroke="${s(2)}" stroke-width="3.5" stroke-linejoin="round"/>
+      <polygon points="50,92 58,64 68,84" fill="${c(5)}" stroke="${s(5)}" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M22 92 L12 68 M34 94 L22 72" stroke="${s(5)}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M26 102 Q48 88 70 86" stroke="${s(5)}" stroke-width="11" stroke-linecap="round"/><path d="M26 102 Q48 88 70 86" stroke="${c(5)}" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M68 86 Q106 66 154 90" stroke="${s(2)}" stroke-width="11" stroke-linecap="round"/><path d="M68 86 Q106 66 154 90" stroke="${c(2)}" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="152" y1="90" x2="176" y2="104" stroke="${s(1)}" stroke-width="10" stroke-linecap="round"/><line x1="152" y1="90" x2="176" y2="104" stroke="${c(1)}" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="188" cy="106" rx="18" ry="11" fill="${c(0)}" stroke="${s(0)}" stroke-width="4"/><circle cx="192" cy="104" r="3.5" fill="${s(0)}"/>
+      <path d="M84 96 L82 144 M104 96 L104 144" stroke="${s(4)}" stroke-width="9" stroke-linecap="round"/><path d="M84 96 L82 144 M104 96 L104 144" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M136 96 L136 144 M154 96 L156 144" stroke="${s(3)}" stroke-width="9" stroke-linecap="round"/><path d="M136 96 L136 144 M154 96 L156 144" stroke="${c(3)}" stroke-width="4.5" stroke-linecap="round"/>
+    </svg>`;
+    }
   },
   {
     id: 'ptero_set', name: 'Pteranodon', color: '#B59BC7', stroke: '#5B4270',
     bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M120 82 Q68 28 16 56 Q56 84 108 92 Z" fill="${col}" stroke="${st}" stroke-width="4" stroke-linejoin="round"/>
-      <path d="M120 82 Q172 28 224 56 Q184 84 132 92 Z" fill="${col}" stroke="${st}" stroke-width="4" stroke-linejoin="round"/>
-      <ellipse cx="120" cy="90" rx="18" ry="14" fill="${col}" stroke="${st}" stroke-width="4"/>
-      <path d="M120 76 L104 36 L134 52 Z" fill="${col}" stroke="${st}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M120 92 L106 138 M120 92 L134 138" stroke="${st}" stroke-width="7" stroke-linecap="round"/><path d="M120 92 L106 138 M120 92 L134 138" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="120" cy="86" r="4" fill="${st}"/>
-    </svg>`
+    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
+      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
+      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
+      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
+      <path d="M120 82 Q68 28 16 56 Q56 84 108 92 Z" fill="${c(3)}" stroke="${s(3)}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M120 82 Q172 28 224 56 Q184 84 132 92 Z" fill="${c(3)}" stroke="${s(3)}" stroke-width="4" stroke-linejoin="round"/>
+      <ellipse cx="120" cy="90" rx="18" ry="14" fill="${c(2)}" stroke="${s(2)}" stroke-width="4"/>
+      <line x1="120" y1="78" x2="120" y2="66" stroke="${s(1)}" stroke-width="8" stroke-linecap="round"/><line x1="120" y1="78" x2="120" y2="66" stroke="${c(1)}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M120 76 L104 36 L134 52 Z" fill="${c(0)}" stroke="${s(0)}" stroke-width="3.5" stroke-linejoin="round"/><circle cx="120" cy="64" r="3.5" fill="${s(0)}"/>
+      <path d="M120 104 L114 118 L126 118 Z" fill="${c(5)}" stroke="${s(5)}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M120 92 L106 138 M120 92 L134 138" stroke="${s(4)}" stroke-width="7" stroke-linecap="round"/><path d="M120 92 L106 138 M120 92 L134 138" stroke="${c(4)}" stroke-width="3.5" stroke-linecap="round"/>
+    </svg>`;
+    }
   },
   {
     id: 'bronto_set', name: 'Brachiosaurus', color: '#7CA89E', stroke: '#365C54',
     bones: ['Kepala', 'Leher', 'Badan', 'Tangan', 'Kaki', 'Ekor'],
-    svg: (col = '#EFEAE1', st = '#3B352D') => `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
-      <path d="M26 122 Q44 106 76 102" stroke="${st}" stroke-width="10" stroke-linecap="round"/><path d="M26 122 Q44 106 76 102" stroke="${col}" stroke-width="5" stroke-linecap="round"/>
-      <path d="M74 102 Q104 82 134 86 Q152 60 172 28" stroke="${st}" stroke-width="12" stroke-linecap="round"/><path d="M74 102 Q104 82 134 86 Q152 60 172 28" stroke="${col}" stroke-width="6" stroke-linecap="round"/>
-      <ellipse cx="188" cy="26" rx="18" ry="12" fill="${col}" stroke="${st}" stroke-width="4"/><circle cx="192" cy="24" r="3.5" fill="${st}"/>
-      <path d="M88 94 Q92 120 98 124 M106 88 Q110 120 116 124 M124 88 Q128 118 134 122" stroke="${st}" stroke-width="7" stroke-linecap="round"/><path d="M88 94 Q92 120 98 124 M106 88 Q110 120 116 124 M124 88 Q128 118 134 122" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M78 102 L76 148 M96 102 L96 148 M128 96 L128 148 M142 96 L146 148" stroke="${st}" stroke-width="9" stroke-linecap="round"/><path d="M78 102 L76 148 M96 102 L96 148 M128 96 L128 148 M142 96 L146 148" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>
-    </svg>`
+    svg: (col = '#EFEAE1', st = '#3B352D', owned = null) => {
+      const c = i => (!owned || owned.includes(i)) ? col : '#D8D3C8';
+      const s = i => (!owned || owned.includes(i)) ? st : '#969084';
+      return `<svg viewBox="0 0 240 160" class="w-full h-full" fill="none" aria-hidden="true">
+      <path d="M26 122 Q44 106 76 102" stroke="${s(5)}" stroke-width="10" stroke-linecap="round"/><path d="M26 122 Q44 106 76 102" stroke="${c(5)}" stroke-width="5" stroke-linecap="round"/>
+      <path d="M74 102 Q104 82 134 86" stroke="${s(2)}" stroke-width="12" stroke-linecap="round"/><path d="M74 102 Q104 82 134 86" stroke="${c(2)}" stroke-width="6" stroke-linecap="round"/>
+      <path d="M88 94 Q92 120 98 124 M106 88 Q110 120 116 124 M124 88 Q128 118 134 122" stroke="${s(2)}" stroke-width="7" stroke-linecap="round"/><path d="M88 94 Q92 120 98 124 M106 88 Q110 120 116 124 M124 88 Q128 118 134 122" stroke="${c(2)}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M134 86 Q152 60 172 28" stroke="${s(1)}" stroke-width="12" stroke-linecap="round"/><path d="M134 86 Q152 60 172 28" stroke="${c(1)}" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="188" cy="26" rx="18" ry="12" fill="${c(0)}" stroke="${s(0)}" stroke-width="4"/><circle cx="192" cy="24" r="3.5" fill="${s(0)}"/>
+      <path d="M78 102 L76 148 M96 102 L96 148" stroke="${s(4)}" stroke-width="9" stroke-linecap="round"/><path d="M78 102 L76 148 M96 102 L96 148" stroke="${c(4)}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M128 96 L128 148 M142 96 L146 148" stroke="${s(3)}" stroke-width="9" stroke-linecap="round"/><path d="M128 96 L128 148 M142 96 L146 148" stroke="${c(3)}" stroke-width="4.5" stroke-linecap="round"/>
+    </svg>`;
+    }
   }
 ];
 
@@ -258,6 +299,7 @@ const DEFAULT_STATE = {
   collectedBones: {},
   assembledSets: [],
   dinoFood: 0,
+  dinoFed: {},
   eggWarmth: 0,
   incubatingEggs: [],
   mathLevel: 1,
@@ -310,6 +352,7 @@ function loadState() {
       foundFossils: Array.isArray(p.foundFossils) ? p.foundFossils : [],
       collectedBones: (p.collectedBones && typeof p.collectedBones === 'object') ? p.collectedBones : {},
       assembledSets: Array.isArray(p.assembledSets) ? p.assembledSets : [],
+      dinoFed: (p.dinoFed && typeof p.dinoFed === 'object') ? p.dinoFed : {},
       incubatingEggs: Array.isArray(p.incubatingEggs) ? p.incubatingEggs : [],
       scores: baseScores,
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
