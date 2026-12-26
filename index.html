@@ -133,6 +133,7 @@
           <div id="baca-dino-art"></div>
           <div id="baca-sentence" class="text-2xl font-semibold text-center"></div>
         </div>
+        <div id="baca-egg-bar" class="reward-box"></div>
         <div id="baca-read-panel" class="flex flex-wrap items-center gap-2">
           <button id="baca-mic-btn" type="button" class="btn-primary" style="flex:1">Mulai Baca (Mic)</button>
           <button id="baca-manual-ok" type="button" class="game-btn py-2.5 px-4 rounded-xl border text-sm font-semibold" style="background:rgba(232,201,114,0.22)">Terbaca (Pendamping)</button>
@@ -198,6 +199,7 @@
           </div>
           <button id="en-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Listen (EN)</button>
         </div>
+        <div id="en-dino-bar" class="reward-box"></div>
         <div class="flex flex-wrap gap-1.5">
           <button data-encat="Semua" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Semua (32)</button>
           <button data-encat="Warna" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Warna</button>
@@ -221,27 +223,29 @@
       </div>
     </section>
 
-    <!-- TAB 5: MEMORI FOSIL 3×4 -->
+    <!-- TAB 5: MEMORI FOSIL 3×4 (REVEAL DI BELAKANG KARTU + 5 SET) -->
     <section id="tab-fosil" class="tab-panel hidden space-y-3">
       <div class="game-card space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-lg font-semibold" style="margin:0">Memori Fosil 3×4</h2>
-            <div id="fosil-mem-prog" class="text-xs muted tabular-nums">0 / 6 pasang terbuka</div>
+            <div id="fosil-mem-prog" class="text-xs muted tabular-nums">Set 1/5 · 0/6 pasang terbuka</div>
           </div>
-          <button id="fosil-new-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Main Lagi</button>
+          <button id="fosil-new-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Acak Ulang</button>
         </div>
-        <div id="fosil-mem-grid" class="mem-grid"></div>
-        <p id="fosil-feedback" class="feedback-line">Buka semua 6 pasang kartu untuk mendapatkan 1 fosil</p>
+        <div class="mem-stage">
+          <div id="fosil-reveal-bg" class="mem-reveal-bg"></div>
+          <div id="fosil-mem-grid" class="mem-grid mem-overlay"></div>
+        </div>
+        <p id="fosil-feedback" class="feedback-line">Buka semua kartu untuk menyingkap fosil di belakangnya</p>
       </div>
 
       <div class="game-card space-y-3">
         <div class="flex items-center justify-between flex-wrap gap-2">
-          <h3 class="text-sm font-semibold" style="margin:0">Museum Koleksi Fosil</h3>
-          <span class="text-xs muted">Ketuk fosil yang sudah terbuka untuk melihat faktanya</span>
+          <h3 class="text-sm font-semibold" style="margin:0">5 Set Koleksi &amp; Rakit Kerangka</h3>
         </div>
+        <div id="fosil-set-tabs" class="flex flex-wrap gap-1.5"></div>
         <div id="fosil-museum-grid" class="museum-grid"></div>
-        <p id="fosil-fact" class="text-xs muted text-center" style="margin:4px 0 0"></p>
         <div id="fosil-reward-box" class="reward-box"></div>
       </div>
     </section>

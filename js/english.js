@@ -76,6 +76,7 @@ function renderEnglishTab() {
   });
   if (!enTarget) newEnglishWord(false);
   else drawEnglishPanel();
+  renderEnFoodBar();
 }
 
 function newEnglishWord(shouldSpeak = true) {
@@ -153,6 +154,24 @@ function drawEnglishPanel() {
   }
 }
 
+function renderEnFoodBar() {
+  const wrap = document.getElementById('en-dino-bar');
+  if (!wrap) return;
+  const f = Math.min(5, Number(state.dinoFood) || 0);
+  const d = DINOS.find(x => x.id === state.activeDino) || DINOS[0];
+  wrap.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="flex-shrink:0">${dinoSVG(d.id, 44, state.activeAcc)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">
+          <span>Pakan ${d.name} (Jawab benar = +1 daun)</span>
+          <span class="tabular-nums">${f}/5</span>
+        </div>
+        <div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${f * 20}%;background:#4E7356"></div></div>
+      </div>
+    </div>`;
+}
+
 function advanceEnOnce() {
   let done = false;
   return () => {
@@ -161,6 +180,19 @@ function advanceEnOnce() {
     clearEnTimers();
     if (activeTab === 'english') newEnglishWord(true);
   };
+}
+
+function rewardEnFood() {
+  state.dinoFood = (Number(state.dinoFood) || 0) + 1;
+  let bonus = '';
+  if (state.dinoFood >= 5) {
+    state.dinoFood = 0;
+    sfx.hatch();
+    awardCoins(1, 10);
+    bonus = ' · Pakan penuh! Bonus +10 Koin';
+  }
+  renderEnFoodBar();
+  return bonus;
 }
 
 function handleEnPick(opt, btn) {
@@ -174,7 +206,8 @@ function handleEnPick(opt, btn) {
     recordScore('english', true);
     sfx.success();
     awardCoins(1, 3);
-    if (fb) fb.textContent = `Benar sekali. "${enTarget.word}" = ${enTarget.id} (+3 Koin)`;
+    const bonus = rewardEnFood();
+    if (fb) fb.textContent = `Benar sekali. "${enTarget.word}" = ${enTarget.id} (+3 Koin)${bonus}`;
     const go = advanceEnOnce();
     enFallbackTimer = setTimeout(go, 3200);
     speak('Benar sekali!', { onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
@@ -205,8 +238,9 @@ function handleEnSpell(ch, idx) {
       recordScore('english', true);
       sfx.success();
       awardCoins(1, 4);
+      const bonus = rewardEnFood();
       const fb = document.getElementById('en-feedback');
-      if (fb) fb.textContent = `Hebat. "${enTarget.word.toUpperCase()}" (+4 Koin)`;
+      if (fb) fb.textContent = `Hebat. "${enTarget.word.toUpperCase()}" (+4 Koin)${bonus}`;
       const go = advanceEnOnce();
       enFallbackTimer = setTimeout(go, 3200);
       speak(enTarget.word, { lang: 'en-US', onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });

@@ -32,6 +32,7 @@ function renderBacaTab() {
   if (ill) ill.innerHTML = dinoSVG(item.dino, 64);
   const sent = document.getElementById('baca-sentence');
   if (sent) sent.textContent = item.text;
+  renderBacaEggBar();
 
   const readBox = document.getElementById('baca-read-panel');
   const writeBox = document.getElementById('baca-write-panel');
@@ -151,16 +152,48 @@ function stopBacaMic() {
   if (btn) { btn.textContent = 'Mulai Baca (Mic)'; btn.style.background = '#4E7356'; }
 }
 
+function renderBacaEggBar() {
+  const wrap = document.getElementById('baca-egg-bar');
+  if (!wrap) return;
+  const w = Math.min(3, Number(state.eggWarmth) || 0);
+  const spot = w === 0 ? '#D4846A' : w === 1 ? '#C9745E' : '#9E4E3A';
+  wrap.innerHTML = `
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="flex-shrink:0">${eggSVG('#F4EFE6', spot, 40)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">
+          <span>Inkubator Telur (Baca &amp; tulis untuk menghangatkan)</span>
+          <span class="tabular-nums">${w}/3</span>
+        </div>
+        <div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${Math.round((w / 3) * 100)}%;background:#C9745E"></div></div>
+      </div>
+    </div>`;
+}
+
+function warmEggStep() {
+  state.eggWarmth = (Number(state.eggWarmth) || 0) + 1;
+  let msg = '';
+  if (state.eggWarmth >= 3) {
+    state.eggWarmth = 0;
+    sfx.hatch();
+    awardCoins(1, 10);
+    msg = ' · Telur menetas hangat! Bonus +10 Koin';
+  }
+  renderBacaEggBar();
+  return msg;
+}
+
 function finishBacaRead() {
   stopBacaMic();
   state.stats.readCount += 1;
   recordScore('read', true);
   sfx.success();
   awardCoins(1, 3);
+  const eggMsg = warmEggStep();
   bacaPhase = 'write';
   bacaTyped = '';
   const fb = document.getElementById('baca-feedback');
-  if (fb) fb.textContent = 'Bagus. Sekarang tulis hurufnya untuk bonus +3 Koin';
+  if (fb) fb.textContent = `Bagus. Sekarang tulis hurufnya untuk bonus +3 Koin${eggMsg}`;
   renderBacaTab();
 }
 

@@ -137,17 +137,19 @@ button { cursor: pointer; }
 /* Hitung Progressive Stage */
 .hitung-stage { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
 
-/* 3x4 Fossil Memory Grid */
-.mem-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 520px; margin: 0 auto; width: 100%; }
+/* 3x4 Fossil Memory Reveal Stage */
+.mem-stage { position: relative; max-width: 520px; margin: 0 auto; width: 100%; border-radius: 16px; border: 1px solid var(--line); background: #F0ECE0; padding: 10px; overflow: hidden; }
+.mem-reveal-bg { position: absolute; inset: 10px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 1; }
+.mem-grid { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
 @media (min-width: 640px) { .mem-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .mem-card {
-  height: 104px; border-radius: 12px; border: 1.5px solid var(--line);
+  height: 104px; border-radius: 12px; border: 1.5px solid var(--line-strong);
   background: var(--surface-2); color: var(--ink-2);
   display: flex; align-items: center; justify-content: center; padding: 8px;
-  transition: background-color 140ms var(--ease), border-color 140ms var(--ease), transform 120ms var(--ease);
+  transition: background-color 180ms var(--ease), border-color 180ms var(--ease), opacity 260ms var(--ease), transform 180ms var(--ease);
 }
 .mem-card.is-open { background: #FFFFFF; border-color: #C9A652; }
-.mem-card.is-matched { background: rgba(78, 115, 86, 0.12); border-color: var(--accent); }
+.mem-card.is-gone { opacity: 0; visibility: hidden; pointer-events: none; transform: scale(0.92); }
 .mem-face { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.68rem; font-weight: 600; color: var(--ink); line-height: 1.15; text-align: center; }
 .mem-face svg { width: 42px; height: 42px; }
 .mem-back { opacity: 0.65; }
