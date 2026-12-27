@@ -56,7 +56,12 @@ const MATH_ENCOUNTERS = [
   { id: 'rock', label: 'Ketemu Batu Purba!', svg: () => decoSVG('rock', 28) },
   { id: 'pine', label: 'Ketemu Pohon Pinus!', svg: () => decoSVG('pine', 30) },
   { id: 'pond', label: 'Ketemu Kolam Purba!', svg: () => decoSVG('pond', 30) },
-  { id: 'nest', label: 'Sampai di Sarang!', svg: () => eggSVG('#EFEAE1', '#C9745E', 34) }
+  { id: 'secret', label: 'Hewan Rahasia!', svg: () => {
+      const sec = getSecretByHabitat(getCurHabId());
+      const owned = (state.ownedSecrets || []).includes(sec.id);
+      return secretAnimalSVG(sec.id, 38, !owned);
+    }
+  }
 ];
 
 function renderHitungStage() {
@@ -64,9 +69,11 @@ function renderHitungStage() {
   if (!wrap) return;
   const step = getCurHabStep();
   const th = getMathTheme();
+  const sec = getSecretByHabitat(getCurHabId());
   const xStart = 11, xEnd = 87;
   const dinoPct = xStart + ((xEnd - xStart) * step) / 5;
   const enc = MATH_ENCOUNTERS[step] || MATH_ENCOUNTERS[0];
+  const bubbleText = step === 5 ? `Ketemu ${sec.name}!` : enc.label;
 
   const backdrop = `<svg viewBox="0 0 600 96" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
     <path d="M0 70 Q90 36 190 66 Q300 28 420 64 Q515 38 600 62 V96 H0 Z" fill="${th.ground}" opacity="0.22"/>
@@ -82,13 +89,13 @@ function renderHitungStage() {
     const isCurrent = i === step && i > 0;
     const eItem = MATH_ENCOUNTERS[i];
     const iconHtml = i > 0
-      ? `<div style="position:absolute;left:${px}%;bottom:30px;transform:translateX(-50%) scale(${isCurrent ? 1.18 : 0.92});opacity:${active ? 1 : 0.55};transition:transform 0.28s var(--ease),opacity 0.28s var(--ease);pointer-events:none">${eItem.svg()}</div>`
+      ? `<div style="position:absolute;left:${px}%;bottom:30px;transform:translateX(-50%) scale(${isCurrent ? 1.18 : 0.92});opacity:${active ? 1 : (i === 5 ? 0.9 : 0.55)};transition:transform 0.28s var(--ease),opacity 0.28s var(--ease);pointer-events:none">${eItem.svg()}</div>`
       : '';
     return `${iconHtml}<div style="position:absolute;left:${px}%;bottom:14px;transform:translateX(-50%);width:${i === 5 ? 18 : 13}px;height:${i === 5 ? 18 : 13}px;border-radius:999px;background:${active ? '#E8C972' : 'rgba(255,255,255,0.78)'};border:1.8px solid #2F3B34"></div>`;
   }).join('');
 
   const bubbleHtml = step > 0
-    ? `<div style="position:absolute;left:${Math.min(82, Math.max(18, dinoPct))}%;bottom:84px;transform:translateX(-50%);background:#FFFEFA;border:1.5px solid #2F3B34;border-radius:10px;padding:3px 9px;font-size:11px;font-weight:600;color:#252E28;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);z-index:4">${enc.label}</div>`
+    ? `<div style="position:absolute;left:${Math.min(82, Math.max(18, dinoPct))}%;bottom:84px;transform:translateX(-50%);background:#FFFEFA;border:1.5px solid #2F3B34;border-radius:10px;padding:3px 9px;font-size:11px;font-weight:600;color:#252E28;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);z-index:4">${bubbleText}</div>`
     : '';
 
   wrap.style.background = `linear-gradient(180deg, ${th.bg} 0%, ${th.bg} 66%, ${th.ground} 67%, ${th.accent} 100%)`;
@@ -102,7 +109,7 @@ function renderHitungStage() {
       <div style="position:absolute;left:${xStart}%;right:${100 - xEnd}%;bottom:20px;height:4px;border-top:2.5px dashed rgba(255,255,255,0.85)"></div>
       ${nodes}
       ${bubbleHtml}
-      <div style="position:absolute;left:${dinoPct}%;bottom:24px;transform:translateX(-50%);transition:left 0.35s cubic-bezier(0.22,1,0.36,1);z-index:3">${dinoSVG(state.activeDino, 54, state.activeAcc)}</div>
+      <div style="position:absolute;left:${dinoPct}%;bottom:24px;transform:translateX(-50%);transition:left 0.35s cubic-bezier(0.22,1,0.36,1);z-index:3">${dinoSVG(state.activeDino, 54, getDinoAcc(state.activeDino))}</div>
     </div>
   `;
 }
@@ -199,16 +206,29 @@ function handleHitungPick(num, btn) {
     const nextStep = getCurHabStep() + 1;
     recordScore('math', true);
 
-    const encNames = ['', 'Daun Pakis', 'Batu Purba', 'Pohon Pinus', 'Kolam Purba', 'Sarang Telur'];
-    const encName = encNames[Math.min(5, nextStep)] || 'Sarang Telur';
+    const sec = getSecretByHabitat(getCurHabId());
+    const encNames = ['', 'Daun Pakis', 'Batu Purba', 'Pohon Pinus', 'Kolam Purba', sec.name];
+    const encName = encNames[Math.min(5, nextStep)] || sec.name;
     let bonusMsg = `Benar sekali! Kamu bertemu ${encName}! (+3 Koin)`;
     let encSlugIdx = Math.min(5, nextStep);
+    let unlockedNow = false;
     if (nextStep >= 5) {
       setCurHabStep(0);
+      state.ownedSecrets = Array.isArray(state.ownedSecrets) ? state.ownedSecrets : [];
+      if (!state.ownedSecrets.includes(sec.id)) {
+        state.ownedSecrets.push(sec.id);
+        unlockedNow = true;
+      }
+      if (!state.parkItems.some(p => p.kind === 'secret' && p.id === sec.id)) {
+        state.parkItems.push({ uid: Date.now(), kind: 'secret', id: sec.id, x: 0.28 + Math.random() * 0.44, y: 0.64 + Math.random() * 0.16 });
+      }
       sfx.hatch();
       awardCoins(2, 8);
-      bonusMsg = `Benar sekali! Kamu sampai di Sarang Telur dan kembali ke awal! (+8 Koin)`;
+      bonusMsg = unlockedNow
+        ? `Hewan Rahasia ditemukan: ${sec.name}! Sudah masuk Taman Dino (+8 Koin)`
+        : `Benar sekali! Kamu bertemu ${sec.name} lagi! (+8 Koin)`;
       encSlugIdx = 5;
+      showSecretRevealModal(sec, unlockedNow);
     } else {
       setCurHabStep(nextStep);
       sfx.success();
@@ -223,21 +243,25 @@ function handleHitungPick(num, btn) {
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
     hitungFallback = setTimeout(go, 8500);
-    speak('Benar sekali!', {
-      onEnd: () => {
-        if (!hitungStarted || activeTab !== 'hitung') return;
-        hitungTimer = setTimeout(() => {
+    if (nextStep >= 5) {
+      speak('Benar sekali!', { onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 1200); } });
+    } else {
+      speak('Benar sekali!', {
+        onEnd: () => {
           if (!hitungStarted || activeTab !== 'hitung') return;
-          speak(`Kamu bertemu ${encName}`, {
-            mp3: `./audio/enc/${encSlug}.mp3`,
-            onEnd: () => {
-              if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
-              hitungTimer = setTimeout(go, 950);
-            }
-          });
-        }, 220);
-      }
-    });
+          hitungTimer = setTimeout(() => {
+            if (!hitungStarted || activeTab !== 'hitung') return;
+            speak(`Kamu bertemu ${encName}`, {
+              mp3: `./audio/enc/${encSlug}.mp3`,
+              onEnd: () => {
+                if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
+                hitungTimer = setTimeout(go, 950);
+              }
+            });
+          }, 220);
+        }
+      });
+    }
   } else {
     hitungLocked = true;
     recordScore('math', false);
@@ -250,6 +274,21 @@ function handleHitungPick(num, btn) {
     hitungFallback = setTimeout(go, 3800);
     speak('Kurang tepat', { onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 700); } });
   }
+}
+
+function showSecretRevealModal(sec, isNew = true) {
+  const modal = document.getElementById('secret-reveal-modal');
+  const art = document.getElementById('secret-reveal-art');
+  const badge = document.getElementById('secret-reveal-badge');
+  const title = document.getElementById('secret-reveal-title');
+  const desc = document.getElementById('secret-reveal-desc');
+  if (!modal) return;
+  const h = HABITATS.find(x => x.id === sec.hab) || HABITATS[0];
+  if (art) art.innerHTML = secretAnimalSVG(sec.id, 132, false);
+  if (badge) badge.textContent = isNew ? 'Hewan Rahasia Baru!' : 'Sahabat Rahasia!';
+  if (title) title.textContent = sec.name;
+  if (desc) desc.textContent = `${sec.fact} (${h.name}) — otomatis dipajang di Taman Dino.`;
+  modal.classList.remove('hidden');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -268,4 +307,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   const sp = document.getElementById('hitung-speak-btn');
   if (sp) sp.addEventListener('click', () => { if (hitungStarted && hitungProb && hitungProb.spoken) speak(hitungProb.spoken); });
+  const sClose = document.getElementById('secret-reveal-close');
+  const sTaman = document.getElementById('secret-reveal-taman');
+  const sModal = document.getElementById('secret-reveal-modal');
+  if (sClose && sModal) sClose.addEventListener('click', () => { sfx.pop(); sModal.classList.add('hidden'); });
+  if (sTaman && sModal) sTaman.addEventListener('click', () => {
+    sfx.pop(); sModal.classList.add('hidden');
+    if (typeof switchTab === 'function') switchTab('taman');
+  });
 });

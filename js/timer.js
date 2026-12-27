@@ -14,6 +14,59 @@ let lockTapTimer = null;
 let parentTapCount = 0;
 let parentTapTimer = null;
 let deferredInstallPrompt = null;
+let assetsReady = false;
+window.__preloadedImgs = [];
+
+function startPreloadAssets() {
+  const list = (typeof PRELOAD_IMAGES !== 'undefined' && Array.isArray(PRELOAD_IMAGES)) ? PRELOAD_IMAGES : [];
+  const btn = document.getElementById('timer-start-play-btn');
+  const wrap = document.getElementById('preload-wrap');
+  const fill = document.getElementById('preload-bar-fill');
+  const lbl = document.getElementById('preload-label');
+  if (!list.length) {
+    assetsReady = true;
+    if (btn) { btn.disabled = false; btn.textContent = 'Mulai Bermain'; btn.style.opacity = '1'; }
+    if (wrap) wrap.classList.add('hidden');
+    return;
+  }
+  if (btn) { btn.disabled = true; btn.textContent = 'Menyiapkan Gambar...'; btn.style.opacity = '0.6'; }
+  let done = 0;
+  const total = list.length;
+  const update = () => {
+    const pct = Math.min(100, Math.round((done / total) * 100));
+    if (fill) fill.style.width = `${pct}%`;
+    if (lbl) lbl.textContent = `Memuat gambar ${done}/${total} (${pct}%)`;
+    if (done >= total) {
+      assetsReady = true;
+      setTimeout(() => {
+        if (wrap) wrap.classList.add('hidden');
+        if (btn) { btn.disabled = false; btn.textContent = 'Mulai Bermain'; btn.style.opacity = '1'; }
+      }, 120);
+    }
+  };
+  update();
+  list.forEach(src => {
+    const img = new Image();
+    img.decoding = 'async';
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      done += 1;
+      update();
+    };
+    img.onload = () => {
+      if (typeof img.decode === 'function') {
+        img.decode().then(finish).catch(finish);
+      } else {
+        finish();
+      }
+    };
+    img.onerror = finish;
+    img.src = src;
+    window.__preloadedImgs.push(img);
+  });
+}
 
 function loadPlayTimer() {
   try {
@@ -54,7 +107,7 @@ function isPlayLocked() {
 }
 
 function startPlaySession() {
-  if (isPlayLocked()) return;
+  if (!assetsReady || isPlayLocked()) return;
   if (playTimerState.remainingMs <= 0) playTimerState.remainingMs = PLAY_LIMIT_MS;
   sessionActive = true;
   savePlayTimer();
@@ -225,6 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
   sessionActive = false;
   renderPlayTimerUI();
   syncInstallButtons();
+  startPreloadAssets();
 
   if (playTimerInterval) clearInterval(playTimerInterval);
   playTimerInterval = setInterval(tickPlayTimer, 1000);

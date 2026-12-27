@@ -140,6 +140,41 @@ const ACCESSORIES = [
   { id: 'amber',   name: 'Kalung Amber',   cost: 80 }
 ];
 
+// Hewan purba rahasia (TIDAK bisa dibeli pakai koin — hanya dari Hitung 1–20 di tiap habitat)
+const SECRET_ANIMALS = [
+  { id: 'dodo',       hab: 'fern',    name: 'Burung Dodo',    fact: 'Burung purba ramah yang suka tinggal di padang pakis.' },
+  { id: 'sarco',      hab: 'swamp',   name: 'Buaya Purba',    fact: 'Sarcosuchus raksasa yang ahli berenang di rawa purba.' },
+  { id: 'saber',      hab: 'canyon',  name: 'Sabertooth',     fact: 'Harimau purba bertaring panjang dari ngarai berbatu.' },
+  { id: 'dimetro',    hab: 'volcano', name: 'Dimetrodon',     fact: 'Reptil purba berlayar punggung yang suka berjemur hangat.' },
+  { id: 'archelon',   hab: 'beach',   name: 'Penyu Purba',    fact: 'Archelon, penyu laut raksasa sahabat pantai fosil.' },
+  { id: 'mammoth',    hab: 'ice',     name: 'Mammoth',        fact: 'Gajah purba berbulu tebal dari hutan pinus es.' },
+  { id: 'glypto',     hab: 'amber',   name: 'Glyptodon',      fact: 'Armadillo purba bercangkang kuat penjaga gua amber.' },
+  { id: 'argentavis', hab: 'sky',     name: 'Elang Purba',    fact: 'Burung raksasa Argentavis penguasa puncak awan dino.' }
+];
+
+function getSecretByHabitat(habId) {
+  return SECRET_ANIMALS.find(x => x.hab === habId) || SECRET_ANIMALS[0];
+}
+
+function secretAnimalSVG(id, size = 60, locked = false) {
+  const safe = SECRET_ANIMALS.some(x => x.id === id) ? id : 'dodo';
+  const filt = locked ? 'filter:brightness(0) opacity(0.24);' : '';
+  return `<img src="./assets/secret_${safe}.png" alt="${safe}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;pointer-events:none;${filt}" draggable="false" />`;
+}
+
+const PRELOAD_IMAGES = [
+  ...['trex_gold','tricera_set','stego_set','ptero_set','bronto_set'].map(k => `./assets/fossil_${k}.png`),
+  ...['bronto','trex','stego','tricera','ptero','ankylo','spino','diplo'].map(k => `./assets/dino_${k}.png`),
+  ...['bronto','trex','stego','tricera','ptero','ankylo','spino','diplo'].map(k => `./assets/egg_${k}.png`),
+  ...SECRET_ANIMALS.map(s => `./assets/secret_${s.id}.png`),
+  ...['fern','rock','pine','nest','volcano','pond'].map(k => `./assets/deco_${k}.png`),
+  ...['hat','glasses','crown','amber'].map(k => `./assets/acc_${k}.png`),
+  ...[0,1,2,3,4,5].map(i => `./assets/bone_${i}.png`),
+  ...['apple','ball','bird','book','cat','chair','cup','dog','fish','frog','leaf','lion','sun','table','turtle'].map(k => `./assets/en_${k}.png`),
+  ...['lembah','baca','hitung','english','fosil','taman','profile','star','voice','parent','lock'].map(k => `./assets/ui_${k}.png`),
+  './assets/coin.png'
+];
+
 function decoSVG(id, size = 48) {
   if (id === 'skeleton') return fossilSkeletonHTML('trex_gold', size);
   const safeId = ['fern','rock','pine','nest','volcano','pond'].includes(id) ? id : 'fern';
@@ -349,6 +384,7 @@ const DEFAULT_STATE = {
   ownedAccs: ['none'],
   dinoAccs: {},
   ownedDecos: ['fern'],
+  ownedSecrets: [],
   parkItems: [
     { uid: 1, kind: 'dino', id: 'bronto', x: 0.45, y: 0.66 },
     { uid: 2, kind: 'deco', id: 'fern',   x: 0.20, y: 0.72 }
@@ -418,6 +454,7 @@ function loadState() {
         return clean;
       })(),
       ownedDecos: Array.isArray(p.ownedDecos) ? p.ownedDecos : ['fern'],
+      ownedSecrets: Array.isArray(p.ownedSecrets) ? p.ownedSecrets : [],
       parkItems: Array.isArray(p.parkItems) ? p.parkItems : DEFAULT_STATE.parkItems.slice(),
       foundFossils: Array.isArray(p.foundFossils) ? p.foundFossils : [],
       collectedBones: (p.collectedBones && typeof p.collectedBones === 'object') ? p.collectedBones : {},

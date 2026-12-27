@@ -52,7 +52,7 @@ function renderTamanStage() {
     const growth = item.kind === 'dino' ? getDinoGrowthScale(item.id) : 1;
     const totalScale = userScale * growth;
     el.style.transform = `translate(-50%, -50%) scale(${totalScale.toFixed(2)})`;
-    const isResizable = item.kind === 'deco' || item.kind === 'fossil';
+    const isResizable = item.kind === 'deco' || item.kind === 'fossil' || item.kind === 'secret';
     const isSel = selectedParkUid === item.uid;
     if (isSel) {
       el.style.outline = '1.5px dashed #4E7356';
@@ -63,9 +63,11 @@ function renderTamanStage() {
     }
     el.innerHTML = item.kind === 'dino'
       ? dinoSVG(item.id, 62, getDinoAcc(item.id))
-      : item.kind === 'fossil'
-        ? fossilSkeletonHTML(item.id, 84)
-        : decoSVG(item.id, 52);
+      : item.kind === 'secret'
+        ? secretAnimalSVG(item.id, 64, false)
+        : item.kind === 'fossil'
+          ? fossilSkeletonHTML(item.id, 84)
+          : decoSVG(item.id, 52);
 
     if (isSel) {
       // Delete (×) button at top-right corner
@@ -264,6 +266,54 @@ function renderTamanShop() {
         }
       }
       dGrid.appendChild(card);
+    });
+  }
+
+  // 1b. Hewan Rahasia (dari Hitung 1–20 — TIDAK bisa dibeli pakai koin!)
+  const sGrid = document.getElementById('shop-secret-grid');
+  if (sGrid) {
+    sGrid.innerHTML = '';
+    const ownedSecrets = Array.isArray(state.ownedSecrets) ? state.ownedSecrets : [];
+    SECRET_ANIMALS.forEach(sec => {
+      const unlocked = state.unlockAll || ownedSecrets.includes(sec.id);
+      const hab = HABITATS.find(h => h.id === sec.hab) || HABITATS[0];
+      const onStage = state.parkItems.some(p => p.kind === 'secret' && p.id === sec.id);
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col gap-1';
+      const card = document.createElement('div');
+      card.className = 'rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 text-center';
+      card.style.minHeight = '82px';
+      card.style.borderColor = unlocked ? '#8C6214' : 'var(--border)';
+      card.style.background = unlocked ? 'rgba(232,201,114,0.16)' : 'var(--background)';
+      card.innerHTML = `${secretAnimalSVG(sec.id, 46, !unlocked)}<span class="text-[11px] font-bold leading-tight">${unlocked ? sec.name : '???'}</span>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full py-1.5 rounded-xl border text-[10px] font-semibold flex items-center justify-center gap-1';
+      if (unlocked) {
+        btn.textContent = onStage ? 'Di Taman' : 'Taruh Taman';
+        btn.style.borderColor = '#5C8263';
+        btn.style.background = onStage ? 'rgba(110,148,117,0.22)' : 'rgba(93,144,181,0.18)';
+        btn.style.color = '#2E4C34';
+        btn.addEventListener('click', () => {
+          if (!state.parkItems.some(p => p.kind === 'secret' && p.id === sec.id)) {
+            state.parkItems.push({ uid: Date.now(), kind: 'secret', id: sec.id, x: 0.25 + Math.random() * 0.5, y: 0.62 + Math.random() * 0.18 });
+            sfx.pop(); saveState(); renderTamanTab();
+            showToast(`${sec.name} dipajang di Taman Dino!`);
+          }
+        });
+      } else {
+        btn.textContent = hab.name;
+        btn.style.borderColor = 'var(--border)';
+        btn.style.background = 'var(--card)';
+        btn.style.color = 'var(--muted)';
+        btn.title = `Selesaikan Jejak 5/5 di ${hab.name} (Hitung 1–20)`;
+        btn.addEventListener('click', () => {
+          sfx.softNo();
+          showToast(`Selesaikan Hitung 1–20 di habitat ${hab.name} untuk membuka hewan rahasia!`);
+        });
+      }
+      wrap.append(card, btn);
+      sGrid.appendChild(wrap);
     });
   }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lembah-dino-pwa-v19';
+const CACHE_NAME = 'lembah-dino-pwa-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,19 @@ const ASSETS = [
   './js/taman.js',
   './js/timer.js',
   './js/init.js',
+  './assets/fossil_trex_gold.png',
+  './assets/fossil_tricera_set.png',
+  './assets/fossil_stego_set.png',
+  './assets/fossil_ptero_set.png',
+  './assets/fossil_bronto_set.png',
+  './assets/secret_dodo.png',
+  './assets/secret_sarco.png',
+  './assets/secret_saber.png',
+  './assets/secret_dimetro.png',
+  './assets/secret_archelon.png',
+  './assets/secret_mammoth.png',
+  './assets/secret_glypto.png',
+  './assets/secret_argentavis.png',
   './assets/coin.png',
   './assets/ui_lembah.png',
   './assets/ui_baca.png',
