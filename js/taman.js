@@ -52,8 +52,8 @@ function renderTamanStage() {
     const totalScale = userScale * growth;
     el.style.transform = `translate(-50%, -50%) scale(${totalScale.toFixed(2)})`;
     const isResizable = item.kind === 'deco' || item.kind === 'fossil';
-    const isSelDeco = selectedParkUid === item.uid && isResizable;
-    if (isSelDeco) {
+    const isSel = selectedParkUid === item.uid;
+    if (isSel) {
       el.style.outline = '1.5px dashed #4E7356';
       el.style.outlineOffset = '4px';
       el.style.borderRadius = '8px';
@@ -66,30 +66,54 @@ function renderTamanStage() {
         ? fossilSkeletonHTML(item.id, 84)
         : decoSVG(item.id, 52);
 
-    if (isSelDeco) {
-      const handle = document.createElement('div');
-      handle.title = 'Tarik untuk mengubah ukuran';
-      handle.style.cssText = 'position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:4px;background:#4E7356;border:2px solid #FFFFFF;cursor:nwse-resize;box-shadow:0 1px 4px rgba(0,0,0,0.22);touch-action:none;';
-      handle.addEventListener('pointerdown', ev => {
+    if (isSel) {
+      // Delete (×) button at top-right corner
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.title = 'Hapus dari taman';
+      delBtn.textContent = '×';
+      delBtn.style.cssText = 'position:absolute;right:-11px;top:-11px;width:20px;height:20px;border-radius:999px;background:#C95E4A;color:#FFFFFF;border:2px solid #FFFFFF;font-size:13px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.24);cursor:pointer;z-index:12;touch-action:manipulation;';
+      delBtn.addEventListener('pointerdown', ev => {
         ev.preventDefault();
         ev.stopPropagation();
-        const startX = ev.clientX;
-        const startY = ev.clientY;
-        const startScale = Number(item.scale) || 1;
-        const onMove = mv => {
-          const delta = ((mv.clientX - startX) + (mv.clientY - startY)) / 95;
-          item.scale = Math.max(0.55, Math.min(2.4, startScale + delta));
-          el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
-        };
-        const onUp = () => {
-          window.removeEventListener('pointermove', onMove);
-          window.removeEventListener('pointerup', onUp);
-          saveState();
-        };
-        window.addEventListener('pointermove', onMove);
-        window.addEventListener('pointerup', onUp);
       });
-      el.appendChild(handle);
+      delBtn.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        state.parkItems = state.parkItems.filter(p => p.uid !== item.uid);
+        selectedParkUid = null;
+        sfx.pop();
+        saveState();
+        renderTamanStage();
+        if (typeof showToast === 'function') showToast('Objek dihapus dari taman.');
+      });
+      el.appendChild(delBtn);
+
+      if (isResizable) {
+        const handle = document.createElement('div');
+        handle.title = 'Tarik untuk mengubah ukuran';
+        handle.style.cssText = 'position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:4px;background:#4E7356;border:2px solid #FFFFFF;cursor:nwse-resize;box-shadow:0 1px 4px rgba(0,0,0,0.22);touch-action:none;';
+        handle.addEventListener('pointerdown', ev => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const startX = ev.clientX;
+          const startY = ev.clientY;
+          const startScale = Number(item.scale) || 1;
+          const onMove = mv => {
+            const delta = ((mv.clientX - startX) + (mv.clientY - startY)) / 95;
+            item.scale = Math.max(0.55, Math.min(2.4, startScale + delta));
+            el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
+          };
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            saveState();
+          };
+          window.addEventListener('pointermove', onMove);
+          window.addEventListener('pointerup', onUp);
+        });
+        el.appendChild(handle);
+      }
     }
 
     el.addEventListener('pointerdown', e => {
@@ -108,7 +132,7 @@ function renderTamanStage() {
       }
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       sfx.pop();
-      if (changed && isResizable) renderTamanStage();
+      if (changed) renderTamanStage();
     });
     el.addEventListener('pointermove', e => {
       if (activeParkPtrs.has(e.pointerId)) {
@@ -218,6 +242,9 @@ function renderTamanShop() {
             return;
           } else sfx.pop();
           state.activeDino = d.id;
+          if (!state.parkItems.some(p => p.kind === 'dino' && p.id === d.id)) {
+            state.parkItems.push({ uid: Date.now(), kind: 'dino', id: d.id, x: 0.25 + Math.random() * 0.5, y: 0.62 + Math.random() * 0.2 });
+          }
           saveState(); renderTamanTab();
         }
       });
