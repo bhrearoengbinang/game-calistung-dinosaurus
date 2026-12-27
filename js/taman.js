@@ -31,11 +31,11 @@ function renderTamanStage() {
   const stage = document.getElementById('taman-stage');
   if (!stage) return;
   const h = HABITATS.find(x => x.id === state.activeHabitat) || HABITATS[0];
-  stage.style.background = `linear-gradient(180deg, ${h.sky} 0%, ${h.horizon} 62%, ${h.ground} 63%, ${h.accent} 100%)`;
-  stage.innerHTML = '';
+  stage.style.background = h.sky;
+  stage.innerHTML = tamanBackdropSVG(h.id);
 
   stage.onclick = e => {
-    if (e.target === stage && selectedParkUid !== null) {
+    if ((e.target === stage || e.target.tagName === 'svg') && selectedParkUid !== null) {
       selectedParkUid = null;
       renderTamanStage();
     }
@@ -47,6 +47,7 @@ function renderTamanStage() {
     el.style.left = `${item.x * 100}%`;
     el.style.top = `${item.y * 100}%`;
     el.style.touchAction = 'none';
+    el.style.zIndex = item.kind === 'dino' ? '3' : '2';
     const userScale = Math.max(0.55, Math.min(2.4, Number(item.scale) || 1));
     const growth = item.kind === 'dino' ? getDinoGrowthScale(item.id) : 1;
     const totalScale = userScale * growth;
@@ -61,7 +62,7 @@ function renderTamanStage() {
       el.style.zIndex = '10';
     }
     el.innerHTML = item.kind === 'dino'
-      ? dinoSVG(item.id, 62, item.id === state.activeDino ? state.activeAcc : 'none')
+      ? dinoSVG(item.id, 62, getDinoAcc(item.id))
       : item.kind === 'fossil'
         ? fossilSkeletonHTML(item.id, 84)
         : decoSVG(item.id, 52);
@@ -242,6 +243,11 @@ function renderTamanShop() {
             return;
           } else sfx.pop();
           state.activeDino = d.id;
+          state.dinoAccs = state.dinoAccs || {};
+          if (!Object.prototype.hasOwnProperty.call(state.dinoAccs, d.id)) {
+            state.dinoAccs[d.id] = state.activeAcc || 'none';
+          }
+          state.activeAcc = state.dinoAccs[d.id] || 'none';
           if (!state.parkItems.some(p => p.kind === 'dino' && p.id === d.id)) {
             state.parkItems.push({ uid: Date.now(), kind: 'dino', id: d.id, x: 0.25 + Math.random() * 0.5, y: 0.62 + Math.random() * 0.2 });
           }
@@ -261,13 +267,14 @@ function renderTamanShop() {
     });
   }
 
-  // 2. Aksesoris
+  // 2. Aksesoris (disimpan per dino agar tidak lepas saat ganti dino)
   const aGrid = document.getElementById('shop-acc-grid');
   if (aGrid) {
     aGrid.innerHTML = '';
+    const curAcc = getDinoAcc(state.activeDino);
     ACCESSORIES.forEach(a => {
       const owned = state.unlockAll || state.ownedAccs.includes(a.id);
-      const equipped = state.activeAcc === a.id;
+      const equipped = curAcc === a.id;
       aGrid.appendChild(makeShopCard({
         visual: dinoSVG(state.activeDino, 46, a.id),
         name: a.name, cost: a.cost, owned, equipped,
@@ -278,6 +285,8 @@ function renderTamanShop() {
             state.ownedAccs.push(a.id);
             sfx.coin(); showToast(`${a.name} dibeli & dipakai!`);
           } else sfx.pop();
+          state.dinoAccs = state.dinoAccs || {};
+          state.dinoAccs[state.activeDino] = a.id;
           state.activeAcc = a.id;
           saveState(); renderTamanTab();
         }
@@ -305,6 +314,46 @@ function renderTamanShop() {
           saveState(); renderTamanTab();
         }
       }));
+    });
+  }
+
+  // 4. Habitat / Scene
+  const habGrid = document.getElementById('shop-habitat-grid');
+  if (habGrid) {
+    habGrid.innerHTML = '';
+    HABITATS.forEach(hab => {
+      const owned = state.unlockAll || hab.cost === 0 || state.ownedHabitats.includes(hab.id);
+      const active = state.activeHabitat === hab.id;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `habitat-card${active ? ' is-active' : ''}${owned ? '' : ' is-locked'}`;
+      card.innerHTML = `
+        <div class="habitat-art" style="height:64px">${habitatSceneSVG(hab.id)}</div>
+        <div class="habitat-meta" style="padding:6px 8px">
+          <span class="habitat-name" style="font-size:0.72rem">${hab.name}</span>
+          <span class="habitat-state" style="font-size:0.68rem">${owned ? (active ? 'Aktif' : 'Pilih') : `${lockSVG(11)} ${hab.cost}`}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        if (!owned) {
+          if (state.coins >= hab.cost) {
+            state.coins -= hab.cost;
+            state.ownedHabitats.push(hab.id);
+            state.activeHabitat = hab.id;
+            sfx.hatch(); saveState(); renderTamanTab();
+            if (typeof renderLembah === 'function') renderLembah();
+            showToast(`Habitat ${hab.name} terbuka (${hab.cost} Koin)`);
+          } else {
+            sfx.softNo();
+            showToast(`Butuh ${hab.cost} Koin untuk membuka ${hab.name}`);
+          }
+          return;
+        }
+        state.activeHabitat = hab.id;
+        sfx.pop(); saveState(); renderTamanTab();
+        if (typeof renderLembah === 'function') renderLembah();
+      });
+      habGrid.appendChild(card);
     });
   }
 }
