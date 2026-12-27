@@ -50,30 +50,83 @@ function syncHitungStartUI() {
   if (body) body.classList.toggle('hidden', !hitungStarted);
 }
 
-const MATH_ENCOUNTERS = [
-  { id: 'start', label: 'Mulai!', svg: '' },
-  { id: 'fern', label: 'Ketemu Daun Pakis!', svg: () => decoSVG('fern', 30) },
-  { id: 'rock', label: 'Ketemu Batu Purba!', svg: () => decoSVG('rock', 28) },
-  { id: 'pine', label: 'Ketemu Pohon Pinus!', svg: () => decoSVG('pine', 30) },
-  { id: 'pond', label: 'Ketemu Kolam Purba!', svg: () => decoSVG('pond', 30) },
-  { id: 'secret', label: 'Hewan Rahasia!', svg: () => {
-      const sec = getSecretByHabitat(getCurHabId());
-      const owned = (state.ownedSecrets || []).includes(sec.id);
-      return secretAnimalSVG(sec.id, 38, !owned);
+const _imgEnc = (src, sz = 30) => () => `<img src="${src}" alt="" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;object-fit:contain;display:inline-block;pointer-events:none" draggable="false" />`;
+
+const HABITAT_ENCOUNTERS = {
+  fern: [
+    { label: 'Ketemu Daun Pakis!', svg: () => decoSVG('fern', 32) },
+    { label: 'Ketemu Apel Segar!', svg: _imgEnc('./assets/en_apple.png', 28) },
+    { label: 'Ketemu Sarang Telur!', svg: () => decoSVG('nest', 30) },
+    { label: 'Ketemu Daun Hijau!', svg: _imgEnc('./assets/en_leaf.png', 28) }
+  ],
+  swamp: [
+    { label: 'Ketemu Katak Rawa!', svg: _imgEnc('./assets/en_frog.png', 28) },
+    { label: 'Ketemu Kolam Purba!', svg: () => decoSVG('pond', 32) },
+    { label: 'Ketemu Ikan Rawa!', svg: _imgEnc('./assets/en_fish.png', 28) },
+    { label: 'Ketemu Kura-kura!', svg: _imgEnc('./assets/en_turtle.png', 28) }
+  ],
+  canyon: [
+    { label: 'Ketemu Batu Merah!', svg: () => decoSVG('rock', 30) },
+    { label: 'Ketemu Tulang Purba!', svg: _imgEnc('./assets/bone_0.png', 30) },
+    { label: 'Ketemu Jejak Singa!', svg: _imgEnc('./assets/en_lion.png', 28) },
+    { label: 'Ketemu Matahari!', svg: _imgEnc('./assets/en_sun.png', 30) }
+  ],
+  volcano: [
+    { label: 'Ketemu Gunung Api!', svg: () => decoSVG('volcano', 32) },
+    { label: 'Ketemu Batu Hangat!', svg: () => decoSVG('rock', 30) },
+    { label: 'Ketemu Tulang Rusuk!', svg: _imgEnc('./assets/bone_2.png', 30) },
+    { label: 'Ketemu Ekor Fosil!', svg: _imgEnc('./assets/bone_5.png', 30) }
+  ],
+  beach: [
+    { label: 'Ketemu Ikan Pantai!', svg: _imgEnc('./assets/en_fish.png', 28) },
+    { label: 'Ketemu Kura-kura!', svg: _imgEnc('./assets/en_turtle.png', 28) },
+    { label: 'Ketemu Bola Pantai!', svg: _imgEnc('./assets/en_ball.png', 28) },
+    { label: 'Ketemu Matahari!', svg: _imgEnc('./assets/en_sun.png', 30) }
+  ],
+  ice: [
+    { label: 'Ketemu Pohon Pinus!', svg: () => decoSVG('pine', 32) },
+    { label: 'Ketemu Batu Es!', svg: () => decoSVG('rock', 30) },
+    { label: 'Ketemu Burung Salju!', svg: _imgEnc('./assets/en_bird.png', 28) },
+    { label: 'Ketemu Tulang Kaki!', svg: _imgEnc('./assets/bone_4.png', 30) }
+  ],
+  amber: [
+    { label: 'Ketemu Kalung Amber!', svg: _imgEnc('./assets/acc_amber.png', 28) },
+    { label: 'Ketemu Koin Kuno!', svg: _imgEnc('./assets/coin.png', 28) },
+    { label: 'Ketemu Buku Fosil!', svg: _imgEnc('./assets/en_book.png', 28) },
+    { label: 'Ketemu Mahkota Emas!', svg: _imgEnc('./assets/acc_crown.png', 30) }
+  ],
+  sky: [
+    { label: 'Ketemu Burung Awan!', svg: _imgEnc('./assets/en_bird.png', 28) },
+    { label: 'Ketemu Bintang!', svg: _imgEnc('./assets/ui_star.png', 28) },
+    { label: 'Ketemu Matahari!', svg: _imgEnc('./assets/en_sun.png', 30) },
+    { label: 'Ketemu Mahkota Awan!', svg: _imgEnc('./assets/acc_crown.png', 30) }
+  ]
+};
+
+function getHabEncounters(habId = getCurHabId()) {
+  const list = HABITAT_ENCOUNTERS[habId] || HABITAT_ENCOUNTERS.fern;
+  const sec = getSecretByHabitat(habId);
+  return [
+    { id: 'start', label: 'Mulai!', svg: '' },
+    ...list.map((it, i) => ({ id: `${habId}_${i + 1}`, label: it.label, svg: it.svg })),
+    {
+      id: 'secret',
+      label: `Ketemu ${sec.name}!`,
+      svg: () => secretAnimalSVG(sec.id, 38, !(state.ownedSecrets || []).includes(sec.id))
     }
-  }
-];
+  ];
+}
 
 function renderHitungStage() {
   const wrap = document.getElementById('hitung-dino-stage');
   if (!wrap) return;
   const step = getCurHabStep();
   const th = getMathTheme();
-  const sec = getSecretByHabitat(getCurHabId());
+  const encList = getHabEncounters(getCurHabId());
   const xStart = 11, xEnd = 87;
   const dinoPct = xStart + ((xEnd - xStart) * step) / 5;
-  const enc = MATH_ENCOUNTERS[step] || MATH_ENCOUNTERS[0];
-  const bubbleText = step === 5 ? `Ketemu ${sec.name}!` : enc.label;
+  const enc = encList[step] || encList[0];
+  const bubbleText = enc.label;
 
   const backdrop = `<svg viewBox="0 0 600 96" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" aria-hidden="true">
     <path d="M0 70 Q90 36 190 66 Q300 28 420 64 Q515 38 600 62 V96 H0 Z" fill="${th.ground}" opacity="0.22"/>
@@ -87,9 +140,9 @@ function renderHitungStage() {
     const px = xStart + ((xEnd - xStart) * i) / 5;
     const active = i <= step;
     const isCurrent = i === step && i > 0;
-    const eItem = MATH_ENCOUNTERS[i];
+    const eItem = encList[i];
     const iconHtml = i > 0
-      ? `<div style="position:absolute;left:${px}%;bottom:30px;transform:translateX(-50%) scale(${isCurrent ? 1.18 : 0.92});opacity:${active ? 1 : (i === 5 ? 0.9 : 0.55)};transition:transform 0.28s var(--ease),opacity 0.28s var(--ease);pointer-events:none">${eItem.svg()}</div>`
+      ? `<div style="position:absolute;left:${px}%;bottom:30px;transform:translateX(-50%) scale(${isCurrent ? 1.18 : 0.92});opacity:${active ? 1 : (i === 5 ? 0.9 : 0.62)};transition:transform 0.28s var(--ease),opacity 0.28s var(--ease);pointer-events:none">${eItem.svg()}</div>`
       : '';
     return `${iconHtml}<div style="position:absolute;left:${px}%;bottom:14px;transform:translateX(-50%);width:${i === 5 ? 18 : 13}px;height:${i === 5 ? 18 : 13}px;border-radius:999px;background:${active ? '#E8C972' : 'rgba(255,255,255,0.78)'};border:1.8px solid #2F3B34"></div>`;
   }).join('');
@@ -206,11 +259,10 @@ function handleHitungPick(num, btn) {
     const nextStep = getCurHabStep() + 1;
     recordScore('math', true);
 
+    const encList = getHabEncounters(getCurHabId());
     const sec = getSecretByHabitat(getCurHabId());
-    const encNames = ['', 'Daun Pakis', 'Batu Purba', 'Pohon Pinus', 'Kolam Purba', sec.name];
-    const encName = encNames[Math.min(5, nextStep)] || sec.name;
+    const encName = (encList[Math.min(5, nextStep)] || { label: sec.name }).label.replace(/^Ketemu\s+|!$/g, '');
     let bonusMsg = `Benar sekali! Kamu bertemu ${encName}! (+3 Koin)`;
-    let encSlugIdx = Math.min(5, nextStep);
     let unlockedNow = false;
     if (nextStep >= 5) {
       setCurHabStep(0);
@@ -225,9 +277,8 @@ function handleHitungPick(num, btn) {
       sfx.hatch();
       awardCoins(2, 8);
       bonusMsg = unlockedNow
-        ? `Hewan Rahasia ditemukan: ${sec.name}! Sudah masuk Taman Dino (+8 Koin)`
-        : `Benar sekali! Kamu bertemu ${sec.name} lagi! (+8 Koin)`;
-      encSlugIdx = 5;
+        ? `Selamat, kamu dapat hewan purba rahasia, ${sec.name}! (+8 Koin)`
+        : `Selamat! Kamu bertemu ${sec.name} lagi! (+8 Koin)`;
       showSecretRevealModal(sec, unlockedNow);
     } else {
       setCurHabStep(nextStep);
@@ -238,27 +289,20 @@ function handleHitungPick(num, btn) {
     renderHitungStage();
     if (fb) fb.textContent = bonusMsg;
 
-    const encSlugs = ['', 'daun_pakis', 'batu_purba', 'pohon_pinus', 'kolam_purba', 'sarang_telur'];
-    const encSlug = encSlugs[encSlugIdx] || 'daun_pakis';
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
-    hitungFallback = setTimeout(go, 8500);
+    hitungFallback = setTimeout(go, 9500);
     if (nextStep >= 5) {
-      speak('Benar sekali!', { onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 1200); } });
+      speak(`Selamat! Kamu dapat hewan purba rahasia, ${sec.name}!`, {
+        lang: 'id-ID',
+        onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 1200); }
+      });
     } else {
-      speak('Benar sekali!', {
+      speak(`Benar! Kamu bertemu ${encName}`, {
+        lang: 'id-ID',
         onEnd: () => {
-          if (!hitungStarted || activeTab !== 'hitung') return;
-          hitungTimer = setTimeout(() => {
-            if (!hitungStarted || activeTab !== 'hitung') return;
-            speak(`Kamu bertemu ${encName}`, {
-              mp3: `./audio/enc/${encSlug}.mp3`,
-              onEnd: () => {
-                if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
-                hitungTimer = setTimeout(go, 950);
-              }
-            });
-          }, 220);
+          if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
+          hitungTimer = setTimeout(go, 950);
         }
       });
     }

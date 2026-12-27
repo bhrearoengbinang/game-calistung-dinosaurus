@@ -241,6 +241,7 @@ function renderTamanShop() {
             if (!state.incubatingEggs.includes(d.id)) state.incubatingEggs.push(d.id);
             sfx.coin();
             showToast(`Telur ${d.name} masuk Inkubator! Buka Baca & Tulis untuk menetaskannya.`);
+            speak('Ayo tetaskan telur dinomu!', { lang: 'id-ID' });
             saveState(); renderTamanTab();
             return;
           } else sfx.pop();
@@ -260,8 +261,9 @@ function renderTamanShop() {
         const b = card.querySelector('button');
         if (b) {
           b.textContent = 'Tetaskan (Baca)';
+          b.classList.add('anim-dim-pulse');
           b.style.borderColor = '#B8624C';
-          b.style.background = 'rgba(201,116,94,0.18)';
+          b.style.background = 'rgba(201,116,94,0.22)';
           b.style.color = '#7C3E2E';
         }
       }

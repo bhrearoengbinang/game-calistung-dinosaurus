@@ -282,17 +282,7 @@ function fossilPartSVG(partIdx, col = '#E9C45A', st = '#8C6214', size = 40) {
 }
 
 function habitatSceneSVG(id) {
-  const scenes = {
-    fern:    `<rect width="160" height="84" fill="#DCE9DB"/><circle cx="132" cy="20" r="10" fill="#E8C972"/><path d="M0 54 Q40 34 86 52 Q126 36 160 52 V84 H0 Z" fill="#8FB594"/><path d="M0 64 Q56 56 112 66 Q140 60 160 64 V84 H0 Z" fill="#5E8565"/><path d="M24 62 V38 M24 44 Q14 40 12 48 M24 44 Q34 40 36 48 M118 62 V42 M118 48 Q109 44 107 52 M118 48 Q127 44 129 52" stroke="#3D5C43" stroke-width="3" stroke-linecap="round"/>`,
-    swamp:   `<rect width="160" height="84" fill="#CFE3E0"/><path d="M0 48 Q45 36 92 48 Q125 38 160 48 V84 H0 Z" fill="#7EA8A2"/><rect y="56" width="160" height="28" fill="#4D7D78"/><path d="M20 66 Q38 62 56 66 M94 72 Q114 68 134 72" stroke="#A7CCC8" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="42" cy="60" rx="10" ry="3.5" fill="#6E9475"/><ellipse cx="118" cy="64" rx="11" ry="3.5" fill="#6E9475"/>`,
-    canyon:  `<rect width="160" height="84" fill="#F0DEC9"/><circle cx="30" cy="22" r="11" fill="#E8C972"/><path d="M0 58 L22 34 H50 L62 58 H88 L104 28 H138 L152 58 H160 V84 H0 Z" fill="#C97F66"/><path d="M0 64 Q55 58 110 66 Q138 62 160 66 V84 H0 Z" fill="#A65E47"/>`,
-    volcano: `<rect width="160" height="84" fill="#E6D6CE"/><circle cx="80" cy="18" r="12" fill="#C8B6AE" opacity=".6"/><circle cx="94" cy="12" r="8" fill="#C8B6AE" opacity=".45"/><polygon points="44,68 70,26 94,26 120,68" fill="#735750"/><path d="M70 26 L82 18 L94 26 Z" fill="#D97766"/><path d="M76 26 L78 44 L84 38 L88 26" fill="#E6A15C"/><rect y="64" width="160" height="20" fill="#5A423C"/>`,
-    beach:   `<rect width="160" height="84" fill="#D4E6EE"/><circle cx="128" cy="20" r="10" fill="#E8C972"/><rect y="48" width="160" height="18" fill="#5D90B5"/><path d="M0 62 Q40 54 80 62 Q120 70 160 60 V84 H0 Z" fill="#DECAA2"/><circle cx="48" cy="70" r="6" fill="#E6D8C3" stroke="#8C7B66" stroke-width="1.5"/>`,
-    ice:     `<rect width="160" height="84" fill="#DCEAF2"/><polygon points="10,64 38,24 66,64" fill="#B8D4E6"/><polygon points="88,64 118,20 148,64" fill="#A7C8DD"/><rect y="62" width="160" height="22" fill="#F2F7FA"/><polygon points="28,64 42,38 56,64" fill="#628EA8"/><polygon points="116,64 128,42 140,64" fill="#628EA8"/>`,
-    amber:   `<rect width="160" height="84" fill="#EFE5D1"/><path d="M0 84 V32 Q45 8 80 28 Q120 8 160 32 V84 Z" fill="#C9AE7F"/><polygon points="34,70 46,34 58,70" fill="#E69E45" stroke="#8C5314" stroke-width="1.6"/><polygon points="70,72 84,26 98,72" fill="#F2C94C" stroke="#8C6214" stroke-width="1.6"/><polygon points="106,70 116,42 126,70" fill="#D6863E" stroke="#8C5314" stroke-width="1.6"/><rect y="66" width="160" height="18" fill="#8F6A3C"/>`,
-    sky:     `<rect width="160" height="84" fill="#E3E0EE"/><path d="M18 52 Q36 30 70 48 Q106 28 142 52" fill="none" stroke="#D97766" stroke-width="5"/><path d="M26 56 Q44 38 72 52 Q100 36 134 56" fill="none" stroke="#E8C972" stroke-width="5"/><path d="M34 60 Q52 46 74 56 Q96 44 126 60" fill="none" stroke="#6FA3C7" stroke-width="4"/><path d="M0 68 Q22 52 44 64 Q76 50 108 66 Q134 52 160 64 V84 H0 Z" fill="#FFFFFF"/>`
-  };
-  return `<svg viewBox="0 0 160 84" class="w-full h-full block" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${scenes[id] || scenes.fern}</svg>`;
+  return tamanBackdropSVG(id).replace('style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"', 'class="w-full h-full block"');
 }
 
 function tamanBackdropSVG(id) {
@@ -418,7 +408,7 @@ function footprintSVG(label, isMissing = false) {
     <ellipse cx="32" cy="14" rx="6.5" ry="12" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>
     <ellipse cx="48" cy="20" rx="6" ry="11" transform="rotate(18 48 20)" fill="${fill}" stroke="${stroke}" stroke-width="2"${dash}/>
     <path d="M14 44 C14 31, 50 31, 50 44 C50 58, 41 64, 32 64 C23 64, 14 58, 14 44 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.2"${dash}/>
-    <text x="32" y="51" text-anchor="middle" font-family="Fredoka, system-ui, sans-serif" font-size="20" font-weight="600" fill="${isMissing ? '#9E4E3A' : '#252E28'}">${label}</text>
+    <text x="32" y="48.5" text-anchor="middle" dominant-baseline="central" font-family="Fredoka, system-ui, sans-serif" font-size="19" font-weight="600" fill="${isMissing ? '#9E4E3A' : '#252E28'}">${label}</text>
   </svg>`;
 }
 

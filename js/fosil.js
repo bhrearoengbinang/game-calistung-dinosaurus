@@ -19,22 +19,39 @@ function getCurFossilSet() {
   return FOSSIL_SETS[idx];
 }
 
+let lastMemKeys = new Set();
+
 function getMemThemePool() {
-  const dinoCards = DINOS.map(d => ({ key: `d_${d.id}`, name: d.name, svg: dinoSVG(d.id, 46) }));
-  const natureCards = DECOS.map(x => ({ key: `n_${x.id}`, name: x.name, svg: decoSVG(x.id, 42) }));
-  return [...dinoCards, ...natureCards];
+  const dinoCards = DINOS.map(d => ({ key: `d_${d.id}`, name: d.name, svg: dinoSVG(d.id, 66) }));
+  const eggCards = DINOS.map(d => ({ key: `eg_${d.id}`, name: `Telur ${d.name}`, svg: eggSVG(d.egg, d.spot, 64) }));
+  const natureCards = DECOS.map(x => ({ key: `n_${x.id}`, name: x.name, svg: decoSVG(x.id, 64) }));
+  const secretCards = (typeof SECRET_ANIMALS !== 'undefined' ? SECRET_ANIMALS : []).map(s => ({ key: `s_${s.id}`, name: s.name, svg: secretAnimalSVG(s.id, 66, false) }));
+  const boneNames = ['Tengkorak','Leher','Rusuk','Cakar','Kaki','Ekor'];
+  const boneCards = boneNames.map((nm, i) => ({ key: `b_${i}`, name: nm, svg: fossilPartSVG(i, '#E9C45A', '#8C6214', 64) }));
+  const enObjs = [
+    ['apple','Apel'],['ball','Bola'],['bird','Burung'],['book','Buku'],['cat','Kucing'],
+    ['chair','Kursi'],['cup','Cangkir'],['dog','Anjing'],['fish','Ikan'],['frog','Katak'],
+    ['leaf','Daun'],['lion','Singa'],['sun','Matahari'],['table','Meja'],['turtle','Kura-kura']
+  ].map(([k, nm]) => ({
+    key: `en_${k}`, name: nm,
+    svg: `<img src="./assets/en_${k}.png" alt="${nm}" width="64" height="64" style="width:64px;height:64px;object-fit:contain;pointer-events:none" draggable="false" />`
+  }));
+  return [...dinoCards, ...eggCards, ...natureCards, ...secretCards, ...boneCards, ...enObjs];
 }
 
 function initFosilDig(forceNew = true) {
   if (forceNew || !memCards.length) {
     clearFosilTimer();
     lastGainedPart = -1;
-    const pool = getMemThemePool();
+    const allPool = getMemThemePool();
+    const fresh = allPool.filter(x => !lastMemKeys.has(x.key));
+    const pool = fresh.length >= 6 ? fresh : allPool;
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
     const chosen = pool.slice(0, 6);
+    lastMemKeys = new Set(chosen.map(c => c.key));
     const deck = [...chosen, ...chosen].map((item, i) => ({
       uid: i + 1,
       key: item.key,
