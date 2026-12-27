@@ -33,6 +33,9 @@
           <img src="./assets/coin.png" alt="Koin" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
           <span id="hdr-coins" class="tabular-nums">0</span>
         </div>
+        <div id="hdr-timer-pill" class="pill tabular-nums" title="Sisa waktu bermain">
+          <span id="hdr-timer-text">10:00</span>
+        </div>
         <button id="btn-voice-toggle" type="button" class="game-btn pill" title="Suara">
           <img src="./assets/ui_voice.png" alt="Suara" width="18" height="18" style="width:18px;height:18px;object-fit:contain" draggable="false" />
         </button>
@@ -300,7 +303,7 @@
       <div class="modal-card space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-semibold" style="margin:0">Pojok Orang Tua</h2>
+            <h2 id="parent-modal-title" class="text-lg font-semibold" style="margin:0">Pojok Orang Tua</h2>
             <div class="text-xs muted">Tanggal: <strong id="parent-date"></strong></div>
           </div>
           <button id="parent-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-semibold bg-[var(--card)]">Tutup</button>
@@ -331,6 +334,15 @@
           <span>Mode Bebas (buka semua)</span>
           <input id="parent-unlock-all" type="checkbox" />
         </label>
+        <div id="parent-timer-secret" class="hidden border rounded-xl p-2 space-y-2" style="background:rgba(232,201,114,0.14)">
+          <div class="text-[11px] font-semibold">Kontrol Waktu Orang Tua (10 mnt / 3 jam)</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="parent-timer-add-5" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+5 Menit</button>
+            <button id="parent-timer-add-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+10 Menit</button>
+            <button id="parent-timer-reset-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Reset 10 mnt</button>
+            <button id="parent-timer-lock-now" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold" style="background:rgba(201,116,94,0.18)">Istirahat Sekarang</button>
+          </div>
+        </div>
         <div class="flex gap-2">
           <button id="parent-cert-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold" style="flex:1;background:rgba(232,201,114,0.28)">Unduh Sertifikat</button>
           <button id="parent-reset-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-[var(--card)]">Reset</button>
@@ -381,6 +393,27 @@
         </div>
       </div>
     </div>
+
+    <!-- MODAL: WAKTU ISTIRAHAT (10 MENIT / 3 JAM) -->
+    <div id="timer-lock-modal" class="modal-backdrop hidden" style="z-index:120;background:rgba(30,38,33,0.92)">
+      <div class="modal-card space-y-3 text-center" style="max-width:380px">
+        <div id="timer-lock-art" class="flex justify-center py-1" title=""></div>
+        <h2 class="text-2xl font-semibold" style="margin:0">Waktunya Istirahat!</h2>
+        <p class="text-sm muted" style="margin:0">Kamu sudah hebat bermain 10 menit. Istirahatkan mata dulu ya, kita main lagi sebentar lagi.</p>
+        <div class="rounded-2xl border p-3" style="background:var(--surface-2)">
+          <div class="text-xs muted">Bisa main lagi dalam</div>
+          <div id="timer-cooldown-text" class="text-3xl font-semibold tabular-nums" style="color:#4E7356">03:00:00</div>
+        </div>
+        <div id="timer-parent-secret" class="hidden border rounded-xl p-2.5 space-y-2" style="background:rgba(232,201,114,0.16)">
+          <div class="text-xs font-semibold">Tambahan Waktu (Orang Tua)</div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button id="timer-add-5" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--card)]">+5 Menit</button>
+            <button id="timer-add-10" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--card)]">+10 Menit</button>
+            <button id="timer-reset-10" type="button" class="btn-primary text-xs">Reset 10 mnt</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="./js/core.js"></script>
@@ -390,6 +423,7 @@
   <script src="./js/english.js"></script>
   <script src="./js/fosil.js"></script>
   <script src="./js/taman.js"></script>
+  <script src="./js/timer.js"></script>
   <script src="./js/init.js"></script>
 </body>
 </html>

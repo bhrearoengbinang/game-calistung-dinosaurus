@@ -63,65 +63,57 @@ function dinoSVG(id, size = 56, accId = 'none') {
   // w = fraction of container size, r = rotation deg
   const DINO_IMG_ANCHOR = {
     bronto: {
-      hat:     { x: 82, y: 15,   w: 0.25, r: 6 },
-      crown:   { x: 82, y: 12.5, w: 0.21, r: 6 },
-      glasses: { x: 83, y: 21.5, w: 0.22, r: 0 },
-      scarf:   { x: 78, y: 38,   w: 0.22, r: -4 },
-      amber:   { x: 77, y: 44,   w: 0.16, r: 0 }
+      hat:     { x: 82, y: 15.5, w: 0.25, r: 6 },
+      crown:   { x: 82, y: 13.0, w: 0.21, r: 6 },
+      glasses: { x: 83, y: 21.2, w: 0.21, r: 0 },
+      amber:   { x: 78, y: 45,   w: 0.15, r: 0 }
     },
     trex: {
-      hat:     { x: 73, y: 14.5, w: 0.29, r: 10 },
-      crown:   { x: 73, y: 11.5, w: 0.25, r: 10 },
-      glasses: { x: 75, y: 21,   w: 0.25, r: 2 },
-      scarf:   { x: 69, y: 41,   w: 0.28, r: -6 },
-      amber:   { x: 70, y: 47,   w: 0.18, r: 0 }
+      hat:     { x: 72, y: 14.5, w: 0.29, r: 10 },
+      crown:   { x: 72, y: 12.0, w: 0.25, r: 10 },
+      glasses: { x: 75, y: 21.5, w: 0.24, r: 2 },
+      amber:   { x: 70, y: 46,   w: 0.17, r: 0 }
     },
     stego: {
-      hat:     { x: 82, y: 42.5, w: 0.23, r: 8 },
+      hat:     { x: 82, y: 43.0, w: 0.23, r: 8 },
       crown:   { x: 82, y: 40.5, w: 0.19, r: 8 },
-      glasses: { x: 84, y: 48.5, w: 0.19, r: 2 },
-      scarf:   { x: 72, y: 52,   w: 0.22, r: -8 },
-      amber:   { x: 73, y: 57,   w: 0.15, r: 0 }
+      glasses: { x: 84, y: 49.5, w: 0.18, r: 2 },
+      amber:   { x: 74, y: 57,   w: 0.15, r: 0 }
     },
     tricera: {
-      hat:     { x: 74, y: 32.5, w: 0.26, r: 8 },
-      crown:   { x: 74, y: 30,   w: 0.23, r: 8 },
-      glasses: { x: 78, y: 45,   w: 0.23, r: 4 },
-      scarf:   { x: 67, y: 56,   w: 0.26, r: -8 },
-      amber:   { x: 68, y: 60.5, w: 0.16, r: 0 }
+      hat:     { x: 73, y: 33.5, w: 0.26, r: 8 },
+      crown:   { x: 73, y: 31.0, w: 0.23, r: 8 },
+      glasses: { x: 77.5, y: 44.5, w: 0.22, r: 4 },
+      amber:   { x: 69, y: 60.5, w: 0.16, r: 0 }
     },
     ptero: {
-      hat:     { x: 49, y: 22.5, w: 0.24, r: 4 },
-      crown:   { x: 48, y: 20.5, w: 0.21, r: 6 },
-      glasses: { x: 53, y: 35.5, w: 0.21, r: 0 },
-      scarf:   { x: 49, y: 49.5, w: 0.21, r: 0 },
-      amber:   { x: 49, y: 54,   w: 0.16, r: 0 }
+      hat:     { x: 53, y: 27.5, w: 0.26, r: 12 },
+      crown:   { x: 51, y: 24.5, w: 0.22, r: 10 },
+      glasses: { x: 54.5, y: 36.5, w: 0.23, r: 2 },
+      amber:   { x: 50, y: 54.5, w: 0.16, r: 0 }
     },
     ankylo: {
-      hat:     { x: 80, y: 36.5, w: 0.24, r: 10 },
-      crown:   { x: 80, y: 34.5, w: 0.21, r: 10 },
-      glasses: { x: 83, y: 46.5, w: 0.22, r: 4 },
-      scarf:   { x: 70, y: 54,   w: 0.23, r: -6 },
-      amber:   { x: 71, y: 59.5, w: 0.16, r: 0 }
+      hat:     { x: 80, y: 37.5, w: 0.24, r: 10 },
+      crown:   { x: 80, y: 35.5, w: 0.21, r: 10 },
+      glasses: { x: 82, y: 44.5, w: 0.21, r: 4 },
+      amber:   { x: 72, y: 59.5, w: 0.15, r: 0 }
     },
     spino: {
-      hat:     { x: 75, y: 19.5, w: 0.26, r: 12 },
-      crown:   { x: 75, y: 17.5, w: 0.22, r: 12 },
-      glasses: { x: 78, y: 27.5, w: 0.23, r: 6 },
-      scarf:   { x: 69, y: 43,   w: 0.24, r: -10 },
+      hat:     { x: 74, y: 20.5, w: 0.26, r: 12 },
+      crown:   { x: 74, y: 18.0, w: 0.22, r: 12 },
+      glasses: { x: 77, y: 27.0, w: 0.22, r: 4 },
       amber:   { x: 71, y: 48.5, w: 0.16, r: 0 }
     },
     diplo: {
-      hat:     { x: 82, y: 9.5,  w: 0.23, r: 8 },
-      crown:   { x: 82, y: 7,    w: 0.19, r: 8 },
-      glasses: { x: 84, y: 16.5, w: 0.21, r: 0 },
-      scarf:   { x: 78, y: 36,   w: 0.21, r: -4 },
-      amber:   { x: 77, y: 42.5, w: 0.16, r: 0 }
+      hat:     { x: 82, y: 10.0, w: 0.23, r: 8 },
+      crown:   { x: 82, y: 7.5,  w: 0.19, r: 8 },
+      glasses: { x: 84, y: 16.5, w: 0.20, r: 0 },
+      amber:   { x: 77, y: 42.5, w: 0.15, r: 0 }
     }
   };
   const cfg = DINO_IMG_ANCHOR[safeId][accId];
   let accHtml = '';
-  if (cfg && ['hat','glasses','scarf','crown','amber'].includes(accId)) {
+  if (cfg && ['hat','glasses','crown','amber'].includes(accId)) {
     const px = Math.max(10, Math.round(size * cfg.w));
     const st = `position:absolute;left:${cfg.x}%;top:${cfg.y}%;width:${px}px;height:${px}px;object-fit:contain;transform:translate(-50%,-50%) rotate(${cfg.r || 0}deg);pointer-events:none`;
     accHtml = `<img src="./assets/acc_${accId}.png" alt="${accId}" style="${st}" draggable="false" />`;
@@ -144,7 +136,6 @@ const ACCESSORIES = [
   { id: 'none',    name: 'Polos',          cost: 0 },
   { id: 'hat',     name: 'Topi Rimba',     cost: 20 },
   { id: 'glasses', name: 'Kacamata Keren', cost: 30 },
-  { id: 'scarf',   name: 'Syal Petualang', cost: 35 },
   { id: 'crown',   name: 'Mahkota Emas',   cost: 60 },
   { id: 'amber',   name: 'Kalung Amber',   cost: 80 }
 ];
@@ -344,7 +335,8 @@ function loadState() {
       ...p,
       ownedHabitats: Array.isArray(p.ownedHabitats) ? p.ownedHabitats : ['fern'],
       ownedDinos: Array.isArray(p.ownedDinos) ? p.ownedDinos : ['bronto'],
-      ownedAccs: Array.isArray(p.ownedAccs) ? p.ownedAccs : ['none'],
+      ownedAccs: Array.isArray(p.ownedAccs) ? p.ownedAccs.filter(x => x !== 'scarf') : ['none'],
+      activeAcc: (p.activeAcc && p.activeAcc !== 'scarf') ? p.activeAcc : 'none',
       ownedDecos: Array.isArray(p.ownedDecos) ? p.ownedDecos : ['fern'],
       parkItems: Array.isArray(p.parkItems) ? p.parkItems : DEFAULT_STATE.parkItems.slice(),
       foundFossils: Array.isArray(p.foundFossils) ? p.foundFossils : [],
