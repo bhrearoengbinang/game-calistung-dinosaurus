@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lembah-dino-pwa-v10';
+const CACHE_NAME = 'lembah-dino-pwa-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,18 @@ const ASSETS = [
   './js/fosil.js',
   './js/taman.js',
   './js/init.js',
+  './assets/coin.png',
+  './assets/ui_lembah.png',
+  './assets/ui_baca.png',
+  './assets/ui_hitung.png',
+  './assets/ui_english.png',
+  './assets/ui_fosil.png',
+  './assets/ui_taman.png',
+  './assets/ui_profile.png',
+  './assets/ui_star.png',
+  './assets/ui_voice.png',
+  './assets/ui_parent.png',
+  './assets/ui_lock.png',
   './audio/fx/kurang_tepat.mp3',
   './audio/fx/benar.mp3',
   './audio/fx/fosil.mp3',

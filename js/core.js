@@ -28,8 +28,7 @@ function coinSVG(size = 16, cls = '') {
   return `<img src="./assets/coin.png" alt="Koin" width="${size}" height="${size}" class="inline-block shrink-0 ${cls}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:-0.2em;pointer-events:none" draggable="false" />`;
 }
 function starSVG(size = 16) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0" style="vertical-align:-0.18em" aria-hidden="true">` +
-    `<polygon points="12,2.5 14.9,8.4 21.4,9.3 16.7,13.9 17.8,20.4 12,17.3 6.2,20.4 7.3,13.9 2.6,9.3 9.1,8.4" fill="#E8C25B" stroke="#8F6719" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  return `<img src="./assets/ui_star.png" alt="Bintang" width="${size}" height="${size}" class="inline-block shrink-0" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:-0.2em;pointer-events:none" draggable="false" />`;
 }
 function eggSVG(color = '#DCE9DB', spot = '#6E9475', size = 44) {
   const map = {
@@ -41,9 +40,7 @@ function eggSVG(color = '#DCE9DB', spot = '#6E9475', size = 44) {
   return `<img src="./assets/egg_${key}.png" alt="Telur ${key}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;pointer-events:none" draggable="false" />`;
 }
 function lockSVG(size = 15) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block shrink-0" style="vertical-align:-0.16em" aria-hidden="true">` +
-    `<rect x="5" y="11" width="14" height="10" rx="2.5" fill="#B8B0A0" stroke="#2F3B34" stroke-width="1.9"/>` +
-    `<path d="M8 11 V8 A4 4 0 0 1 16 8 V11" fill="none" stroke="#2F3B34" stroke-width="2" stroke-linecap="round"/></svg>`;
+  return `<img src="./assets/ui_lock.png" alt="Terkunci" width="${size}" height="${size}" class="inline-block shrink-0" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:-0.2em;pointer-events:none" draggable="false" />`;
 }
 
 // =========================================================================
@@ -62,27 +59,74 @@ const HABITATS = [
 
 function dinoSVG(id, size = 56, accId = 'none') {
   const safeId = ['bronto','trex','stego','tricera','ptero','ankylo','spino','diplo'].includes(id) ? id : 'bronto';
+  // Explicit per-accessory anchors (% inside square object-fit:contain box)
+  // w = fraction of container size, r = rotation deg
   const DINO_IMG_ANCHOR = {
-    bronto:  { hx: 82, hy: 22, bx: 74, by: 40, s: 0.85 },
-    trex:    { hx: 76, hy: 24, bx: 68, by: 46, s: 0.90 },
-    stego:   { hx: 85, hy: 56, bx: 74, by: 64, s: 0.62 },
-    tricera: { hx: 79, hy: 44, bx: 66, by: 60, s: 0.78 },
-    ptero:   { hx: 49, hy: 33, bx: 49, by: 54, s: 0.62 },
-    ankylo:  { hx: 82, hy: 46, bx: 70, by: 62, s: 0.68 },
-    spino:   { hx: 78, hy: 32, bx: 68, by: 52, s: 0.78 },
-    diplo:   { hx: 84, hy: 22, bx: 76, by: 42, s: 0.80 }
+    bronto: {
+      hat:     { x: 82, y: 15,   w: 0.25, r: 6 },
+      crown:   { x: 82, y: 12.5, w: 0.21, r: 6 },
+      glasses: { x: 83, y: 21.5, w: 0.22, r: 0 },
+      scarf:   { x: 78, y: 38,   w: 0.22, r: -4 },
+      amber:   { x: 77, y: 44,   w: 0.16, r: 0 }
+    },
+    trex: {
+      hat:     { x: 73, y: 14.5, w: 0.29, r: 10 },
+      crown:   { x: 73, y: 11.5, w: 0.25, r: 10 },
+      glasses: { x: 75, y: 21,   w: 0.25, r: 2 },
+      scarf:   { x: 69, y: 41,   w: 0.28, r: -6 },
+      amber:   { x: 70, y: 47,   w: 0.18, r: 0 }
+    },
+    stego: {
+      hat:     { x: 82, y: 42.5, w: 0.23, r: 8 },
+      crown:   { x: 82, y: 40.5, w: 0.19, r: 8 },
+      glasses: { x: 84, y: 48.5, w: 0.19, r: 2 },
+      scarf:   { x: 72, y: 52,   w: 0.22, r: -8 },
+      amber:   { x: 73, y: 57,   w: 0.15, r: 0 }
+    },
+    tricera: {
+      hat:     { x: 74, y: 32.5, w: 0.26, r: 8 },
+      crown:   { x: 74, y: 30,   w: 0.23, r: 8 },
+      glasses: { x: 78, y: 45,   w: 0.23, r: 4 },
+      scarf:   { x: 67, y: 56,   w: 0.26, r: -8 },
+      amber:   { x: 68, y: 60.5, w: 0.16, r: 0 }
+    },
+    ptero: {
+      hat:     { x: 49, y: 22.5, w: 0.24, r: 4 },
+      crown:   { x: 48, y: 20.5, w: 0.21, r: 6 },
+      glasses: { x: 53, y: 35.5, w: 0.21, r: 0 },
+      scarf:   { x: 49, y: 49.5, w: 0.21, r: 0 },
+      amber:   { x: 49, y: 54,   w: 0.16, r: 0 }
+    },
+    ankylo: {
+      hat:     { x: 80, y: 36.5, w: 0.24, r: 10 },
+      crown:   { x: 80, y: 34.5, w: 0.21, r: 10 },
+      glasses: { x: 83, y: 46.5, w: 0.22, r: 4 },
+      scarf:   { x: 70, y: 54,   w: 0.23, r: -6 },
+      amber:   { x: 71, y: 59.5, w: 0.16, r: 0 }
+    },
+    spino: {
+      hat:     { x: 75, y: 19.5, w: 0.26, r: 12 },
+      crown:   { x: 75, y: 17.5, w: 0.22, r: 12 },
+      glasses: { x: 78, y: 27.5, w: 0.23, r: 6 },
+      scarf:   { x: 69, y: 43,   w: 0.24, r: -10 },
+      amber:   { x: 71, y: 48.5, w: 0.16, r: 0 }
+    },
+    diplo: {
+      hat:     { x: 82, y: 9.5,  w: 0.23, r: 8 },
+      crown:   { x: 82, y: 7,    w: 0.19, r: 8 },
+      glasses: { x: 84, y: 16.5, w: 0.21, r: 0 },
+      scarf:   { x: 78, y: 36,   w: 0.21, r: -4 },
+      amber:   { x: 77, y: 42.5, w: 0.16, r: 0 }
+    }
   };
-  const a = DINO_IMG_ANCHOR[safeId];
-  const s = a.s;
-  const accs = {
-    none: '',
-    hat:     `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(4, a.hy - 13)}%;width:${Math.round(size * 0.34 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 32 20"><path d="M4 15 Q16 0 28 15 Z" fill="#D97766" stroke="#2F3B34" stroke-width="2"/><rect x="1" y="13" width="30" height="4" rx="2" fill="#B85D4E" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
-    glasses: `<svg style="position:absolute;left:${a.hx}%;top:${a.hy}%;width:${Math.round(size * 0.28 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 12"><rect x="1" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><rect x="16" y="2" width="11" height="8" rx="2.5" fill="#232B38"/><line x1="12" y1="6" x2="16" y2="6" stroke="#232B38" stroke-width="2"/></svg>`,
-    scarf:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by}%;width:${Math.round(size * 0.28 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 20"><rect x="2" y="4" width="22" height="7" rx="3" fill="#E6C567" stroke="#2F3B34" stroke-width="1.8"/><path d="M14 9 L23 18 L15 19 Z" fill="#D97766" stroke="#2F3B34" stroke-width="1.5"/></svg>`,
-    crown:   `<svg style="position:absolute;left:${a.hx}%;top:${Math.max(4, a.hy - 13)}%;width:${Math.round(size * 0.30 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 28 18"><path d="M3 16 L4 4 L10 10 L14 2 L18 10 L24 4 L25 16 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="2" stroke-linejoin="round"/></svg>`,
-    amber:   `<svg style="position:absolute;left:${a.bx}%;top:${a.by + 3}%;width:${Math.round(size * 0.20 * s)}px;transform:translate(-50%,-50%);pointer-events:none" viewBox="0 0 18 18"><circle cx="9" cy="9" r="7" fill="#E69E45" stroke="#8C5314" stroke-width="2"/><circle cx="7" cy="7" r="2" fill="#FFF7DC"/></svg>`
-  };
-  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex-shrink:0"><img src="./assets/dino_${safeId}.png" alt="${safeId}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" />${accs[accId] || ''}</span>`;
+  const cfg = DINO_IMG_ANCHOR[safeId][accId];
+  let accHtml = '';
+  if (cfg && ['hat','glasses','scarf','crown','amber'].includes(accId)) {
+    const px = Math.max(10, Math.round(size * cfg.w));
+    const st = `position:absolute;left:${cfg.x}%;top:${cfg.y}%;width:${px}px;height:${px}px;object-fit:contain;transform:translate(-50%,-50%) rotate(${cfg.r || 0}deg);pointer-events:none`;
+    accHtml = `<img src="./assets/acc_${accId}.png" alt="${accId}" style="${st}" draggable="false" />`;
+  }
+  return `<span style="position:relative;display:inline-flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;flex-shrink:0"><img src="./assets/dino_${safeId}.png" alt="${safeId}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" />${accHtml}</span>`;
 }
 
 const DINOS = [
@@ -205,21 +249,9 @@ const FOSSIL_SETS = [
 ];
 
 function fossilPartSVG(partIdx, col = '#E9C45A', st = '#8C6214', size = 40) {
-  const parts = [
-    // 0: Kepala
-    `<path d="M8 22 Q10 10 26 11 L38 15 L40 23 L26 24 L36 30 L18 32 L10 27 Z" fill="${col}" stroke="${st}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="24" cy="18" r="2.8" fill="${st}"/>`,
-    // 1: Leher
-    `<path d="M12 36 Q18 22 30 12" stroke="${st}" stroke-width="10" stroke-linecap="round"/><path d="M12 36 Q18 22 30 12" stroke="${col}" stroke-width="5.5" stroke-linecap="round"/><line x1="15" y1="27" x2="21" y2="30" stroke="${st}" stroke-width="2" stroke-linecap="round"/><line x1="21" y1="19" x2="27" y2="22" stroke="${st}" stroke-width="2" stroke-linecap="round"/>`,
-    // 2: Badan (tulang rusuk)
-    `<path d="M10 22 Q24 14 38 22" stroke="${st}" stroke-width="5" stroke-linecap="round"/><path d="M10 22 Q24 14 38 22" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/><path d="M14 20 Q16 32 20 34 M24 17 Q26 32 29 34 M34 20 Q36 31 38 33" stroke="${st}" stroke-width="4.5" stroke-linecap="round"/><path d="M14 20 Q16 32 20 34 M24 17 Q26 32 29 34 M34 20 Q36 31 38 33" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`,
-    // 3: Tangan / Cakar depan
-    `<path d="M12 16 L24 22 L32 30" stroke="${st}" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 16 L24 22 L32 30" stroke="${col}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 30 L39 29 M32 30 L36 36" stroke="${st}" stroke-width="2.4" stroke-linecap="round"/>`,
-    // 4: Kaki belakang
-    `<path d="M18 9 L14 24 L26 36 L36 38" stroke="${st}" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 9 L14 24 L26 36 L36 38" stroke="${col}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>`,
-    // 5: Ekor
-    `<path d="M39 28 Q22 30 9 14" stroke="${st}" stroke-width="7.5" stroke-linecap="round"/><path d="M39 28 Q22 30 9 14" stroke="${col}" stroke-width="3.8" stroke-linecap="round"/>`
-  ];
-  return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">${parts[partIdx] || parts[0]}</svg>`;
+  const safeIdx = Math.max(0, Math.min(5, Number(partIdx) || 0));
+  const tint = col === '#EFEAE1' ? 'filter:saturate(0.45) brightness(1.04);' : '';
+  return `<img src="./assets/bone_${safeIdx}.png" alt="Bagian fosil ${safeIdx + 1}" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:inline-block;pointer-events:none;${tint}" draggable="false" />`;
 }
 
 function habitatSceneSVG(id) {
