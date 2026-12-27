@@ -1,17 +1,19 @@
 'use strict';
 // =========================================================================
-// PLAY TIMER: 10 MENIT BERMAIN SETIAP 3 JAM + OPSI TERSEMBUNYI ORANG TUA
+// PLAY TIMER: START GATE + 10 MENIT / 3 JAM + OPSI RAHASIA ORANG TUA + PWA INSTALL
 // =========================================================================
 const PLAY_TIMER_KEY = 'lembah_dino_play_timer_v1';
 const PLAY_LIMIT_MS = 10 * 60 * 1000;        // 10 menit
 const PLAY_COOLDOWN_MS = 3 * 60 * 60 * 1000; // 3 jam
 
 let playTimerState = loadPlayTimer();
+let sessionActive = false; // Timer hanya berjalan setelah tombol MULAI ditekan
 let playTimerInterval = null;
 let lockTapCount = 0;
 let lockTapTimer = null;
 let parentTapCount = 0;
 let parentTapTimer = null;
+let deferredInstallPrompt = null;
 
 function loadPlayTimer() {
   try {
@@ -51,9 +53,19 @@ function isPlayLocked() {
   return playTimerState.cooldownUntil > Date.now();
 }
 
+function startPlaySession() {
+  if (isPlayLocked()) return;
+  if (playTimerState.remainingMs <= 0) playTimerState.remainingMs = PLAY_LIMIT_MS;
+  sessionActive = true;
+  savePlayTimer();
+  renderPlayTimerUI();
+  if (typeof sfx !== 'undefined') sfx.pop();
+}
+
 function grantExtraPlayTime(minutes) {
   playTimerState.cooldownUntil = 0;
   playTimerState.remainingMs = Math.max(0, playTimerState.remainingMs) + minutes * 60 * 1000;
+  sessionActive = true;
   savePlayTimer();
   renderPlayTimerUI();
   const ov = document.getElementById('timer-parent-secret');
@@ -65,6 +77,7 @@ function grantExtraPlayTime(minutes) {
 function resetPlayTime10m() {
   playTimerState.cooldownUntil = 0;
   playTimerState.remainingMs = PLAY_LIMIT_MS;
+  sessionActive = true;
   savePlayTimer();
   renderPlayTimerUI();
   const ov = document.getElementById('timer-parent-secret');
@@ -74,6 +87,7 @@ function resetPlayTime10m() {
 }
 
 function lockPlayNow() {
+  sessionActive = false;
   playTimerState.remainingMs = 0;
   playTimerState.cooldownUntil = Date.now() + PLAY_COOLDOWN_MS;
   savePlayTimer();
@@ -85,10 +99,14 @@ function lockPlayNow() {
 function renderPlayTimerUI() {
   const pill = document.getElementById('hdr-timer-pill');
   const txt = document.getElementById('hdr-timer-text');
-  const modal = document.getElementById('timer-lock-modal');
+  const startModal = document.getElementById('timer-start-modal');
+  const startRem = document.getElementById('timer-start-remaining');
+  const startArt = document.getElementById('timer-start-art');
+  const lockModal = document.getElementById('timer-lock-modal');
   const cdEl = document.getElementById('timer-cooldown-text');
-  const artEl = document.getElementById('timer-lock-art');
+  const lockArt = document.getElementById('timer-lock-art');
   const locked = isPlayLocked();
+  const waitingStart = !locked && !sessionActive;
 
   if (txt) {
     txt.textContent = locked ? '00:00' : fmtMMSS(playTimerState.remainingMs);
@@ -99,13 +117,24 @@ function renderPlayTimerUI() {
     pill.style.borderColor = (locked || low) ? 'rgba(158,78,58,0.38)' : 'var(--line)';
     pill.style.color = (locked || low) ? '#8B3E2B' : 'var(--ink)';
   }
-  if (modal) {
-    modal.classList.toggle('hidden', !locked);
+
+  if (startModal) {
+    startModal.classList.toggle('hidden', !waitingStart);
+  }
+  if (waitingStart) {
+    if (startRem) startRem.textContent = fmtMMSS(playTimerState.remainingMs);
+    if (startArt && !startArt.innerHTML && typeof dinoSVG === 'function') {
+      startArt.innerHTML = dinoSVG(state.activeDino || 'bronto', 104, state.activeAcc || 'none');
+    }
+  }
+
+  if (lockModal) {
+    lockModal.classList.toggle('hidden', !locked);
   }
   if (locked) {
     if (cdEl) cdEl.textContent = fmtHHMMSS(playTimerState.cooldownUntil - Date.now());
-    if (artEl && !artEl.innerHTML && typeof dinoSVG === 'function') {
-      artEl.innerHTML = dinoSVG(state.activeDino || 'bronto', 104, state.activeAcc || 'none');
+    if (lockArt && !lockArt.innerHTML && typeof dinoSVG === 'function') {
+      lockArt.innerHTML = dinoSVG(state.activeDino || 'bronto', 104, state.activeAcc || 'none');
     }
   }
 }
@@ -117,21 +146,26 @@ function tickPlayTimer() {
     if (now >= playTimerState.cooldownUntil) {
       playTimerState.cooldownUntil = 0;
       playTimerState.remainingMs = PLAY_LIMIT_MS;
+      sessionActive = false; // Kembali ke layar Mulai
       savePlayTimer();
     }
     renderPlayTimerUI();
     return;
   }
 
-  // Only deduct active screen time while page is visible
+  // Only deduct active screen time AFTER Mulai is pressed and page is visible
+  if (!sessionActive) {
+    renderPlayTimerUI();
+    return;
+  }
   if (document.visibilityState === 'visible') {
     playTimerState.remainingMs = Math.max(0, playTimerState.remainingMs - 1000);
     if (playTimerState.remainingMs <= 0) {
+      sessionActive = false;
       playTimerState.cooldownUntil = now + PLAY_COOLDOWN_MS;
       if (typeof stopActiveAudio === 'function') stopActiveAudio();
       if (typeof stopBacaMic === 'function') stopBacaMic();
     }
-    // Persist every 5 seconds or immediately when locked
     if (playTimerState.cooldownUntil > 0 || (now - playTimerState.lastSaved) >= 5000) {
       savePlayTimer();
     }
@@ -139,17 +173,75 @@ function tickPlayTimer() {
   renderPlayTimerUI();
 }
 
+// =========================================================================
+// PWA INSTALL PROMPT (PC & ANDROID NATIVE PROMPT + IOS GUIDE MODAL)
+// =========================================================================
+function isStandalonePWA() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function syncInstallButtons() {
+  const hide = isStandalonePWA();
+  ['btn-install-app', 'timer-start-install-btn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('hidden', hide);
+  });
+}
+
+async function triggerInstallPWA() {
+  if (typeof sfx !== 'undefined') sfx.pop();
+  if (deferredInstallPrompt) {
+    try {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+    } catch (_) {}
+    deferredInstallPrompt = null;
+    syncInstallButtons();
+    return;
+  }
+  // Fallback instructions modal for iOS Safari / browsers without prompt event
+  const help = document.getElementById('install-help-modal');
+  if (help) help.classList.remove('hidden');
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  syncInstallButtons();
+});
+
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  syncInstallButtons();
+  if (typeof showToast === 'function') showToast('Lembah Dino berhasil dipasang!');
+});
+
 document.addEventListener('DOMContentLoaded', () => {
-  // Check cooldown expiry immediately on load
   if (playTimerState.cooldownUntil > 0 && Date.now() >= playTimerState.cooldownUntil) {
     playTimerState.cooldownUntil = 0;
     playTimerState.remainingMs = PLAY_LIMIT_MS;
     savePlayTimer();
   }
+  sessionActive = false;
   renderPlayTimerUI();
+  syncInstallButtons();
 
   if (playTimerInterval) clearInterval(playTimerInterval);
   playTimerInterval = setInterval(tickPlayTimer, 1000);
+
+  // Start Gate button
+  const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  bind('timer-start-play-btn', startPlaySession);
+
+  // PWA Install buttons
+  bind('btn-install-app', triggerInstallPWA);
+  bind('timer-start-install-btn', triggerInstallPWA);
+  bind('install-help-close', () => {
+    const help = document.getElementById('install-help-modal');
+    if (help) help.classList.add('hidden');
+  });
+  const helpModal = document.getElementById('install-help-modal');
+  if (helpModal) helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
 
   // Hidden parent unlock on Lock Screen: tap dino illustration 5x quickly
   const lockArt = document.getElementById('timer-lock-art');
@@ -185,8 +277,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Bind secret extra-time buttons
-  const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener('click', fn); };
+  // Secret extra-time buttons
   bind('timer-add-5', () => grantExtraPlayTime(5));
   bind('timer-add-10', () => grantExtraPlayTime(10));
   bind('timer-reset-10', resetPlayTime10m);

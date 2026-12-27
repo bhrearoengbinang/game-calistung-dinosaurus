@@ -1,10 +1,13 @@
-const CACHE_NAME = 'lembah-dino-pwa-v17';
+const CACHE_NAME = 'lembah-dino-pwa-v18';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
   './icons/icon.svg',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
   './fonts/fredoka-latin.woff2',
   './js/core.js',
   './js/lembah.js',
