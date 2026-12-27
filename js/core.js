@@ -215,18 +215,19 @@ function renderLayeredFossilHTML(setId, owned = null) {
   const safe = ['trex_gold','tricera_set','stego_set','ptero_set','bronto_set'].includes(setId) ? setId : 'trex_gold';
   const src = `./assets/fossil_${safe}.png`;
   const count = !owned ? 6 : owned.length;
+  const imgStyle = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;pointer-events:none';
   if (count >= 6) {
-    return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center"><img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;pointer-events:none" draggable="false" /></div>`;
+    return `<div style="position:relative;width:100%;height:100%"><img src="${src}" alt="${safe}" style="${imgStyle}" draggable="false" /></div>`;
   }
   const pct = Math.min(100, Math.round((count / 6) * 100));
   const softEnd = Math.min(100, pct + 8);
   const mask = count === 0
     ? 'linear-gradient(to left, transparent 0%, transparent 100%)'
     : `linear-gradient(to left, #000 0%, #000 ${pct}%, transparent ${softEnd}%)`;
-  return `<div style="position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center">` +
-    `<img src="${src}" alt="${safe}" style="width:100%;height:100%;object-fit:contain;filter:grayscale(1) contrast(0.8) opacity(0.3);pointer-events:none" draggable="false" />` +
+  return `<div style="position:relative;width:100%;height:100%">` +
+    `<img src="${src}" alt="${safe}" style="${imgStyle};filter:grayscale(1) contrast(0.8) opacity(0.3)" draggable="false" />` +
     (count > 0
-      ? `<img src="${src}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-mask-image:${mask};mask-image:${mask};pointer-events:none" draggable="false" />`
+      ? `<img src="${src}" alt="" style="${imgStyle};-webkit-mask-image:${mask};mask-image:${mask}" draggable="false" />`
       : '') +
     `</div>`;
 }
