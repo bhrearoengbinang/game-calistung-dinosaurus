@@ -297,16 +297,24 @@ document.addEventListener('DOMContentLoaded', () => {
   const helpModal = document.getElementById('install-help-modal');
   if (helpModal) helpModal.addEventListener('click', e => { if (e.target === helpModal) helpModal.classList.add('hidden'); });
 
-  // Hidden parent unlock on Lock Screen: tap dino illustration 5x quickly
+  // Hidden parent unlock on Lock Screen: tap dino illustration 10x
   const lockArt = document.getElementById('timer-lock-art');
   const secretBox = document.getElementById('timer-parent-secret');
   if (lockArt && secretBox) {
     lockArt.style.cursor = 'pointer';
+    lockArt.style.userSelect = 'none';
+    lockArt.style.webkitUserSelect = 'none';
+    lockArt.style.touchAction = 'manipulation';
     lockArt.addEventListener('click', () => {
+      // Tactile bounce animation on every tap
+      lockArt.classList.remove('anim-tap-bounce');
+      void lockArt.offsetWidth;
+      lockArt.classList.add('anim-tap-bounce');
+
       lockTapCount += 1;
       clearTimeout(lockTapTimer);
-      lockTapTimer = setTimeout(() => { lockTapCount = 0; }, 2400);
-      if (lockTapCount >= 5) {
+      lockTapTimer = setTimeout(() => { lockTapCount = 0; }, 3000);
+      if (lockTapCount >= 10) {
         lockTapCount = 0;
         secretBox.classList.remove('hidden');
         if (typeof sfx !== 'undefined') sfx.pop();

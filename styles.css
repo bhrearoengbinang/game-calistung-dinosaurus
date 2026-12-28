@@ -218,6 +218,13 @@ button { cursor: pointer; }
   50% { opacity: 0.48; box-shadow: 0 0 0 5px rgba(201, 116, 94, 0.08); }
 }
 .anim-dim-pulse { animation: dimPulse 1.5s ease-in-out infinite; }
+@keyframes tapBounce {
+  0% { transform: scale(1); }
+  35% { transform: scale(0.88); }
+  70% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.anim-tap-bounce { animation: tapBounce 190ms var(--ease); }
 
 /* Impeccable polish: browser surfaces, score report & handwriting canvas */
 ::selection { background: rgba(78, 115, 86, 0.22); color: var(--ink); }
