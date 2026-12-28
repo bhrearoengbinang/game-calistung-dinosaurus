@@ -138,12 +138,34 @@ function todayDDMMYYYY() {
 const MY_DEVICE_ID = getDeviceId();
 const MY_DEVICE_LABEL = getDeviceLabel();
 
+const DEMO_COUNTS_KEY = 'lembah_dino_demo_counts_v1';
+const DEFAULT_DEMO_COUNTS = { read: 0, math: 0, english: 0, fosil: 0 };
+
+function loadDemoCounts() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEMO_COUNTS_KEY) || 'null');
+    if (raw && typeof raw === 'object') {
+      return {
+        read: Number(raw.read) || 0,
+        math: Number(raw.math) || 0,
+        english: Number(raw.english) || 0,
+        fosil: Number(raw.fosil) || 0
+      };
+    }
+  } catch (_) {}
+  return { ...DEFAULT_DEMO_COUNTS };
+}
+
+function saveDemoCounts() {
+  try { localStorage.setItem(DEMO_COUNTS_KEY, JSON.stringify(demoCounts)); } catch (_) {}
+}
+
 let currentUser = null;
 let authResolved = false;
 let accessStatus = 'checking'; // 'checking' | 'signed_out' | 'unregistered' | 'device_limit' | 'device_conflict' | 'approved' | 'demo'
 let demoModeActive = false;
 let isSyncingFromCloud = false;
-let demoCounts = { read: 0, math: 0, english: 0, fosil: 0 };
+let demoCounts = loadDemoCounts();
 let allowUnsub = null;
 let syncTimer = null;
 let timerSyncTimer = null;
@@ -281,17 +303,26 @@ function openDemoLimitModal(reasonText) {
   setHidden('demo-limit-modal', false);
 }
 
+function isDemoGameExhausted(gameKey) {
+  return (Number(demoCounts[gameKey]) || 0) >= DEMO_MAX_PER_GAME;
+}
+
+function showDemoExhausted(gameKey) {
+  const labelMap = {
+    read: 'Baca & Tulis',
+    math: 'Hitung 1–20',
+    english: 'English',
+    fosil: 'Memori Fosil'
+  };
+  openDemoLimitModal(`Batas Mode Demo untuk ${labelMap[gameKey] || 'permainan ini'} (${DEMO_MAX_PER_GAME} soal) sudah habis di perangkat ini. Beli akses penuh sekali bayar Rp 49.000 untuk bermain tanpa batas & simpan progress di semua perangkat!`);
+}
+
 function checkDemoLimit(gameKey) {
   if (!isDemoMode()) return false;
-  demoCounts[gameKey] = (demoCounts[gameKey] || 0) + 1;
-  if (demoCounts[gameKey] > DEMO_MAX_PER_GAME) {
-    const labelMap = {
-      read: 'Baca & Tulis',
-      math: 'Hitung 1–20',
-      english: 'English',
-      fosil: 'Memori Fosil'
-    };
-    openDemoLimitModal(`Batas Mode Demo untuk ${labelMap[gameKey] || 'permainan ini'} (${DEMO_MAX_PER_GAME} soal) sudah selesai. Beli akses penuh sekali bayar Rp 49.000 untuk bermain tanpa batas & simpan progress di semua perangkat!`);
+  demoCounts[gameKey] = (Number(demoCounts[gameKey]) || 0) + 1;
+  saveDemoCounts();
+  if (demoCounts[gameKey] >= DEMO_MAX_PER_GAME) {
+    showDemoExhausted(gameKey);
     return true;
   }
   return false;
@@ -635,7 +666,6 @@ async function signOutUser() {
   saveAuthCache(null);
   setDirtySync(false);
   demoModeActive = false;
-  demoCounts = { read: 0, math: 0, english: 0, fosil: 0 };
   try { await signOut(auth); } catch (_) {}
   accessStatus = 'signed_out';
   currentUser = null;
@@ -647,7 +677,7 @@ async function signOutUser() {
 
 function enterDemoMode() {
   demoModeActive = true;
-  demoCounts = { read: 0, math: 0, english: 0, fosil: 0 };
+  demoCounts = loadDemoCounts();
   // Enforce Padang Pakis only for demo
   if (typeof state !== 'undefined') {
     state.activeHabitat = 'fern';
@@ -656,14 +686,18 @@ function enterDemoMode() {
   }
   updateStartGateUI();
   if (typeof startPlaySession === 'function') {
-    // Allow demo play immediately without timer gate blocking
     const startModal = document.getElementById('timer-start-modal');
     if (startModal) startModal.classList.add('hidden');
     if (typeof sessionActive !== 'undefined') sessionActive = true;
   }
   if (typeof renderLembah === 'function') renderLembah();
   if (typeof renderTamanTab === 'function') renderTamanTab();
-  if (typeof showToast === 'function') showToast('Mode Demo aktif: Padang Pakis & maks 2 soal per game.');
+  const allExhausted = ['read', 'math', 'english', 'fosil'].every(k => isDemoGameExhausted(k));
+  if (allExhausted) {
+    openDemoLimitModal('Semua kuota Mode Demo (2 soal per game) sudah habis di perangkat ini. Beli akses penuh sekali bayar Rp 49.000 untuk bermain tanpa batas & simpan progress di semua perangkat!');
+  } else if (typeof showToast === 'function') {
+    showToast('Mode Demo aktif: Padang Pakis & maks 2 soal per game.');
+  }
 }
 
 // =========================================================================
@@ -830,6 +864,8 @@ window.AuthSync = {
   isApproved,
   isAdmin: checkIsAdmin,
   checkDemoLimit,
+  isDemoGameExhausted,
+  showDemoExhausted,
   openDemoLimitModal,
   openBuyWhatsApp,
   scheduleSync,

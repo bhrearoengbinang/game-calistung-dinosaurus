@@ -623,9 +623,17 @@ function updateHeader() {
 
 let activeTab = 'lembah';
 function switchTab(tab) {
-  if (tab === 'taman' && window.AuthSync && typeof window.AuthSync.isDemoMode === 'function' && window.AuthSync.isDemoMode()) {
-    window.AuthSync.openDemoLimitModal('Taman Dino penuh hanya tersedia di versi Full Akses (sekali bayar Rp 49.000).');
-    return;
+  if (window.AuthSync && typeof window.AuthSync.isDemoMode === 'function' && window.AuthSync.isDemoMode()) {
+    if (tab === 'taman') {
+      window.AuthSync.openDemoLimitModal('Taman Dino penuh hanya tersedia di versi Full Akses (sekali bayar Rp 49.000).');
+      return;
+    }
+    const demoAreaMap = { baca: 'read', hitung: 'math', english: 'english', fosil: 'fosil' };
+    const area = demoAreaMap[tab];
+    if (area && typeof window.AuthSync.isDemoGameExhausted === 'function' && window.AuthSync.isDemoGameExhausted(area)) {
+      window.AuthSync.showDemoExhausted(area);
+      return;
+    }
   }
   if (activeTab === 'baca' && tab !== 'baca' && typeof stopBacaMic === 'function') stopBacaMic();
   activeTab = tab;
