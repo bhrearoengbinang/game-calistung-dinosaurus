@@ -722,21 +722,20 @@ function renderAdminList(filterText = '') {
   rows.forEach(r => {
     const devCount = Array.isArray(r.deviceIds) ? r.deviceIds.length : 0;
     const card = document.createElement('div');
-    card.className = 'border rounded-xl p-2.5 space-y-1.5';
-    card.style.background = r.active ? 'var(--surface)' : 'rgba(201,116,94,0.08)';
+    card.className = `admin-user-card${r.active ? '' : ' is-inactive'}`;
     card.innerHTML = `
-      <div class="flex items-start justify-between gap-2">
+      <div class="admin-user-top">
         <div style="min-width:0">
-          <div class="text-xs font-semibold" style="word-break:break-all">${r.email}</div>
-          <div class="text-[11px] muted">${r.name || '-'} · WA: ${r.whatsapp || '-'} · Bayar: ${r.paidDate || '-'}</div>
-          ${r.note ? `<div class="text-[11px] muted">${r.note}</div>` : ''}
-          <div class="text-[11px] font-semibold" style="color:${r.active ? '#4E7356' : '#9E4E3A'}">${r.active ? 'Aktif' : 'Nonaktif'} · Perangkat: ${devCount}/3</div>
+          <div class="admin-user-email">${r.email}</div>
+          <div class="admin-user-meta">${r.name || '—'} · WA: ${r.whatsapp || '—'} · Bayar: ${r.paidDate || '—'}</div>
+          ${r.note ? `<div class="admin-user-meta">${r.note}</div>` : ''}
         </div>
+        <span class="admin-badge ${r.active ? 'admin-badge-active' : 'admin-badge-off'}">${r.active ? 'Aktif' : 'Nonaktif'} · ${devCount}/3</span>
       </div>
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" data-act="toggle" class="border rounded-xl px-2.5 py-1 text-[11px] font-semibold bg-[var(--card)]">${r.active ? 'Nonaktifkan' : 'Aktifkan'}</button>
-        <button type="button" data-act="resetdev" class="border rounded-xl px-2.5 py-1 text-[11px] font-semibold bg-[var(--card)]">Reset Perangkat</button>
-        ${r.email !== ADMIN_EMAIL ? '<button type="button" data-act="delete" class="border rounded-xl px-2.5 py-1 text-[11px] font-semibold" style="color:#9E4E3A;background:rgba(201,116,94,0.12)">Hapus</button>' : ''}
+      <div class="admin-actions">
+        <button type="button" data-act="toggle" class="admin-act-btn">${r.active ? 'Nonaktifkan' : 'Aktifkan'}</button>
+        <button type="button" data-act="resetdev" class="admin-act-btn">Reset Perangkat</button>
+        ${r.email !== ADMIN_EMAIL ? '<button type="button" data-act="delete" class="admin-act-btn admin-act-danger">Hapus</button>' : ''}
       </div>
     `;
     card.querySelector('[data-act="toggle"]').addEventListener('click', () => adminToggleUser(r));

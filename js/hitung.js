@@ -2,23 +2,19 @@
 // =========================================================================
 // TAB 3: HITUNG 1–20 (TOMBOL MULAI + RENTANG PENUH 1–20 + JEJAK KAKI SVG)
 // =========================================================================
-let hitungMode = 'ops'; // 'ops' | 'story' | 'track'
+let hitungMode = 'ops'; // 'ops' | 'track'
+let hitungDiff = 'medium'; // 'easy' | 'medium' | 'hard'
 let hitungStarted = false;
 let hitungProb = null;
 let hitungLocked = false;
 let hitungTimer = null;
 let hitungFallback = null;
 
-const STORY_BANK = [
-  { q: 'Bronto punya 9 daun, lalu makan 6 daun lagi. Jadi berapa daun?', a: 15, spoken: '9 tambah 6' },
-  { q: 'Ada 17 telur dino di sarang, 8 telur menetas. Sisa berapa telur?', a: 9, spoken: '17 kurang 8' },
-  { q: 'Stego menemukan 11 buah beri dan 7 buah beri lagi. Totalnya berapa?', a: 18, spoken: '11 tambah 7' },
-  { q: 'Ada 19 jejak kaki, lalu 6 jejak tertutup pasir. Sisa berapa jejak?', a: 13, spoken: '19 kurang 6' },
-  { q: 'Di rawa ada 8 ikan, lalu datang 9 ikan baru. Berapa semua ikan?', a: 17, spoken: '8 tambah 9' },
-  { q: 'T-Rex melihat 20 batu dan membuang 7 batu. Sisa berapa batu?', a: 13, spoken: '20 kurang 7' },
-  { q: 'Ada 12 dino di padang, datang 8 dino lagi. Jadi berapa dino?', a: 20, spoken: '12 tambah 8' },
-  { q: 'Ptero membawa 16 buah dan memakan 9 buah. Sisa berapa buah?', a: 7, spoken: '16 kurang 9' }
-];
+const DIFF_META = {
+  easy:   { label: 'Pemula',   desc: 'Angka 1–10: tambah & kurang sederhana.' },
+  medium: { label: 'Menengah', desc: 'Angka 1–20: tambah, kurang, dan kombinasi 3 angka.' },
+  hard:   { label: 'Sulit',    desc: 'Angka 1–20: kombinasi tambah–kurang & tebak angka hilang.' }
+};
 
 function getCurHabId() {
   return state.activeHabitat || 'fern';
@@ -46,8 +42,16 @@ function clearHitungTimers() {
 function syncHitungStartUI() {
   const ov = document.getElementById('hitung-start-overlay');
   const body = document.getElementById('hitung-play-body');
+  const art = document.getElementById('hitung-start-dino');
+  const sub = document.getElementById('hitung-start-sub');
   if (ov) ov.classList.toggle('hidden', hitungStarted);
   if (body) body.classList.toggle('hidden', !hitungStarted);
+  if (art && typeof dinoSVG === 'function') {
+    art.innerHTML = dinoSVG(state.activeDino || 'bronto', 72, getDinoAcc(state.activeDino));
+  }
+  if (sub && DIFF_META[hitungDiff]) {
+    sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — ${DIFF_META[hitungDiff].desc}`;
+  }
 }
 
 const _imgEnc = (src, sz = 30) => () => `<img src="${src}" alt="" width="${sz}" height="${sz}" style="width:${sz}px;height:${sz}px;object-fit:contain;display:inline-block;pointer-events:none" draggable="false" />`;
@@ -173,8 +177,89 @@ function renderHitungTab() {
     b.style.background = on ? 'rgba(78,115,86,0.14)' : 'var(--card)';
     b.style.borderColor = on ? '#4E7356' : 'var(--border)';
   });
+  document.querySelectorAll('.hitung-diff-btn').forEach(b => {
+    b.classList.toggle('is-active', b.dataset.hdiff === hitungDiff);
+  });
   renderHitungStage();
   syncHitungStartUI();
+}
+
+function randInt(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1));
+}
+
+function makeOpsProblem(diff) {
+  const r = Math.random();
+  if (diff === 'easy') {
+    // Pemula (usia 6): angka 1–10, hasil 1–12
+    if (r < 0.55) {
+      const a = randInt(1, 7);
+      const b = randInt(1, Math.min(6, 12 - a));
+      return { prompt: `${a}  +  ${b}  =  ?`, answer: a + b, spoken: `${a} tambah ${b}` };
+    }
+    const a = randInt(3, 10);
+    const b = randInt(1, a - 1);
+    return { prompt: `${a}  −  ${b}  =  ?`, answer: a - b, spoken: `${a} kurang ${b}` };
+  }
+
+  if (diff === 'hard') {
+    // Sulit (usia 6–7): kombinasi 3 angka (+/−) & tebak angka hilang, hasil/jawaban 1–20
+    if (r < 0.30) {
+      // a + b - c
+      const a = randInt(6, 14);
+      const b = randInt(3, Math.min(9, 20 - a));
+      const sum = a + b;
+      const c = randInt(2, Math.min(9, sum - 1));
+      return { prompt: `${a}  +  ${b}  −  ${c}  =  ?`, answer: sum - c, spoken: `${a} tambah ${b} kurang ${c}` };
+    }
+    if (r < 0.58) {
+      // a - b + c
+      const a = randInt(9, 20);
+      const b = randInt(3, Math.min(9, a - 2));
+      const rem = a - b;
+      const c = randInt(2, Math.min(9, 20 - rem));
+      return { prompt: `${a}  −  ${b}  +  ${c}  =  ?`, answer: rem + c, spoken: `${a} kurang ${b} tambah ${c}` };
+    }
+    if (r < 0.80) {
+      // a + b + c (<= 20)
+      const a = randInt(3, 8);
+      const b = randInt(3, 7);
+      const c = randInt(2, Math.min(7, 20 - a - b));
+      return { prompt: `${a}  +  ${b}  +  ${c}  =  ?`, answer: a + b + c, spoken: `${a} tambah ${b} tambah ${c}` };
+    }
+    // Tebak angka hilang: ? + b = total  atau  a − ? = rem
+    if (Math.random() < 0.5) {
+      const total = randInt(11, 20);
+      const b = randInt(3, total - 2);
+      const ans = total - b;
+      return { prompt: `?  +  ${b}  =  ${total}`, answer: ans, spoken: '' };
+    }
+    const a = randInt(12, 20);
+    const ans = randInt(3, a - 2);
+    return { prompt: `${a}  −  ?  =  ${a - ans}`, answer: ans, spoken: '' };
+  }
+
+  // Menengah (default): angka 1–20 + sesekali kombinasi 3 angka
+  if (r < 0.36) {
+    const a = randInt(5, 14);
+    const b = randInt(3, Math.min(9, 20 - a));
+    return { prompt: `${a}  +  ${b}  =  ?`, answer: a + b, spoken: `${a} tambah ${b}` };
+  }
+  if (r < 0.68) {
+    const a = randInt(10, 20);
+    const b = randInt(3, Math.min(9, a - 1));
+    return { prompt: `${a}  −  ${b}  =  ?`, answer: a - b, spoken: `${a} kurang ${b}` };
+  }
+  if (r < 0.85) {
+    const a = randInt(4, 11);
+    const b = randInt(2, Math.min(8, 20 - a));
+    const c = randInt(1, Math.min(6, a + b - 1));
+    return { prompt: `${a}  +  ${b}  −  ${c}  =  ?`, answer: a + b - c, spoken: `${a} tambah ${b} kurang ${c}` };
+  }
+  const a = randInt(2, 7);
+  const b = randInt(2, 6);
+  const c = randInt(2, Math.min(6, 20 - a - b));
+  return { prompt: `${a}  +  ${b}  +  ${c}  =  ?`, answer: a + b + c, spoken: `${a} tambah ${b} tambah ${c}` };
 }
 
 function newHitungProb(shouldSpeak = true) {
@@ -183,14 +268,12 @@ function newHitungProb(shouldSpeak = true) {
   const fb = document.getElementById('hitung-feedback');
   if (fb) fb.textContent = '';
 
-  if (hitungMode === 'story') {
-    const s = STORY_BANK[Math.floor(Math.random() * STORY_BANK.length)];
-    hitungProb = { prompt: s.q, answer: s.a, spoken: s.spoken, track: null };
-  } else if (hitungMode === 'track') {
-    const step = 1 + Math.floor(Math.random() * 3); // +1, +2, or +3
-    const start = 4 + Math.floor(Math.random() * Math.max(4, 19 - step * 3));
+  if (hitungMode === 'track') {
+    const step = hitungDiff === 'easy' ? randInt(1, 2) : hitungDiff === 'hard' ? randInt(3, 5) : randInt(2, 3);
+    const maxStart = Math.max(1, 20 - step * 3);
+    const start = hitungDiff === 'easy' ? randInt(1, Math.min(6, maxStart)) : randInt(2, maxStart);
     const seq = [start, start + step, start + step * 2, start + step * 3];
-    const missIdx = 1 + Math.floor(Math.random() * 3);
+    const missIdx = randInt(1, 3);
     hitungProb = {
       prompt: `Lengkapi jejak kaki dino (+${step})`,
       answer: seq[missIdx],
@@ -198,16 +281,8 @@ function newHitungProb(shouldSpeak = true) {
       track: seq.map((v, i) => (i === missIdx ? null : v))
     };
   } else {
-    const isAdd = Math.random() < 0.52;
-    if (isAdd) {
-      const a = 5 + Math.floor(Math.random() * 10); // 5..14
-      const b = 3 + Math.floor(Math.random() * Math.min(9, 20 - a)); // totals reach 11..20!
-      hitungProb = { prompt: `${a}  +  ${b}  =  ?`, answer: a + b, spoken: `${a} tambah ${b}`, track: null };
-    } else {
-      const a = 11 + Math.floor(Math.random() * 10); // 11..20!
-      const b = 3 + Math.floor(Math.random() * Math.min(9, a - 2));
-      hitungProb = { prompt: `${a}  −  ${b}  =  ?`, answer: a - b, spoken: `${a} kurang ${b}`, track: null };
-    }
+    const op = makeOpsProblem(hitungDiff);
+    hitungProb = { ...op, track: null };
   }
 
   const pEl = document.getElementById('hitung-prompt');
@@ -250,6 +325,7 @@ function newHitungProb(shouldSpeak = true) {
 
 function handleHitungPick(num, btn) {
   if (hitungLocked) return;
+  if (typeof stopActiveAudio === 'function') stopActiveAudio();
   const fb = document.getElementById('hitung-feedback');
   if (num === hitungProb.answer) {
     hitungLocked = true;
@@ -339,6 +415,12 @@ function showSecretRevealModal(sec, isNew = true) {
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.hitung-mode-btn').forEach(b => b.addEventListener('click', () => {
     hitungMode = b.dataset.hmode;
+    sfx.pop();
+    renderHitungTab();
+    if (hitungStarted) newHitungProb(true);
+  }));
+  document.querySelectorAll('.hitung-diff-btn').forEach(b => b.addEventListener('click', () => {
+    hitungDiff = b.dataset.hdiff || 'medium';
     sfx.pop();
     renderHitungTab();
     if (hitungStarted) newHitungProb(true);

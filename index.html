@@ -200,15 +200,23 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap gap-2">
             <button data-hmode="ops" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Tambah / Kurang</button>
-            <button data-hmode="story" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Soal Cerita</button>
             <button data-hmode="track" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Jejak Kaki</button>
           </div>
-          <button id="hitung-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Dengar Soal</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="hitung-diff-row" role="group" aria-label="Tingkat kesulitan">
+              <button data-hdiff="easy" type="button" class="hitung-diff-btn">Pemula</button>
+              <button data-hdiff="medium" type="button" class="hitung-diff-btn is-active">Menengah</button>
+              <button data-hdiff="hard" type="button" class="hitung-diff-btn">Sulit</button>
+            </div>
+            <button id="hitung-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Dengar Soal</button>
+          </div>
         </div>
         <div id="hitung-dino-stage" class="hitung-stage"></div>
-        <div id="hitung-start-overlay" class="rounded-2xl border p-6 flex flex-col items-center justify-center gap-3 text-center" style="background:rgba(201,116,94,0.08)">
-          <div class="text-lg font-semibold">Siap berhitung sampai 20?</div>
-          <button id="hitung-start-btn" type="button" class="btn-primary px-6 py-2.5">MULAI</button>
+        <div id="hitung-start-overlay" class="hitung-start-card">
+          <div id="hitung-start-dino"></div>
+          <div class="text-xl font-semibold" style="margin:0">Siap berhitung sampai 20?</div>
+          <p id="hitung-start-sub" class="text-xs muted" style="margin:0;max-width:340px">Pilih tingkat kesulitan di atas (Pemula, Menengah, atau Sulit), lalu tekan tombol mulai.</p>
+          <button id="hitung-start-btn" type="button" class="btn-primary hitung-start-btn-lg">MULAI</button>
         </div>
         <div id="hitung-play-body" class="hidden space-y-3">
           <div class="rounded-2xl border p-3 text-center" style="background:rgba(201,116,94,0.08)">
@@ -544,35 +552,51 @@
 
     <!-- MODAL: PANEL ADMIN RAHASIA (HANYA bhre.wij@gmail.com) -->
     <div id="admin-panel-modal" class="modal-backdrop hidden" style="z-index:135">
-      <div class="modal-card space-y-3" style="max-width:520px">
-        <div class="flex items-center justify-between gap-2">
+      <div class="modal-card admin-modal">
+        <div class="admin-header">
           <div>
             <h2 class="text-lg font-semibold" style="margin:0">Panel Admin — Kelola Pembeli</h2>
-            <div class="text-xs muted">Allowlist Rp 49.000 · Maks 3 perangkat / akun</div>
+            <div class="text-xs muted" style="margin-top:2px">Allowlist Rp 49.000 · Maks 3 perangkat per akun</div>
           </div>
-          <button id="admin-close" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
+          <button id="admin-close" type="button" class="admin-act-btn">Tutup</button>
         </div>
 
-        <form id="admin-add-form" class="border rounded-xl p-2.5 space-y-2" style="background:var(--surface-2)">
-          <div class="text-xs font-semibold">Tambah / Aktifkan Email Pembeli</div>
-          <input id="admin-add-email" type="email" required placeholder="emailpembeli@gmail.com" class="w-full border rounded-xl px-3 py-2 text-xs bg-[var(--card)]" />
-          <div class="grid-2" style="gap:8px">
-            <input id="admin-add-name" type="text" maxlength="100" placeholder="Nama orang tua / anak" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
-            <input id="admin-add-wa" type="text" maxlength="30" placeholder="No. WA pembeli" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
+        <form id="admin-add-form" class="admin-form">
+          <div class="admin-form-title">Tambah / Aktifkan Email Pembeli</div>
+          <label class="admin-field">
+            <span>Email Gmail Pembeli *</span>
+            <input id="admin-add-email" type="email" required placeholder="emailpembeli@gmail.com" class="admin-input" />
+          </label>
+          <div class="admin-form-grid">
+            <label class="admin-field">
+              <span>Nama Orang Tua / Anak</span>
+              <input id="admin-add-name" type="text" maxlength="100" placeholder="Contoh: Bunda Raka" class="admin-input" />
+            </label>
+            <label class="admin-field">
+              <span>No. WhatsApp</span>
+              <input id="admin-add-wa" type="text" maxlength="30" placeholder="0812xxxxxxxx" class="admin-input" />
+            </label>
           </div>
-          <div class="grid-2" style="gap:8px">
-            <input id="admin-add-date" type="text" maxlength="20" placeholder="Tgl bayar (dd/mm/yyyy)" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
-            <input id="admin-add-note" type="text" maxlength="300" placeholder="Catatan opsional" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
+          <div class="admin-form-grid">
+            <label class="admin-field">
+              <span>Tanggal Bayar (dd/mm/yyyy)</span>
+              <input id="admin-add-date" type="text" maxlength="20" placeholder="28/12/2026" class="admin-input" />
+            </label>
+            <label class="admin-field">
+              <span>Catatan Opsional</span>
+              <input id="admin-add-note" type="text" maxlength="300" placeholder="Transfer BCA / QRIS" class="admin-input" />
+            </label>
           </div>
-          <button type="submit" class="btn-primary w-full text-xs">Simpan &amp; Aktifkan Pembeli</button>
+          <button type="submit" class="btn-primary w-full" style="margin-top:4px;padding:11px 16px">Simpan &amp; Aktifkan Pembeli</button>
         </form>
 
-        <div class="flex items-center gap-2">
-          <input id="admin-search-input" type="search" placeholder="Cari email / nama / WA..." class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" style="flex:1" />
-          <button id="admin-refresh-btn" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Muat Ulang</button>
+        <div class="admin-toolbar">
+          <input id="admin-search-input" type="search" placeholder="Cari email, nama, atau no. WA..." class="admin-input" style="flex:1" />
+          <button id="admin-refresh-btn" type="button" class="admin-act-btn" style="padding:9px 12px;white-space:nowrap">Muat Ulang</button>
         </div>
-        <div id="admin-users-count" class="text-[11px] muted">0 akun</div>
-        <div id="admin-users-list" class="space-y-2" style="max-height:260px;overflow-y:auto"></div>
+
+        <div id="admin-users-count" class="text-xs muted" style="margin-top:-8px">0 akun</div>
+        <div id="admin-users-list" class="admin-list"></div>
       </div>
     </div>
   </div>

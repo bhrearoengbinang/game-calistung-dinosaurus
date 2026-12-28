@@ -258,3 +258,113 @@ h1, h2, h3 { text-wrap: balance; }
 .score-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .score-fill { height: 100%; border-radius: 999px; transition: width 320ms var(--ease); }
 
+/* Hitung Start Card & Difficulty Selector */
+.hitung-start-card {
+  border-radius: 16px;
+  border: 1.5px solid rgba(201, 116, 94, 0.28);
+  background: rgba(201, 116, 94, 0.08);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.hitung-start-btn-lg {
+  padding: 12px 36px;
+  font-size: 1rem;
+  border-radius: 12px;
+  min-width: 170px;
+}
+.hitung-diff-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.hitung-diff-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  border-radius: 9px;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.hitung-diff-btn.is-active {
+  background: var(--surface);
+  color: var(--accent);
+  border-color: rgba(78, 115, 86, 0.35);
+  box-shadow: 0 1px 3px rgba(37, 46, 40, 0.08);
+}
+
+/* Secret Admin Panel (clean standard layout) */
+.admin-modal { max-width: 560px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+.admin-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.admin-form {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.admin-form-title { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin: 0 0 2px; }
+.admin-form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 520px) { .admin-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.admin-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.72rem; font-weight: 500; color: var(--ink-2); }
+.admin-input {
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 9px 11px;
+  font-size: 0.82rem;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 140ms var(--ease), box-shadow 140ms var(--ease);
+}
+.admin-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(78, 115, 86, 0.16); }
+.admin-toolbar { display: flex; align-items: center; gap: 8px; }
+.admin-list { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; padding-right: 2px; }
+.admin-user-card {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-user-card.is-inactive { background: rgba(201, 116, 94, 0.07); border-color: rgba(158, 78, 58, 0.24); }
+.admin-user-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.admin-user-email { font-size: 0.85rem; font-weight: 600; color: var(--ink); word-break: break-all; }
+.admin-user-meta { font-size: 0.74rem; color: var(--muted); line-height: 1.4; }
+.admin-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 600; white-space: nowrap; flex-shrink: 0;
+}
+.admin-badge-active { background: rgba(78, 115, 86, 0.14); color: #36593D; }
+.admin-badge-off { background: rgba(201, 116, 94, 0.18); color: #8B3E2B; }
+.admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.admin-act-btn {
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+.admin-act-btn:hover { background: var(--surface-2); }
+.admin-act-danger { color: #8B3E2B; border-color: rgba(158, 78, 58, 0.3); background: rgba(201, 116, 94, 0.1); }
+.admin-act-danger:hover { background: rgba(201, 116, 94, 0.18); }
+
+

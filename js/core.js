@@ -474,9 +474,21 @@ const sfx = {
 };
 
 let activeAudio = null;
+let audioSeqToken = 0;
+let audioSeqTimer = null;
 function stopActiveAudio() {
+  audioSeqToken += 1;
+  if (audioSeqTimer) {
+    clearTimeout(audioSeqTimer);
+    audioSeqTimer = null;
+  }
   if (activeAudio) {
-    try { activeAudio.pause(); activeAudio.currentTime = 0; } catch (_) {}
+    try {
+      activeAudio.onended = null;
+      activeAudio.onerror = null;
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+    } catch (_) {}
     activeAudio = null;
   }
   if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
@@ -484,30 +496,42 @@ function stopActiveAudio() {
 
 function playMp3File(src, onEnd) {
   stopActiveAudio();
-  if (!state.voiceEnabled) { if (onEnd) setTimeout(onEnd, 350); return; }
+  const tok = audioSeqToken;
+  if (!state.voiceEnabled) { if (onEnd) setTimeout(() => { if (tok === audioSeqToken) onEnd(); }, 350); return; }
   const a = new Audio(src);
   activeAudio = a;
   let done = false;
-  const finish = () => { if (!done) { done = true; activeAudio = null; if (onEnd) onEnd(); } };
+  const finish = () => {
+    if (done) return;
+    done = true;
+    if (tok !== audioSeqToken) return;
+    activeAudio = null;
+    if (onEnd) onEnd();
+  };
   a.onended = finish;
-  a.onerror = () => { activeAudio = null; if (onEnd) onEnd(); };
+  a.onerror = finish;
   const p = a.play();
   if (p && p.catch) p.catch(() => finish());
 }
 
 function playMp3Seq(files, onEnd) {
   stopActiveAudio();
+  const tok = audioSeqToken;
   const list = files.filter(Boolean);
-  if (!list.length || !state.voiceEnabled) { if (onEnd) setTimeout(onEnd, 300); return; }
+  if (!list.length || !state.voiceEnabled) { if (onEnd) setTimeout(() => { if (tok === audioSeqToken) onEnd(); }, 300); return; }
   let i = 0;
   function next() {
+    if (tok !== audioSeqToken) return;
     if (i >= list.length || !state.voiceEnabled) { activeAudio = null; if (onEnd) onEnd(); return; }
     const a = new Audio(list[i++]);
     activeAudio = a;
-    a.onended = () => setTimeout(next, 90);
-    a.onerror = () => next();
+    a.onended = () => {
+      if (tok !== audioSeqToken) return;
+      audioSeqTimer = setTimeout(next, 90);
+    };
+    a.onerror = () => { if (tok === audioSeqToken) next(); };
     const p = a.play();
-    if (p && p.catch) p.catch(() => next());
+    if (p && p.catch) p.catch(() => { if (tok === audioSeqToken) next(); });
   }
   next();
 }

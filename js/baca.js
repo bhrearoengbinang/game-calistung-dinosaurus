@@ -3,21 +3,81 @@
 // TAB 2: BACA & TULIS (MIC SUARA + TULIS TANGAN KANVAS / KETIK QWERTY)
 // =========================================================================
 const BACA_SENTENCES = [
-  { text: 'Dino makan daun hijau',       key: 'daun',   dino: 'bronto' },
-  { text: 'Ibu beli tiga telur baru',    key: 'telur',  dino: 'stego' },
-  { text: 'Raka lari di padang pakis',   key: 'pakis',  dino: 'trex' },
-  { text: 'Bola biru ada di batu',       key: 'batu',   dino: 'tricera' },
-  { text: 'Ptero terbang di langit pagi',key: 'langit', dino: 'ptero' },
-  { text: 'Fosil tulang itu sangat tua', key: 'fosil',  dino: 'ankylo' },
-  { text: 'Air danau jernih dan sejuk',  key: 'danau',  dino: 'spino' },
-  { text: 'Bayi dino tidur di sarang',   key: 'sarang', dino: 'diplo' },
-  { text: 'Gunung api keluar asap abu',  key: 'gunung', dino: 'trex' },
-  { text: 'Bintang jatuh di malam sepi', key: 'malam',  dino: 'ptero' },
-  { text: 'Anak bermain di taman luas',  key: 'taman',  dino: 'bronto' },
-  { text: 'Buah merah jatuh dari pohon', key: 'pohon',  dino: 'stego' }
+  // Dinosaurus & Fosil
+  { text: 'Dino makan daun hijau',          key: 'daun',   dino: 'bronto' },
+  { text: 'Ibu beli tiga telur baru',       key: 'telur',  dino: 'stego' },
+  { text: 'Raka lari di padang pakis',      key: 'pakis',  dino: 'trex' },
+  { text: 'Ptero terbang di langit pagi',   key: 'langit', dino: 'ptero' },
+  { text: 'Fosil tulang itu sangat tua',    key: 'fosil',  dino: 'ankylo' },
+  { text: 'Bayi dino tidur di sarang',      key: 'sarang', dino: 'diplo' },
+  { text: 'Bronto punya leher panjang',     key: 'leher',  dino: 'bronto' },
+  { text: 'Ekor stego kuat dan besar',      key: 'ekor',   dino: 'stego' },
+  { text: 'Jejak kaki dino di pasir',       key: 'jejak',  dino: 'trex' },
+  { text: 'Tanduk tricera ada tiga',        key: 'tiga',   dino: 'tricera' },
+  { text: 'Sayap ptero lebar sekali',       key: 'sayap',  dino: 'ptero' },
+  { text: 'Cangkang ankylo keras sekali',   key: 'keras',  dino: 'ankylo' },
+  // Alam & Cuaca
+  { text: 'Air danau jernih dan sejuk',     key: 'danau',  dino: 'spino' },
+  { text: 'Gunung api keluar asap abu',     key: 'gunung', dino: 'trex' },
+  { text: 'Bintang jatuh di malam sepi',    key: 'malam',  dino: 'ptero' },
+  { text: 'Buah merah jatuh dari pohon',    key: 'pohon',  dino: 'stego' },
+  { text: 'Hujan turun di sore hari',       key: 'hujan',  dino: 'diplo' },
+  { text: 'Pelangi muncul setelah hujan',   key: 'warna',  dino: 'ptero' },
+  { text: 'Angin sepoi di tepi pantai',     key: 'pantai', dino: 'spino' },
+  { text: 'Matahari terbit di timur',       key: 'pagi',   dino: 'bronto' },
+  { text: 'Ombak laut biru dan tenang',     key: 'ombak',  dino: 'spino' },
+  { text: 'Awan putih melayang pelan',      key: 'awan',   dino: 'ptero' },
+  { text: 'Bunga mekar di kebun nenek',     key: 'bunga',  dino: 'stego' },
+  { text: 'Batu sungai halus dan licin',    key: 'batu',   dino: 'ankylo' },
+  // Kehidupan Sehari-hari & Keluarga
+  { text: 'Bola biru ada di batu',          key: 'bola',   dino: 'tricera' },
+  { text: 'Anak bermain di taman luas',     key: 'taman',  dino: 'bronto' },
+  { text: 'Adik minum susu hangat pagi',    key: 'susu',   dino: 'diplo' },
+  { text: 'Ayah baca koran di teras',       key: 'ayah',   dino: 'trex' },
+  { text: 'Kakak bantu ibu cuci piring',    key: 'bantu',  dino: 'tricera' },
+  { text: 'Nenek masak sayur bayam enak',   key: 'sayur',  dino: 'bronto' },
+  { text: 'Kakek siram bunga tiap pagi',    key: 'siram',  dino: 'stego' },
+  { text: 'Lampu kamar padam saat tidur',   key: 'tidur',  dino: 'diplo' },
+  // Sekolah & Kebiasaan Baik
+  { text: 'Aku rajin gosok gigi pagi',      key: 'gigi',   dino: 'tricera' },
+  { text: 'Budi simpan buku di dalam tas',  key: 'buku',   dino: 'bronto' },
+  { text: 'Siti gambar rumah pakai pensil', key: 'rumah',  dino: 'stego' },
+  { text: 'Kita buang sampah di tempat',    key: 'bersih', dino: 'ankylo' },
+  { text: 'Dina pakai sepatu warna merah',  key: 'sepatu', dino: 'ptero' },
+  { text: 'Meja belajar rapi dan wangi',    key: 'meja',   dino: 'diplo' },
+  // Makanan & Hewan
+  { text: 'Apel manis enak dimakan',        key: 'apel',   dino: 'bronto' },
+  { text: 'Roti keju untuk sarapan pagi',   key: 'roti',   dino: 'stego' },
+  { text: 'Kucing lucu main benang wol',    key: 'kucing', dino: 'diplo' },
+  { text: 'Ikan kecil berenang di kolam',   key: 'ikan',   dino: 'spino' },
+  { text: 'Burung kicau di dahan pohon',    key: 'burung', dino: 'ptero' },
+  { text: 'Katak hijau lompat di rawa',     key: 'katak',  dino: 'spino' },
+  { text: 'Kura kura jalan sangat pelan',   key: 'pelan',  dino: 'ankylo' },
+  { text: 'Kelinci suka makan wortel',      key: 'makan',  dino: 'tricera' },
+  { text: 'Semut kecil kerja bersama',      key: 'kerja',  dino: 'ankylo' },
+  { text: 'Susu putih bikin badan sehat',   key: 'sehat',  dino: 'trex' }
 ];
 
+let bacaOrder = [];
+let bacaPos = 0;
 let bacaIdx = 0;
+
+function shuffleBacaOrder(avoidFirst = -1) {
+  const arr = BACA_SENTENCES.map((_, i) => i);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  if (avoidFirst >= 0 && arr[0] === avoidFirst && arr.length > 1) {
+    const swapIdx = 1 + Math.floor(Math.random() * (arr.length - 1));
+    const tmp = arr[0]; arr[0] = arr[swapIdx]; arr[swapIdx] = tmp;
+  }
+  return arr;
+}
+
+bacaOrder = shuffleBacaOrder();
+bacaIdx = bacaOrder[0];
+
 let bacaPhase = 'read'; // 'read' | 'write'
 let bacaWriteMode = 'hand'; // 'hand' | 'type'
 let bacaShowHint = false;
@@ -274,7 +334,12 @@ function handleBacaKey(letter) {
 
 function nextBacaSentence() {
   stopBacaMic();
-  bacaIdx = (bacaIdx + 1) % BACA_SENTENCES.length;
+  bacaPos += 1;
+  if (bacaPos >= bacaOrder.length) {
+    bacaOrder = shuffleBacaOrder(bacaIdx);
+    bacaPos = 0;
+  }
+  bacaIdx = bacaOrder[bacaPos];
   bacaPhase = 'read';
   bacaShowHint = false;
   bacaTyped = '';
