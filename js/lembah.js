@@ -55,29 +55,57 @@ function renderLembah() {
   if (reportWrap && typeof getScoreSummary === 'function') {
     const sum = getScoreSummary();
     const overallText = sum.overall === null ? '—' : `${sum.overall}`;
-    const subNote = sum.sumTotal
-      ? `${sum.grade} · ${sum.isComplete ? `${sum.sumOk}/${sum.sumTotal} benar` : `Akurasi sementara ${sum.accuracyPct}% (${sum.sumOk}/${sum.sumTotal})`}`
-      : 'Mulai bermain di 4 bidang untuk melihat nilai';
+    const pillClass = sum.overall === null ? 'score-pill-muted' : (sum.isComplete ? 'score-pill-ok' : 'score-pill-warn');
+    const pillText = sum.overall === null ? 'Belum mulai' : (sum.isComplete ? sum.grade : 'Belum lengkap');
+    const bigColor = sum.overall === null ? 'var(--muted)' : (sum.isComplete ? 'var(--accent)' : '#8C6214');
     reportWrap.innerHTML = `
-      <div class="score-summary">
-        <div class="score-overall">
-          <div class="score-big tabular-nums" style="color:${sum.isComplete ? 'var(--accent)' : '#8C6214'}">${overallText}</div>
-          <div>
-            <div class="text-sm font-semibold">Nilai Keseluruhan</div>
-            <div class="text-xs muted">${subNote}</div>
-            ${sum.sumTotal && !sum.isComplete ? `<div class="text-[11px] muted" style="margin-top:2px">Bobot rata 4 bidang (min. ${sum.minSample} soal/bidang). Bidang yang belum dicoba dihitung 0.</div>` : ''}
+      <div class="score-report">
+        <div class="score-header">
+          <div class="score-header-left">
+            <div class="score-big-wrap">
+              <div class="score-big tabular-nums" style="color:${bigColor}">${overallText}</div>
+              <div class="score-big-sub">dari 100</div>
+            </div>
+            <div class="score-title-col">
+              <div class="score-title-row">
+                <span class="score-title">Nilai Keseluruhan</span>
+                <span class="score-status-pill ${pillClass}">${pillText}</span>
+              </div>
+              <div class="text-xs muted">${sum.sumTotal ? (sum.isComplete ? 'Semua bidang sudah memenuhi batas soal minimal.' : `Selesaikan ${sum.totalAreas - sum.completeAreas} bidang lagi (min. ${sum.minSample} soal/bidang).`) : 'Mulai bermain di 4 bidang untuk melihat rapor anak.'}</div>
+            </div>
+          </div>
+          <div class="score-kpis">
+            <div class="score-kpi">
+              <span class="score-kpi-label">Bidang Lengkap</span>
+              <span class="score-kpi-val tabular-nums">${sum.completeAreas} / ${sum.totalAreas}</span>
+            </div>
+            <div class="score-kpi">
+              <span class="score-kpi-label">Akurasi Dicoba</span>
+              <span class="score-kpi-val tabular-nums">${sum.accuracyPct === null ? '—' : `${sum.accuracyPct}%`} <span class="muted" style="font-weight:400;font-size:0.75rem">(${sum.sumOk}/${sum.sumTotal})</span></span>
+            </div>
           </div>
         </div>
-        <div class="score-bars">
-          ${sum.rows.map(r => `
-            <div class="score-row">
-              <div class="score-row-top">
-                <span>${r.label} <span class="muted" style="font-size:11px">${r.total < sum.minSample ? `(${r.status})` : ''}</span></span>
-                <span class="tabular-nums">${r.pct === null ? '—' : `${r.pct}`} <span class="muted">(${r.ok}/${r.total})</span></span>
+        <div class="score-grid">
+          ${sum.rows.map(r => {
+            const done = r.total >= sum.minSample;
+            const started = r.total > 0;
+            const badgeCls = done ? 'score-pill-ok' : (started ? 'score-pill-warn' : 'score-pill-muted');
+            const badgeTxt = done ? 'Lengkap' : (started ? `${r.total}/${sum.minSample}` : 'Belum');
+            return `
+            <div class="score-card">
+              <div class="score-card-top">
+                <span class="score-card-name">${r.label}</span>
+                <span class="score-status-pill ${badgeCls}">${badgeTxt}</span>
               </div>
-              <div class="score-track"><div class="score-fill" style="width:${r.pct || 0}%;background:${r.total >= sum.minSample ? r.color : '#C7C1B5'}"></div></div>
-            </div>`).join('')}
+              <div class="score-card-num-row">
+                <span class="score-card-num tabular-nums" style="color:${done ? 'var(--ink)' : 'var(--muted)'}">${r.pct === null ? '—' : r.pct}</span>
+                <span class="score-card-frac tabular-nums">${r.total ? `${r.ok}/${r.total} benar` : '0 soal'}</span>
+              </div>
+              <div class="score-track"><div class="score-fill" style="width:${r.pct || 0}%;background:${done ? r.color : '#C7C1B5'}"></div></div>
+            </div>`;
+          }).join('')}
         </div>
+        <p class="score-note">Cara hitung: rata-rata 4 bidang (bobot 25% tiap bidang, min. ${sum.minSample} soal/bidang). Bidang yang belum dicoba bernilai 0 pada skor akhir.</p>
       </div>`;
   }
 }

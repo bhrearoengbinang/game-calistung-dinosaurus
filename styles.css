@@ -244,19 +244,46 @@ h1, h2, h3 { text-wrap: balance; }
 .learn-pic { height: 54px; display: flex; align-items: center; justify-content: center; }
 .learn-id { font-size: 0.78rem; color: var(--ink-2); font-weight: 500; }
 .learn-en { font-size: 0.9rem; color: #2D5370; font-weight: 600; letter-spacing: 0.04em; }
-.score-summary { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: center; }
-@media (min-width: 768px) { .score-summary { grid-template-columns: minmax(210px, 0.8fr) minmax(0, 1.6fr); } }
-.score-overall {
-  display: flex; align-items: center; gap: 14px;
-  padding: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line);
+.score-report { display: flex; flex-direction: column; gap: 12px; }
+.score-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;
+  padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line);
 }
-.score-big { font-size: 2.25rem; font-weight: 600; line-height: 1; color: var(--accent); min-width: 56px; text-align: center; }
-.score-bars { display: grid; grid-template-columns: 1fr; gap: 10px; }
-@media (min-width: 640px) { .score-bars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; } }
-.score-row { display: flex; flex-direction: column; gap: 4px; }
-.score-row-top { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 500; }
-.score-track { height: 8px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.score-header-left { display: flex; align-items: center; gap: 14px; }
+.score-big-wrap {
+  min-width: 68px; text-align: center; padding-right: 14px;
+  border-right: 1px solid var(--line-strong);
+}
+.score-big { font-size: 2.25rem; font-weight: 600; line-height: 1; color: var(--accent); }
+.score-big-sub { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+.score-title-col { display: flex; flex-direction: column; gap: 5px; }
+.score-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.score-title { font-size: 0.95rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+.score-status-pill {
+  display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.7rem; font-weight: 600; white-space: nowrap;
+}
+.score-pill-ok { background: rgba(78, 115, 86, 0.14); color: #36593D; }
+.score-pill-warn { background: rgba(232, 201, 114, 0.28); color: #6B4A0E; }
+.score-pill-muted { background: rgba(47, 59, 52, 0.08); color: var(--muted); }
+.score-kpis { display: flex; flex-wrap: wrap; gap: 16px; }
+.score-kpi { display: flex; flex-direction: column; gap: 2px; }
+.score-kpi-label { font-size: 0.68rem; color: var(--muted); }
+.score-kpi-val { font-size: 0.9rem; font-weight: 600; color: var(--ink); }
+.score-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 768px) { .score-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.score-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line);
+}
+.score-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.score-card-name { font-size: 0.78rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
+.score-card-num-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.score-card-num { font-size: 1.35rem; font-weight: 600; color: var(--ink); line-height: 1; }
+.score-card-frac { font-size: 0.72rem; color: var(--muted); }
+.score-track { height: 7px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
 .score-fill { height: 100%; border-radius: 999px; transition: width 320ms var(--ease); }
+.score-note { font-size: 0.72rem; color: var(--muted); line-height: 1.4; margin: 0; }
 
 /* Hitung Start Card & Difficulty Selector */
 .hitung-start-card {
