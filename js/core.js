@@ -289,7 +289,7 @@ function habitatSceneSVG(id) {
 
 function tamanBackdropSVG(id) {
   const safe = ['fern','swamp','canyon','volcano','beach','ice','amber','sky'].includes(id) ? id : 'fern';
-  return `<img src="./assets/hab_${safe}.jpg" alt="${safe}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 68%;pointer-events:none;z-index:0" draggable="false" />`;
+  return `<img src="./assets/hab_${safe}.jpg" alt="${safe}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 68%;opacity:0.68;pointer-events:none;z-index:0" draggable="false" />`;
 }
 
 // =========================================================================

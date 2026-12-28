@@ -31,7 +31,7 @@ function renderTamanStage() {
   const stage = document.getElementById('taman-stage');
   if (!stage) return;
   const h = HABITATS.find(x => x.id === state.activeHabitat) || HABITATS[0];
-  stage.style.background = h.sky;
+  stage.style.background = '#F6F3EB';
   stage.innerHTML = tamanBackdropSVG(h.id);
 
   stage.onclick = e => {

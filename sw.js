@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lembah-dino-pwa-v22';
+const CACHE_NAME = 'lembah-dino-pwa-v23';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,14 @@ const ASSETS = [
   './assets/hab_amber.jpg',
   './assets/hab_sky.jpg',
   './audio/fx/tetaskan_telur.mp3',
+  './audio/hatch/bronto.mp3',
+  './audio/hatch/trex.mp3',
+  './audio/hatch/stego.mp3',
+  './audio/hatch/tricera.mp3',
+  './audio/hatch/ptero.mp3',
+  './audio/hatch/ankylo.mp3',
+  './audio/hatch/spino.mp3',
+  './audio/hatch/diplo.mp3',
   './audio/secret/dodo.mp3',
   './audio/secret/sarco.mp3',
   './audio/secret/saber.mp3',
