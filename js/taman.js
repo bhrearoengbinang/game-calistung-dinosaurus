@@ -260,7 +260,7 @@ function renderTamanShop() {
             return;
           }
           if (!owned) {
-            if (state.coins < d.cost) { sfx.softNo(); showToast(`Butuh ${d.cost} Koin untuk membeli telur ${d.name}!`); return; }
+            if (state.coins < d.cost) { notifyLowCoins(); return; }
             state.coins -= d.cost;
             state.incubatingEggs = state.incubatingEggs || [];
             if (!state.incubatingEggs.includes(d.id)) state.incubatingEggs.push(d.id);
@@ -290,6 +290,23 @@ function renderTamanShop() {
           b.style.borderColor = '#B8624C';
           b.style.background = 'rgba(201,116,94,0.22)';
           b.style.color = '#7C3E2E';
+        }
+      } else if (equipped) {
+        const b = card.querySelector('button');
+        if (b) {
+          const nb = b.cloneNode(true);
+          const isCarn = ['trex', 'ptero', 'spino'].includes(d.id);
+          nb.textContent = 'Beri Makan (English)';
+          nb.title = isCarn ? 'Buka English untuk memberi daging' : 'Buka English untuk memberi daun';
+          nb.style.borderColor = isCarn ? '#B8624C' : '#4E7356';
+          nb.style.background = isCarn ? 'rgba(201,116,94,0.2)' : 'rgba(78,115,86,0.2)';
+          nb.style.color = isCarn ? '#7C3E2E' : '#2E4C34';
+          nb.addEventListener('click', ev => {
+            ev.stopPropagation();
+            sfx.pop();
+            if (typeof switchTab === 'function') switchTab('english');
+          });
+          b.replaceWith(nb);
         }
       }
       dGrid.appendChild(card);
@@ -357,7 +374,7 @@ function renderTamanShop() {
         name: a.name, cost: a.cost, owned, equipped,
         onClick: () => {
           if (!owned) {
-            if (state.coins < a.cost) { sfx.softNo(); showToast(`Butuh ${a.cost} Koin untuk membeli ${a.name}!`); return; }
+            if (state.coins < a.cost) { notifyLowCoins(); return; }
             state.coins -= a.cost;
             state.ownedAccs.push(a.id);
             sfx.coin(); showToast(`${a.name} dibeli & dipakai!`);
@@ -382,7 +399,7 @@ function renderTamanShop() {
         name: dec.name, cost: dec.cost, owned, equipped: false,
         onClick: () => {
           if (!owned) {
-            if (state.coins < dec.cost) { sfx.softNo(); showToast(`Butuh ${dec.cost} Koin untuk membeli ${dec.name}!`); return; }
+            if (state.coins < dec.cost) { notifyLowCoins(); return; }
             state.coins -= dec.cost;
             state.ownedDecos.push(dec.id);
             sfx.coin(); showToast(`${dec.name} ditambahkan ke Taman!`);
@@ -421,8 +438,7 @@ function renderTamanShop() {
             if (typeof renderLembah === 'function') renderLembah();
             showToast(`Habitat ${hab.name} terbuka (${hab.cost} Koin)`);
           } else {
-            sfx.softNo();
-            showToast(`Butuh ${hab.cost} Koin untuk membuka ${hab.name}`);
+            notifyLowCoins();
           }
           return;
         }

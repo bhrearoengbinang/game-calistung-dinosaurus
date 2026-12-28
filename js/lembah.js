@@ -41,8 +41,7 @@ function renderLembah() {
           sfx.hatch(); saveState(); renderLembah();
           showToast(`Habitat ${hab.name} terbuka (${hab.cost} Koin)`);
         } else {
-          sfx.softNo();
-          showToast(`Butuh ${hab.cost} Koin untuk membuka ${hab.name}`);
+          notifyLowCoins();
         }
         return;
       }

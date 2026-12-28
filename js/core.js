@@ -466,6 +466,13 @@ function saveState() {
   }
 }
 
+function notifyLowCoins() {
+  sfx.softNo();
+  const msg = 'Koinmu belum cukup. Ayo belajar lagi untuk mendapatkan koin!';
+  showToast(msg);
+  speak(msg, { lang: 'id-ID', mp3: './audio/fx/koin_kurang.mp3' });
+}
+
 // =========================================================================
 // AUDIO ENGINE (SFX + BUNDLED MP3 id-ID / en-US + TTS FALLBACK)
 // =========================================================================
