@@ -55,23 +55,27 @@ function renderLembah() {
   if (reportWrap && typeof getScoreSummary === 'function') {
     const sum = getScoreSummary();
     const overallText = sum.overall === null ? '—' : `${sum.overall}`;
+    const subNote = sum.sumTotal
+      ? `${sum.grade} · ${sum.isComplete ? `${sum.sumOk}/${sum.sumTotal} benar` : `Akurasi sementara ${sum.accuracyPct}% (${sum.sumOk}/${sum.sumTotal})`}`
+      : 'Mulai bermain di 4 bidang untuk melihat nilai';
     reportWrap.innerHTML = `
       <div class="score-summary">
         <div class="score-overall">
-          <div class="score-big tabular-nums">${overallText}</div>
+          <div class="score-big tabular-nums" style="color:${sum.isComplete ? 'var(--accent)' : '#8C6214'}">${overallText}</div>
           <div>
             <div class="text-sm font-semibold">Nilai Keseluruhan</div>
-            <div class="text-xs muted">${sum.grade}${sum.sumTotal ? ` · ${sum.sumOk}/${sum.sumTotal} benar` : ' · Mulai bermain untuk melihat nilai'}</div>
+            <div class="text-xs muted">${subNote}</div>
+            ${sum.sumTotal && !sum.isComplete ? `<div class="text-[11px] muted" style="margin-top:2px">Bobot rata 4 bidang (min. ${sum.minSample} soal/bidang). Bidang yang belum dicoba dihitung 0.</div>` : ''}
           </div>
         </div>
         <div class="score-bars">
           ${sum.rows.map(r => `
             <div class="score-row">
               <div class="score-row-top">
-                <span>${r.label}</span>
+                <span>${r.label} <span class="muted" style="font-size:11px">${r.total < sum.minSample ? `(${r.status})` : ''}</span></span>
                 <span class="tabular-nums">${r.pct === null ? '—' : `${r.pct}`} <span class="muted">(${r.ok}/${r.total})</span></span>
               </div>
-              <div class="score-track"><div class="score-fill" style="width:${r.pct || 0}%;background:${r.color}"></div></div>
+              <div class="score-track"><div class="score-fill" style="width:${r.pct || 0}%;background:${r.total >= sum.minSample ? r.color : '#C7C1B5'}"></div></div>
             </div>`).join('')}
         </div>
       </div>`;

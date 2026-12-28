@@ -411,6 +411,7 @@ function recordScore(area, isCorrect) {
 }
 
 function getScoreSummary() {
+  const MIN_SAMPLE = 5;
   const areas = [
     { key: 'read',    label: 'Baca & Tulis', color: '#4E7356' },
     { key: 'math',    label: 'Hitung 1–20',  color: '#B8624C' },
@@ -418,21 +419,44 @@ function getScoreSummary() {
     { key: 'fosil',   label: 'Memori Fosil', color: '#9A7222' }
   ];
   let sumOk = 0, sumTotal = 0;
+  let weightedSum = 0;
+  let triedAreas = 0;
+  let completeAreas = 0;
+
   const rows = areas.map(a => {
     const s = (state.scores && state.scores[a.key]) || { ok: 0, total: 0 };
     sumOk += s.ok; sumTotal += s.total;
     const pct = s.total > 0 ? Math.round((s.ok / s.total) * 100) : null;
-    return { ...a, ok: s.ok, total: s.total, pct };
+    const coverage = Math.min(1, s.total / MIN_SAMPLE);
+    const credit = pct !== null ? Math.round(pct * coverage) : 0;
+    weightedSum += credit;
+    if (s.total > 0) triedAreas += 1;
+    if (s.total >= MIN_SAMPLE) completeAreas += 1;
+    let status = 'Belum dicoba';
+    if (s.total >= MIN_SAMPLE) status = 'Lengkap';
+    else if (s.total > 0) status = `Kurang data (${s.total}/${MIN_SAMPLE})`;
+    return { ...a, ok: s.ok, total: s.total, pct, credit, coverage, status };
   });
-  const overall = sumTotal > 0 ? Math.round((sumOk / sumTotal) * 100) : null;
+
+  const accuracyPct = sumTotal > 0 ? Math.round((sumOk / sumTotal) * 100) : null;
+  const overall = sumTotal > 0 ? Math.round(weightedSum / areas.length) : null;
+  const isComplete = completeAreas === areas.length;
+
   let grade = 'Belum ada nilai';
   if (overall !== null) {
-    if (overall >= 90) grade = 'Sangat Baik';
-    else if (overall >= 75) grade = 'Baik';
-    else if (overall >= 60) grade = 'Cukup';
-    else grade = 'Perlu Latihan';
+    if (!isComplete) {
+      grade = `Belum Lengkap (${completeAreas}/${areas.length} bidang)`;
+    } else if (overall >= 90) {
+      grade = 'Sangat Baik';
+    } else if (overall >= 75) {
+      grade = 'Baik';
+    } else if (overall >= 60) {
+      grade = 'Cukup';
+    } else {
+      grade = 'Perlu Latihan';
+    }
   }
-  return { overall, grade, sumOk, sumTotal, rows };
+  return { overall, accuracyPct, grade, isComplete, triedAreas, completeAreas, totalAreas: areas.length, minSample: MIN_SAMPLE, sumOk, sumTotal, rows };
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}

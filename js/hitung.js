@@ -155,13 +155,15 @@ function renderHitungStage() {
     ? `<div style="position:absolute;left:${Math.min(82, Math.max(18, dinoPct))}%;bottom:84px;transform:translateX(-50%);background:#FFFEFA;border:1.5px solid #2F3B34;border-radius:10px;padding:3px 9px;font-size:11px;font-weight:600;color:#252E28;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.08);z-index:4">${bubbleText}</div>`
     : '';
 
-  wrap.style.background = `linear-gradient(180deg, ${th.bg} 0%, ${th.bg} 66%, ${th.ground} 67%, ${th.accent} 100%)`;
+  wrap.style.position = 'relative';
+  wrap.style.background = th.bg;
   wrap.innerHTML = `
+    <div style="position:absolute;left:0;right:0;bottom:0;height:36%;background:linear-gradient(180deg, ${th.ground} 0%, ${th.accent} 100%);pointer-events:none;z-index:0"></div>
     <div style="position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font-size:12px;font-weight:600;color:#252E28">
       <span>${th.name}</span>
       <span style="background:rgba(255,255,255,0.9);padding:2px 8px;border-radius:999px;border:1px solid rgba(47,59,52,0.22)" class="tabular-nums">Jejak ${step}/5</span>
     </div>
-    <div style="position:relative;height:112px;overflow:hidden">
+    <div style="position:relative;z-index:1;height:112px;overflow:hidden">
       ${backdrop}
       <div style="position:absolute;left:${xStart}%;right:${100 - xEnd}%;bottom:20px;height:4px;border-top:2.5px dashed rgba(255,255,255,0.85)"></div>
       ${nodes}
@@ -367,19 +369,21 @@ function handleHitungPick(num, btn) {
 
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
-    hitungFallback = setTimeout(go, 9500);
     if (nextStep >= 5) {
+      // Jangan auto-lanjut saat modal Hewan Rahasia terbuka agar suara selamat selesai utuh
       speak(`Selamat! Kamu dapat hewan purba rahasia, ${sec.name}!`, {
         lang: 'id-ID',
-        mp3: `./audio/secret/${sec.id}.mp3`,
-        onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 1200); }
+        mp3: `./audio/secret/${sec.id}.mp3`
       });
     } else {
-      speak(`Benar! Kamu bertemu ${encName}`, {
+      const encSlug = encName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      hitungFallback = setTimeout(go, 15000);
+      speak(`Benar! Kamu bertemu ${encName}!`, {
         lang: 'id-ID',
+        mp3: `./audio/enc/ketemu_${encSlug}.mp3`,
         onEnd: () => {
           if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }
-          hitungTimer = setTimeout(go, 950);
+          hitungTimer = setTimeout(go, 1100);
         }
       });
     }
@@ -392,8 +396,8 @@ function handleHitungPick(num, btn) {
     if (fb) fb.textContent = 'Kurang tepat.';
     let adv = false;
     const go = () => { if (adv) return; adv = true; clearHitungTimers(); if (hitungStarted && activeTab === 'hitung') newHitungProb(true); };
-    hitungFallback = setTimeout(go, 3800);
-    speak('Kurang tepat', { onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 700); } });
+    hitungFallback = setTimeout(go, 5500);
+    speak('Kurang tepat', { onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 900); } });
   }
 }
 
@@ -437,7 +441,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const sClose = document.getElementById('secret-reveal-close');
   const sTaman = document.getElementById('secret-reveal-taman');
   const sModal = document.getElementById('secret-reveal-modal');
-  if (sClose && sModal) sClose.addEventListener('click', () => { sfx.pop(); sModal.classList.add('hidden'); });
+  if (sClose && sModal) sClose.addEventListener('click', () => {
+    sfx.pop();
+    sModal.classList.add('hidden');
+    if (hitungStarted && activeTab === 'hitung') {
+      if (typeof stopActiveAudio === 'function') stopActiveAudio();
+      newHitungProb(true);
+    }
+  });
   if (sTaman && sModal) sTaman.addEventListener('click', () => {
     sfx.pop(); sModal.classList.add('hidden');
     if (typeof switchTab === 'function') switchTab('taman');

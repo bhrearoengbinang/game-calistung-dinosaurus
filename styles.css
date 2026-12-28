@@ -136,7 +136,7 @@ button { cursor: pointer; }
 .qwerty-row-2 { padding: 0 42px; }
 
 /* Hitung Progressive Stage */
-.hitung-stage { border-radius: 14px; border: 1px solid var(--line); overflow: hidden; }
+.hitung-stage { border-radius: 14px; border: none; overflow: hidden; }
 
 /* 3x4 Fossil Memory Reveal Stage */
 .mem-stage { position: relative; max-width: 600px; margin: 0 auto; width: 100%; border-radius: 14px; border: 1.5px solid var(--line-strong); background: #EAE4D6; padding: 3px; overflow: hidden; }
