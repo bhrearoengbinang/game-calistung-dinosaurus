@@ -35,7 +35,7 @@ function renderTamanStage() {
   stage.innerHTML = tamanBackdropSVG(h.id);
 
   stage.onclick = e => {
-    if ((e.target === stage || e.target.tagName === 'svg') && selectedParkUid !== null) {
+    if ((e.target === stage || e.target.tagName === 'svg' || e.target.parentElement === stage && e.target.tagName === 'IMG') && selectedParkUid !== null) {
       selectedParkUid = null;
       renderTamanStage();
     }
@@ -241,7 +241,7 @@ function renderTamanShop() {
             if (!state.incubatingEggs.includes(d.id)) state.incubatingEggs.push(d.id);
             sfx.coin();
             showToast(`Telur ${d.name} masuk Inkubator! Buka Baca & Tulis untuk menetaskannya.`);
-            speak('Ayo tetaskan telur dinomu!', { lang: 'id-ID' });
+            speak('Ayo tetaskan telur dinomu!', { lang: 'id-ID', mp3: './audio/fx/tetaskan_telur.mp3' });
             saveState(); renderTamanTab();
             return;
           } else sfx.pop();

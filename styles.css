@@ -116,7 +116,8 @@ button { cursor: pointer; }
 .habitat-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(78, 115, 86, 0.22); }
 .habitat-card:active { transform: scale(0.98); }
 .habitat-art { height: 84px; width: 100%; overflow: hidden; background: var(--surface-2); }
-.habitat-card.is-locked .habitat-art svg { filter: blur(3px) grayscale(0.45); opacity: 0.72; transform: scale(1.06); }
+.habitat-card.is-locked .habitat-art svg,
+.habitat-card.is-locked .habitat-art img { filter: blur(3px) grayscale(0.45); opacity: 0.72; transform: scale(1.06); }
 .habitat-meta { padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%; }
 .habitat-name { font-size: 0.8125rem; font-weight: 600; color: var(--ink); line-height: 1.2; }
 .habitat-state { font-size: 0.72rem; font-weight: 500; color: var(--ink-2); white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; }

@@ -295,6 +295,7 @@ function handleHitungPick(num, btn) {
     if (nextStep >= 5) {
       speak(`Selamat! Kamu dapat hewan purba rahasia, ${sec.name}!`, {
         lang: 'id-ID',
+        mp3: `./audio/secret/${sec.id}.mp3`,
         onEnd: () => { if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; } hitungTimer = setTimeout(go, 1200); }
       });
     } else {

@@ -172,6 +172,7 @@ const PRELOAD_IMAGES = [
   ...[0,1,2,3,4,5].map(i => `./assets/bone_${i}.png`),
   ...['apple','ball','bird','book','cat','chair','cup','dog','fish','frog','leaf','lion','sun','table','turtle'].map(k => `./assets/en_${k}.png`),
   ...['lembah','baca','hitung','english','fosil','taman','profile','star','voice','parent','lock'].map(k => `./assets/ui_${k}.png`),
+  ...['fern','swamp','canyon','volcano','beach','ice','amber','sky'].map(k => `./assets/hab_${k}.jpg`),
   './assets/coin.png'
 ];
 
@@ -282,76 +283,13 @@ function fossilPartSVG(partIdx, col = '#E9C45A', st = '#8C6214', size = 40) {
 }
 
 function habitatSceneSVG(id) {
-  return tamanBackdropSVG(id).replace('style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0"', 'class="w-full h-full block"');
+  const safe = ['fern','swamp','canyon','volcano','beach','ice','amber','sky'].includes(id) ? id : 'fern';
+  return `<img src="./assets/hab_${safe}.jpg" alt="${safe}" class="w-full h-full block" style="width:100%;height:100%;object-fit:cover;object-position:center 60%;display:block;pointer-events:none" draggable="false" />`;
 }
 
 function tamanBackdropSVG(id) {
-  const clouds = `<g fill="#FFFFFF" opacity="0.62"><ellipse cx="115" cy="54" rx="46" ry="16"/><ellipse cx="145" cy="48" rx="30" ry="13"/><ellipse cx="420" cy="44" rx="52" ry="17"/><ellipse cx="452" cy="39" rx="34" ry="12"/><ellipse cx="565" cy="76" rx="36" ry="12"/></g>`;
-  const scenes = {
-    fern: `<rect width="640" height="300" fill="#DCE9DB"/><circle cx="536" cy="64" r="34" fill="#F2D784" opacity="0.9"/>${clouds}
-      <path d="M0 182 Q130 122 270 174 Q420 112 560 168 Q605 154 640 164 V300 H0 Z" fill="#A6C4A8"/>
-      <path d="M0 198 Q180 172 350 202 Q510 176 640 194 V300 H0 Z" fill="#7CA382"/>
-      <rect y="206" width="640" height="94" fill="#638A6A"/>
-      <g stroke="#44674B" stroke-width="4" stroke-linecap="round" opacity="0.45">
-        <path d="M58 214 V168 M58 182 Q36 174 28 190 M58 182 Q80 174 88 190 M58 194 Q38 190 32 204 M58 194 Q78 190 84 204"/>
-        <path d="M582 216 V164 M582 178 Q560 170 552 186 M582 178 Q604 170 612 186"/>
-      </g>
-      <g fill="#517558" opacity="0.5"><ellipse cx="140" cy="248" rx="46" ry="10"/><ellipse cx="470" cy="264" rx="58" ry="12"/></g>`,
-    swamp: `<rect width="640" height="300" fill="#CFE3E0"/><circle cx="510" cy="66" r="28" fill="#EFE4B8" opacity="0.85"/>${clouds}
-      <path d="M0 172 Q160 128 320 170 Q490 124 640 168 V300 H0 Z" fill="#8FB5AF"/>
-      <rect y="186" width="640" height="114" fill="#5B8F89"/>
-      <rect y="196" width="640" height="104" fill="#4B7B76"/>
-      <g stroke="#B8D9D5" stroke-width="3" stroke-linecap="round" opacity="0.55">
-        <path d="M40 226 Q90 218 140 226"/><path d="M290 250 Q355 240 420 250"/><path d="M490 222 Q545 214 595 222"/>
-      </g>
-      <g fill="#6E9A7B" opacity="0.8"><ellipse cx="110" cy="236" rx="34" ry="10"/><ellipse cx="525" cy="258" rx="38" ry="11"/><ellipse cx="260" cy="212" rx="26" ry="7"/></g>`,
-    canyon: `<rect width="640" height="300" fill="#F2E2CE"/><circle cx="112" cy="68" r="36" fill="#EFC873"/>${clouds}
-      <path d="M0 198 L44 128 H140 L176 198 H250 L292 108 H402 L442 198 H520 L558 134 H640 V300 H0 Z" fill="#D59A7E"/>
-      <path d="M0 202 L72 152 H164 L208 202 H330 L372 146 H468 L516 202 H640 V300 H0 Z" fill="#C27B60"/>
-      <rect y="204" width="640" height="96" fill="#AE644C"/>
-      <path d="M0 238 Q190 220 390 242 Q530 226 640 238 V300 H0 Z" fill="#99533D" opacity="0.55"/>`,
-    volcano: `<rect width="640" height="300" fill="#E6D3CA"/>
-      <g fill="#C9B3A9" opacity="0.55"><circle cx="320" cy="58" r="34"/><circle cx="366" cy="40" r="24"/><circle cx="408" cy="30" r="16"/><circle cx="288" cy="70" r="22"/></g>
-      <path d="M0 192 Q120 156 230 190 Q470 150 640 188 V300 H0 Z" fill="#99786E"/>
-      <polygon points="188,204 282,78 362,78 456,204" fill="#73554D"/>
-      <path d="M282 78 L312 62 L338 74 L362 78 Z" fill="#D9745E"/>
-      <path d="M308 78 Q318 118 298 148 Q326 128 334 156 Q344 122 332 78 Z" fill="#E8A25A" opacity="0.9"/>
-      <rect y="200" width="640" height="100" fill="#634840"/>
-      <path d="M0 236 Q190 220 370 242 Q520 228 640 240 V300 H0 Z" fill="#523A34" opacity="0.55"/>`,
-    beach: `<rect width="640" height="300" fill="#D4E8F2"/><circle cx="516" cy="64" r="32" fill="#F2D784"/>${clouds}
-      <path d="M0 162 Q170 144 340 162 Q500 146 640 162 V210 H0 Z" fill="#72A4C4"/>
-      <path d="M0 176 Q140 164 280 176 Q440 162 640 176 V210 H0 Z" fill="#5D90B5"/>
-      <path d="M0 196 Q160 178 340 198 Q510 184 640 196 V300 H0 Z" fill="#E5D1A8"/>
-      <path d="M0 202 Q160 188 340 204 Q510 192 640 202" fill="none" stroke="#FFFFFF" stroke-width="5" opacity="0.55"/>
-      <g fill="#D1B98A" opacity="0.65"><ellipse cx="140" cy="252" rx="48" ry="10"/><ellipse cx="500" cy="246" rx="42" ry="9"/></g>`,
-    ice: `<rect width="640" height="300" fill="#DCEAF2"/><circle cx="510" cy="62" r="28" fill="#FFF7DC" opacity="0.9"/>${clouds}
-      <polygon points="0,200 112,84 232,200" fill="#B5D1E3"/>
-      <polygon points="160,200 296,68 430,200" fill="#9EC2D9"/>
-      <polygon points="360,200 508,82 640,200" fill="#B5D1E3"/>
-      <g fill="#FFFFFF" opacity="0.82"><polygon points="112,84 146,120 122,116 112,126 98,116 78,120"/><polygon points="296,68 338,110 310,104 296,116 280,104 254,110"/><polygon points="508,82 544,118 518,114 508,124 494,114 472,118"/></g>
-      <rect y="198" width="640" height="102" fill="#EAF2F7"/>
-      <path d="M0 232 Q190 212 380 234 Q540 216 640 232 V300 H0 Z" fill="#D5E4EE" opacity="0.7"/>`,
-    amber: `<rect width="640" height="300" fill="#EFE4CE"/>
-      <path d="M0 300 V88 Q170 8 320 76 Q470 8 640 88 V300 Z" fill="#C9AD7D"/>
-      <path d="M0 300 V128 Q160 58 320 116 Q480 58 640 128 V300 Z" fill="#B0905D"/>
-      <g opacity="0.88">
-        <polygon points="84,210 116,114 148,210" fill="#E69E45" stroke="#8C5314" stroke-width="3"/>
-        <polygon points="132,212 152,152 172,212" fill="#F2C94C" stroke="#8C6214" stroke-width="2.5"/>
-        <polygon points="482,212 518,108 552,212" fill="#E69E45" stroke="#8C5314" stroke-width="3"/>
-        <polygon points="534,214 556,148 578,214" fill="#F2C94C" stroke="#8C6214" stroke-width="2.5"/>
-      </g>
-      <rect y="202" width="640" height="98" fill="#8E6A3E"/>`,
-    sky: `<rect width="640" height="300" fill="#E2DFEE"/>
-      <g fill="none" stroke-linecap="round" opacity="0.65">
-        <path d="M90 198 Q200 72 320 112 Q440 72 550 198" stroke="#D97766" stroke-width="14"/>
-        <path d="M114 198 Q210 92 320 126 Q430 92 526 198" stroke="#E8C972" stroke-width="14"/>
-        <path d="M138 198 Q222 112 320 140 Q418 112 502 198" stroke="#7EA886" stroke-width="12"/>
-        <path d="M160 198 Q232 130 320 154 Q408 130 480 198" stroke="#6FA3C7" stroke-width="12"/>
-      </g>
-      <path d="M0 206 Q80 162 170 198 Q270 154 370 198 Q470 158 560 196 Q610 176 640 190 V300 H0 Z" fill="#F7F5F0"/>
-      <path d="M0 232 Q130 204 260 232 Q420 198 540 230 Q600 218 640 226 V300 H0 Z" fill="#FFFFFF" opacity="0.9"/>`
-  };
-  return `<svg viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0" aria-hidden="true">${scenes[id] || scenes.fern}</svg>`;
+  const safe = ['fern','swamp','canyon','volcano','beach','ice','amber','sky'].includes(id) ? id : 'fern';
+  return `<img src="./assets/hab_${safe}.jpg" alt="${safe}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 68%;pointer-events:none;z-index:0" draggable="false" />`;
 }
 
 // =========================================================================
