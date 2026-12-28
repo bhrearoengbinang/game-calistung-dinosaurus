@@ -226,6 +226,72 @@ button { cursor: pointer; }
 }
 .anim-tap-bounce { animation: tapBounce 190ms var(--ease); }
 
+/* Dino Feeding Animation (English 5/5 Reward) */
+.feed-stage {
+  position: relative;
+  height: 158px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, #EEF4EC 0%, #F7F2E7 72%, #E6E0D1 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 14px;
+}
+.feed-stage.is-carn {
+  background: linear-gradient(180deg, #F7ECE7 0%, #F8F2E8 72%, #E8DDD2 100%);
+}
+.feed-dino-wrap {
+  position: relative;
+  z-index: 2;
+  transform-origin: bottom center;
+  animation: dinoChompGrow 2.1s var(--ease) forwards;
+}
+@keyframes dinoChompGrow {
+  0%   { transform: scale(0.92) translateY(0); }
+  22%  { transform: scale(0.98) translateY(-8px) rotate(-3deg); }
+  38%  { transform: scale(1.06) translateY(0) rotate(3deg); }
+  52%  { transform: scale(1.03) translateY(-6px) rotate(-2deg); }
+  66%  { transform: scale(1.13) translateY(0) rotate(2deg); }
+  82%  { transform: scale(1.18) translateY(-10px) rotate(0deg); }
+  100% { transform: scale(1.14) translateY(0) rotate(0deg); }
+}
+.feed-food {
+  position: absolute;
+  z-index: 3;
+  left: 14%;
+  top: 22%;
+  opacity: 0;
+  pointer-events: none;
+  animation: foodFly 1.05s cubic-bezier(0.25, 0.8, 0.35, 1) forwards;
+}
+.feed-food-2 { animation-delay: 0.34s; left: 82%; top: 18%; }
+.feed-food-3 { animation-delay: 0.68s; left: 22%; top: 12%; }
+@keyframes foodFly {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.7) rotate(-20deg); }
+  20%  { opacity: 1; transform: translate(18px, -14px) scale(1.05) rotate(8deg); }
+  78%  { opacity: 1; transform: translate(var(--fx, 95px), var(--fy, 34px)) scale(0.92) rotate(18deg); }
+  100% { opacity: 0; transform: translate(var(--fx, 95px), var(--fy, 42px)) scale(0.2) rotate(28deg); }
+}
+.feed-food-2 { --fx: -98px; --fy: 38px; }
+.feed-food-3 { --fx: 72px; --fy: 50px; }
+.feed-sparkle {
+  position: absolute;
+  z-index: 4;
+  font-size: 16px;
+  font-weight: 700;
+  color: #C9A23F;
+  opacity: 0;
+  pointer-events: none;
+  animation: feedSpark 1.1s var(--ease) 1.05s forwards;
+}
+@keyframes feedSpark {
+  0%   { opacity: 0; transform: translateY(6px) scale(0.6); }
+  35%  { opacity: 1; transform: translateY(-10px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-28px) scale(0.8); }
+}
+
 /* Impeccable polish: browser surfaces, score report & handwriting canvas */
 ::selection { background: rgba(78, 115, 86, 0.22); color: var(--ink); }
 h1, h2, h3 { text-wrap: balance; }

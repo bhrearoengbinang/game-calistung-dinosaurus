@@ -61,15 +61,40 @@ function renderTamanStage() {
       el.style.background = 'rgba(255,254,250,0.28)';
       el.style.zIndex = '10';
     }
-    el.innerHTML = item.kind === 'dino'
+    const artHtml = item.kind === 'dino'
       ? dinoSVG(item.id, 62, getDinoAcc(item.id))
       : item.kind === 'secret'
         ? secretAnimalSVG(item.id, 64, false)
         : item.kind === 'fossil'
           ? fossilSkeletonHTML(item.id, 84)
           : decoSVG(item.id, 52);
+    const artWrap = document.createElement('div');
+    artWrap.className = 'park-art';
+    artWrap.style.cssText = `transition:transform 160ms var(--ease);transform:${item.flipX ? 'scaleX(-1)' : 'none'};pointer-events:none;`;
+    artWrap.innerHTML = artHtml;
+    el.appendChild(artWrap);
 
     if (isSel) {
+      // Flip (⇄) button at top-left corner
+      const flipBtn = document.createElement('button');
+      flipBtn.type = 'button';
+      flipBtn.title = 'Balik arah hadap';
+      flipBtn.textContent = '⇄';
+      flipBtn.style.cssText = 'position:absolute;left:-11px;top:-11px;width:22px;height:20px;border-radius:999px;background:#4B7A9E;color:#FFFFFF;border:2px solid #FFFFFF;font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.24);cursor:pointer;z-index:12;touch-action:manipulation;';
+      flipBtn.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      });
+      flipBtn.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        item.flipX = !item.flipX;
+        artWrap.style.transform = item.flipX ? 'scaleX(-1)' : 'none';
+        sfx.pop();
+        saveState();
+      });
+      el.appendChild(flipBtn);
+
       // Delete (×) button at top-right corner
       const delBtn = document.createElement('button');
       delBtn.type = 'button';

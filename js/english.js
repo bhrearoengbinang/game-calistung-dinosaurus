@@ -199,20 +199,69 @@ function drawEnglishPanel() {
   }
 }
 
+const CARNIVORE_DINOS = new Set(['trex', 'ptero', 'spino']);
+
+function getDinoDiet(dinoId) {
+  const isCarn = CARNIVORE_DINOS.has(dinoId);
+  return isCarn
+    ? { type: 'carn', label: 'daging', group: 'Karnivora', color: '#C9745E' }
+    : { type: 'herb', label: 'daun',   group: 'Herbivora', color: '#4E7356' };
+}
+
+function feedFoodHTML(dietType, size = 40) {
+  if (dietType === 'carn') {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <path d="M12 31 L6 37 A3.2 3.2 0 1 0 10.5 41.5 L17 35" stroke="#2F3B34" stroke-width="2.4" fill="#F6F0E4" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="26" cy="22" rx="14" ry="11" transform="rotate(-22 26 22)" fill="#D97462" stroke="#2F3B34" stroke-width="2.4"/>
+      <ellipse cx="28" cy="20" rx="8.5" ry="6" transform="rotate(-22 28 20)" fill="#E79B8C"/>
+      <circle cx="29" cy="19" r="3" fill="#F6F0E4" stroke="#2F3B34" stroke-width="1.6"/>
+    </svg>`;
+  }
+  return `<img src="./assets/en_leaf.png" alt="daun" width="${size}" height="${size}" style="width:${size}px;height:${size}px;object-fit:contain;display:block" draggable="false" />`;
+}
+
+function showDinoFeedModal(dino, diet) {
+  const modal = document.getElementById('dino-feed-modal');
+  const badge = document.getElementById('dino-feed-badge');
+  const stage = document.getElementById('dino-feed-stage');
+  const title = document.getElementById('dino-feed-title');
+  const desc = document.getElementById('dino-feed-desc');
+  if (!modal || !stage) return;
+  if (badge) {
+    badge.textContent = `Waktunya Makan · ${diet.group}!`;
+    badge.style.color = diet.color;
+  }
+  stage.classList.toggle('is-carn', diet.type === 'carn');
+  // Re-trigger animations freshly by replacing innerHTML
+  stage.innerHTML = `
+    <div class="feed-food">${feedFoodHTML(diet.type, 42)}</div>
+    <div class="feed-food feed-food-2">${feedFoodHTML(diet.type, 38)}</div>
+    <div class="feed-food feed-food-3">${feedFoodHTML(diet.type, 36)}</div>
+    <div class="feed-sparkle" style="left:36%;top:32%">✦</div>
+    <div class="feed-sparkle" style="left:62%;top:26%;animation-delay:1.2s">✦</div>
+    <div class="feed-sparkle" style="left:50%;top:18%;animation-delay:1.35s">+10</div>
+    <div class="feed-dino-wrap">${dinoSVG(dino.id, 96, getDinoAcc(dino.id))}</div>
+  `;
+  if (title) title.textContent = `Nyam Nyam! ${dino.name} Kenyang!`;
+  if (desc) desc.textContent = `${dino.name} (${diet.group}) makan ${diet.label} segar dan tumbuh makin besar di Taman Dino! (+10 Koin)`;
+  modal.classList.remove('hidden');
+}
+
 function renderEnFoodBar() {
   const wrap = document.getElementById('en-dino-bar');
   if (!wrap) return;
   const f = Math.min(5, Number(state.dinoFood) || 0);
   const d = DINOS.find(x => x.id === state.activeDino) || DINOS[0];
+  const diet = getDinoDiet(d.id);
   wrap.innerHTML = `
     <div style="display:flex;align-items:center;gap:10px">
-      <div style="flex-shrink:0">${dinoSVG(d.id, 44, state.activeAcc)}</div>
+      <div style="flex-shrink:0">${dinoSVG(d.id, 44, getDinoAcc(d.id))}</div>
       <div style="flex:1;min-width:0">
-        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">
-          <span>Pakan ${d.name} (Jawab benar = +1 daun)</span>
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600">
+          <span>Pakan ${d.name} · ${diet.group} (Jawab benar = +1 ${diet.label})</span>
           <span class="tabular-nums">${f}/5</span>
         </div>
-        <div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${f * 20}%;background:#4E7356"></div></div>
+        <div class="score-track" style="margin-top:6px"><div class="score-fill" style="width:${f * 20}%;background:${diet.color}"></div></div>
       </div>
     </div>`;
 }
@@ -232,16 +281,21 @@ function rewardEnFood() {
   state.dinoFed = state.dinoFed || {};
   const dId = state.activeDino || 'bronto';
   state.dinoFed[dId] = (Number(state.dinoFed[dId]) || 0) + 1;
+  const dino = DINOS.find(x => x.id === dId) || DINOS[0];
+  const diet = getDinoDiet(dId);
   let bonus = '';
+  let fedFull = false;
   if (state.dinoFood >= 5) {
     state.dinoFood = 0;
+    fedFull = true;
     sfx.hatch();
     awardCoins(1, 10);
-    bonus = ' · Pakan penuh! Bonus +10 Koin';
+    bonus = ` · Kenyang ${diet.label}! Bonus +10 Koin`;
+    showDinoFeedModal(dino, diet);
   }
   saveState();
   renderEnFoodBar();
-  return bonus;
+  return { bonus, fedFull };
 }
 
 function handleEnPick(opt, btn) {
@@ -255,11 +309,15 @@ function handleEnPick(opt, btn) {
     recordScore('english', true);
     sfx.success();
     awardCoins(1, 3);
-    const bonus = rewardEnFood();
+    const { bonus, fedFull } = rewardEnFood();
     if (fb) fb.textContent = `Benar sekali. "${enTarget.word}" = ${enTarget.id} (+3 Koin)${bonus}`;
-    const go = advanceEnOnce();
-    enFallbackTimer = setTimeout(go, 3200);
-    speak('Benar sekali!', { onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
+    if (fedFull) {
+      speak('Benar sekali!');
+    } else {
+      const go = advanceEnOnce();
+      enFallbackTimer = setTimeout(go, 3200);
+      speak('Benar sekali!', { onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
+    }
   } else {
     enLocked = true;
     recordScore('english', false);
@@ -287,12 +345,16 @@ function handleEnSpell(ch, idx) {
       recordScore('english', true);
       sfx.success();
       awardCoins(1, 4);
-      const bonus = rewardEnFood();
+      const { bonus, fedFull } = rewardEnFood();
       const fb = document.getElementById('en-feedback');
       if (fb) fb.textContent = `Hebat. "${enTarget.word.toUpperCase()}" (+4 Koin)${bonus}`;
-      const go = advanceEnOnce();
-      enFallbackTimer = setTimeout(go, 3200);
-      speak(enTarget.word, { lang: 'en-US', onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
+      if (fedFull) {
+        speak(enTarget.word, { lang: 'en-US' });
+      } else {
+        const go = advanceEnOnce();
+        enFallbackTimer = setTimeout(go, 3200);
+        speak(enTarget.word, { lang: 'en-US', onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
+      }
     }
   } else {
     recordScore('english', false);
@@ -313,4 +375,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if (sp) sp.addEventListener('click', () => { if (enTarget) speak(enTarget.word, { lang: 'en-US' }); });
   const goQuiz = document.getElementById('en-goto-quiz-btn');
   if (goQuiz) goQuiz.addEventListener('click', () => { enMode = 'listen'; sfx.pop(); renderEnglishTab(); newEnglishWord(true); });
+  const feedClose = document.getElementById('dino-feed-close');
+  const feedModal = document.getElementById('dino-feed-modal');
+  if (feedClose && feedModal) feedClose.addEventListener('click', () => {
+    sfx.pop();
+    feedModal.classList.add('hidden');
+    if (activeTab === 'english' && enMode !== 'learn') newEnglishWord(true);
+  });
 });
