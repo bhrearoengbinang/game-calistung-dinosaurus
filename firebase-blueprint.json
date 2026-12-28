@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "AllowedUser": {
+      "title": "AllowedUser",
+      "description": "Allowlist entry for a paying parent Gmail account, managed by the admin and updated with device slots by the verified owner.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Lowercase Gmail address of the buyer (matches document ID)."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether full access is currently enabled."
+        },
+        "name": {
+          "type": "string",
+          "description": "Parent or child name note."
+        },
+        "whatsapp": {
+          "type": "string",
+          "description": "Buyer WhatsApp number note."
+        },
+        "paidDate": {
+          "type": "string",
+          "description": "Payment date formatted as dd/mm/yyyy."
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional admin note."
+        },
+        "deviceIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Registered browser/device IDs (max 3)."
+        },
+        "activeDeviceId": {
+          "type": "string",
+          "description": "Device ID currently holding the active play session."
+        },
+        "activeDeviceLabel": {
+          "type": "string",
+          "description": "Human-readable label of the active device."
+        },
+        "activeSessionAt": {
+          "type": "number",
+          "description": "Epoch ms timestamp of the latest active session heartbeat."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Epoch ms timestamp of the last update."
+        }
+      },
+      "required": [
+        "email",
+        "active",
+        "deviceIds",
+        "updatedAt"
+      ]
+    },
+    "UserProgress": {
+      "title": "UserProgress",
+      "description": "Synced game progress and play timer for one paying parent account (1 Gmail = 1 child profile).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (matches document ID)."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Gmail address of the owner."
+        },
+        "gameState": {
+          "type": "object",
+          "description": "Serialized Lembah Dino game progress state."
+        },
+        "timerState": {
+          "type": "object",
+          "description": "Play timer state ({ remainingMs, cooldownUntil, lastSaved })."
+        },
+        "activeDeviceId": {
+          "type": "string",
+          "description": "Device ID that last synced this document."
+        },
+        "updatedAt": {
+          "type": "number",
+          "description": "Epoch ms timestamp of the last sync."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "gameState",
+        "timerState",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/allowedUsers/{email}": {
+      "schema": {
+        "$ref": "#/entities/AllowedUser"
+      },
+      "description": "Allowlist of registered buyer Gmail accounts. Admin can CRUD all; verified buyer can read own doc and register up to 3 devices / switch active device."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProgress"
+      },
+      "description": "Synced game state and play timer for each approved parent account."
+    }
+  }
+}

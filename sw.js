@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lembah-dino-pwa-v24';
+const CACHE_NAME = 'lembah-dino-pwa-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -18,6 +18,7 @@ const ASSETS = [
   './js/taman.js',
   './js/timer.js',
   './js/init.js',
+  './js/auth-sync.js',
   './assets/hab_fern.jpg',
   './assets/hab_swamp.jpg',
   './assets/hab_canyon.jpg',

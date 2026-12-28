@@ -85,6 +85,9 @@ function loadPlayTimer() {
 function savePlayTimer() {
   playTimerState.lastSaved = Date.now();
   try { localStorage.setItem(PLAY_TIMER_KEY, JSON.stringify(playTimerState)); } catch (_) {}
+  if (window.AuthSync && typeof window.AuthSync.scheduleTimerSync === 'function') {
+    window.AuthSync.scheduleTimerSync();
+  }
 }
 
 function fmtMMSS(ms) {
@@ -108,6 +111,7 @@ function isPlayLocked() {
 
 function startPlaySession() {
   if (!assetsReady || isPlayLocked()) return;
+  if (window.AuthSync && !window.AuthSync.isApproved() && !window.AuthSync.isDemoMode()) return;
   if (playTimerState.remainingMs <= 0) playTimerState.remainingMs = PLAY_LIMIT_MS;
   sessionActive = true;
   savePlayTimer();

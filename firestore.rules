@@ -1,0 +1,161 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection allowedUsers (ID: lowercase email string) ->
+//     email: string (required, immutable, matches doc ID, <= 320)
+//     active: bool (required, admin-only mutable)
+//     name: string (optional, <= 100)
+//     whatsapp: string (optional, <= 30)
+//     paidDate: string (optional, <= 20, dd/mm/yyyy)
+//     note: string (optional, <= 300)
+//     deviceIds: list<string> (required, max 3 unique items; buyers may only add, never remove)
+//     activeDeviceId: string (optional, <= 80)
+//     activeDeviceLabel: string (optional, <= 80)
+//     activeSessionAt: number (optional, >= 0)
+//     updatedAt: number (required, >= 0)
+//   Collection users (ID: Firebase Auth uid) ->
+//     uid: string (required, immutable, matches doc ID and request.auth.uid)
+//     email: string (required, immutable, matches request.auth.token.email, <= 320)
+//     gameState: map (required, keys().size() <= 45)
+//     timerState: map (required, keys().size() <= 10)
+//     activeDeviceId: string (optional, <= 80)
+//     updatedAt: number (required, >= 0)
+//
+// Access Matrix:
+//   allowedUsers/{email}:
+//     get: admin OR verified owner of {email}
+//     list: admin only
+//     create: admin only (validated by isValidAllowedUser)
+//     update: admin (any valid fields) OR active verified owner (only deviceIds/activeDeviceId/activeDeviceLabel/activeSessionAt/updatedAt; deviceIds append-only, max 3 unique)
+//     delete: admin only
+//   users/{userId}:
+//     get: (owner AND allowed/admin) OR admin
+//     list: admin only
+//     create: owner AND allowed/admin (validated by isValidUserDoc, uid/email bound to auth)
+//     update: owner AND allowed/admin (validated by isValidUserDoc, uid/email immutable)
+//     delete: owner OR admin
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isAuthenticated()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function callerEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && callerEmail() == 'bhre.wij@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAllowedCaller() {
+      return isAdmin() || (
+        isVerifiedEmail()
+        && exists(/databases/$(database)/documents/allowedUsers/$(callerEmail()))
+        && get(/databases/$(database)/documents/allowedUsers/$(callerEmail())).data.active == true
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isValidAllowedUser(data, docEmail) {
+      return data.keys().hasAll(['email', 'active', 'deviceIds', 'updatedAt'])
+        && data.keys().hasOnly([
+          'email', 'active', 'name', 'whatsapp', 'paidDate', 'note',
+          'deviceIds', 'activeDeviceId', 'activeDeviceLabel', 'activeSessionAt', 'updatedAt'
+        ])
+        && isValidEmail(data.email)
+        && data.email == docEmail
+        && data.active is bool
+        && (!('name' in data) || (data.name is string && data.name.size() <= 100))
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 30))
+        && (!('paidDate' in data) || (data.paidDate is string && data.paidDate.size() <= 20))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.deviceIds is list
+        && data.deviceIds.size() <= 3
+        && data.deviceIds.toSet().size() == data.deviceIds.size()
+        && (!('activeDeviceId' in data) || (data.activeDeviceId is string && data.activeDeviceId.size() <= 80))
+        && (!('activeDeviceLabel' in data) || (data.activeDeviceLabel is string && data.activeDeviceLabel.size() <= 80))
+        && (!('activeSessionAt' in data) || (data.activeSessionAt is number && data.activeSessionAt >= 0))
+        && data.updatedAt is number
+        && data.updatedAt >= 0;
+    }
+
+    function isAppendOnlyDevices(oldList, newList) {
+      return newList.size() >= oldList.size()
+        && newList.size() <= 3
+        && newList.toSet().size() == newList.size()
+        && newList.hasAll(oldList);
+    }
+
+    function isValidUserDoc(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'gameState', 'timerState', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'gameState', 'timerState', 'activeDeviceId', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidEmail(data.email)
+        && data.gameState is map
+        && data.gameState.keys().size() <= 45
+        && data.timerState is map
+        && data.timerState.keys().size() <= 10
+        && (!('activeDeviceId' in data) || (data.activeDeviceId is string && data.activeDeviceId.size() <= 80))
+        && data.updatedAt is number
+        && data.updatedAt >= 0;
+    }
+
+    match /allowedUsers/{email} {
+      allow get: if isAdmin() || (isVerifiedEmail() && callerEmail() == email);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAllowedUser(request.resource.data, email);
+      allow update: if isValidAllowedUser(request.resource.data, email)
+        && request.resource.data.email == resource.data.email
+        && (
+          isAdmin()
+          || (
+            isVerifiedEmail()
+            && callerEmail() == email
+            && resource.data.active == true
+            && request.resource.data.active == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'deviceIds', 'activeDeviceId', 'activeDeviceLabel', 'activeSessionAt', 'updatedAt'
+            ])
+            && isAppendOnlyDevices(resource.data.deviceIds, request.resource.data.deviceIds)
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isAdmin() || (isOwner(userId) && isAllowedCaller());
+      allow list: if isAdmin();
+      allow create: if (isOwner(userId) && isAllowedCaller())
+        && isValidUserDoc(request.resource.data, userId)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == callerEmail();
+      allow update: if (isOwner(userId) && isAllowedCaller())
+        && isValidUserDoc(request.resource.data, userId)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email;
+      allow delete: if isAdmin() || isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -399,6 +399,10 @@ function loadState() {
 }
 
 function recordScore(area, isCorrect) {
+  if (window.AuthSync && typeof window.AuthSync.isDemoMode === 'function' && window.AuthSync.isDemoMode()) {
+    if (isCorrect) window.AuthSync.checkDemoLimit(area);
+    return;
+  }
   if (!state.scores) state.scores = JSON.parse(JSON.stringify(DEFAULT_STATE.scores));
   if (!state.scores[area]) state.scores[area] = { ok: 0, total: 0 };
   state.scores[area].total += 1;
@@ -433,6 +437,9 @@ function getScoreSummary() {
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
   updateHeader();
+  if (window.AuthSync && typeof window.AuthSync.scheduleSync === 'function') {
+    window.AuthSync.scheduleSync();
+  }
 }
 
 // =========================================================================
@@ -616,6 +623,10 @@ function updateHeader() {
 
 let activeTab = 'lembah';
 function switchTab(tab) {
+  if (tab === 'taman' && window.AuthSync && typeof window.AuthSync.isDemoMode === 'function' && window.AuthSync.isDemoMode()) {
+    window.AuthSync.openDemoLimitModal('Taman Dino penuh hanya tersedia di versi Full Akses (sekali bayar Rp 49.000).');
+    return;
+  }
   if (activeTab === 'baca' && tab !== 'baca' && typeof stopBacaMic === 'function') stopBacaMic();
   activeTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));

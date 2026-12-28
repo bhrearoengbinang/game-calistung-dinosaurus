@@ -29,6 +29,10 @@ function renderLembah() {
       </div>
     `;
     card.addEventListener('click', () => {
+      if (hab.id !== 'fern' && window.AuthSync && window.AuthSync.isDemoMode()) {
+        window.AuthSync.openDemoLimitModal('Mode Demo hanya membuka habitat Padang Pakis. Beli akses penuh Rp 49.000 untuk membuka semua 8 habitat!');
+        return;
+      }
       if (!owned) {
         if (state.coins >= hab.cost) {
           state.coins -= hab.cost;

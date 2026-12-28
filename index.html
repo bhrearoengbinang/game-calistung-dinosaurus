@@ -47,12 +47,24 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           <span>Pasang</span>
         </button>
+        <button id="hdr-admin-pill" type="button" class="game-btn pill hidden" title="Panel Admin" style="background:rgba(232,201,114,0.22);border-color:rgba(140,98,20,0.32);color:#6B4A0E">
+          <span>Admin</span>
+        </button>
         <button id="btn-parent-modal" type="button" class="game-btn pill" title="Pojok Orang Tua">
           <img src="./assets/ui_parent.png" alt="" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
           <span>Orang Tua</span>
         </button>
       </div>
     </header>
+
+    <!-- BANNER MODE DEMO -->
+    <div id="demo-mode-banner" class="hidden toast" style="background:rgba(232,201,114,0.18);border-color:rgba(140,98,20,0.32)">
+      <div class="text-xs"><strong>Mode Demo:</strong> Padang Pakis &amp; maks 2 soal per game.</div>
+      <div class="flex gap-1.5 shrink-0">
+        <button id="demo-banner-login" type="button" class="border rounded-xl px-2.5 py-1 text-[11px] font-semibold bg-[var(--card)]">Login</button>
+        <button id="demo-banner-buy" type="button" class="btn-primary" style="padding:5px 10px;font-size:11px">Beli Rp 49rb</button>
+      </div>
+    </div>
 
     <!-- 6-TAB NAVIGATION -->
     <nav class="nav-grid" aria-label="Pilih Permainan">
@@ -359,6 +371,17 @@
             <button id="parent-timer-lock-now" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold" style="background:rgba(201,116,94,0.18)">Istirahat Sekarang</button>
           </div>
         </div>
+        <div class="flex items-center justify-between gap-2 border rounded-xl p-2 text-xs">
+          <div style="min-width:0">
+            <div class="muted" style="font-size:11px">Akun Gmail</div>
+            <div id="parent-auth-email" class="font-semibold" style="word-break:break-all">Belum login</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button id="parent-auth-signin" type="button" class="hidden border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Login</button>
+            <button id="parent-auth-signout" type="button" class="hidden border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Keluar</button>
+          </div>
+        </div>
+        <button id="btn-open-admin" type="button" class="hidden game-btn w-full py-2 px-3 rounded-xl border text-xs font-semibold" style="background:rgba(232,201,114,0.22);border-color:rgba(140,98,20,0.34);color:#6B4A0E">Panel Admin (Kelola Pembeli)</button>
         <div class="flex gap-2">
           <button id="parent-cert-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold" style="flex:1;background:rgba(232,201,114,0.28)">Unduh Sertifikat</button>
           <button id="parent-reset-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-[var(--card)]">Reset</button>
@@ -414,9 +437,20 @@
     <div id="timer-start-modal" class="modal-backdrop" style="z-index:115;background:rgba(30,38,33,0.88)">
       <div class="modal-card space-y-3 text-center" style="max-width:380px">
         <div id="timer-start-art" class="flex justify-center py-1"></div>
-        <h2 class="text-2xl font-semibold" style="margin:0">Siap Bermain?</h2>
-        <p class="text-sm muted" style="margin:0">Tekan tombol <strong>Mulai</strong> untuk mulai bermain. Waktu bermain akan berjalan otomatis.</p>
-        <div class="rounded-2xl border p-3" style="background:var(--surface-2)">
+        <h2 class="text-2xl font-semibold" style="margin:0">Lembah Dino</h2>
+        <div id="auth-gate-box" class="space-y-2.5">
+          <p id="auth-gate-status" class="text-xs muted" style="margin:0;line-height:1.45">Login dengan Gmail orang tua yang sudah terdaftar untuk akses penuh &amp; sinkronisasi lintas perangkat (HP, tablet, PC).</p>
+          <button id="auth-btn-google" type="button" class="btn-primary w-full" style="padding:11px 16px;font-size:0.95rem">Login dengan Google (Gmail)</button>
+          <button id="auth-btn-demo" type="button" class="game-btn w-full border rounded-xl py-2.5 px-3 text-xs font-semibold bg-[var(--card)]">Coba Demo Gratis (Terbatas)</button>
+          <button id="auth-btn-buy" type="button" class="game-btn w-full border rounded-xl py-2.5 px-3 text-xs font-semibold" style="background:rgba(232,201,114,0.24);border-color:rgba(140,98,20,0.34);color:#6B4A0E">Beli Full Akses — Rp 49.000 (WhatsApp)</button>
+          <button id="auth-btn-signout" type="button" class="hidden game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)]">Ganti Akun Gmail</button>
+          <a id="auth-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold" style="display:block;color:#4E7356;text-decoration:underline">Buka di Browser untuk Login</a>
+        </div>
+        <div id="auth-account-bar" class="hidden flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs" style="background:var(--surface-2)">
+          <span id="auth-account-email" class="font-semibold" style="word-break:break-all;text-align:left"></span>
+          <button id="auth-account-signout" type="button" class="border rounded-xl px-2 py-1 text-[11px] font-semibold bg-[var(--card)] shrink-0">Keluar</button>
+        </div>
+        <div id="timer-start-remaining-wrap" class="rounded-2xl border p-3 hidden" style="background:var(--surface-2)">
           <div class="text-xs muted">Sisa waktu bermain</div>
           <div id="timer-start-remaining" class="text-3xl font-semibold tabular-nums" style="color:#4E7356">10:00</div>
         </div>
@@ -424,7 +458,7 @@
           <div id="preload-label" class="text-[11px] muted text-center tabular-nums">Memuat gambar...</div>
           <div class="score-track"><div id="preload-bar-fill" class="score-fill" style="width:0%;background:#4E7356"></div></div>
         </div>
-        <button id="timer-start-play-btn" type="button" class="btn-primary w-full" style="padding:12px 16px;font-size:1rem" disabled>Menyiapkan Gambar...</button>
+        <button id="timer-start-play-btn" type="button" class="hidden btn-primary w-full" style="padding:12px 16px;font-size:1rem" disabled>Menyiapkan Gambar...</button>
         <button id="timer-start-install-btn" type="button" class="game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)] flex items-center justify-center gap-1.5">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
           <span>Pasang Aplikasi di PC / HP</span>
@@ -481,6 +515,66 @@
         </div>
       </div>
     </div>
+    <!-- MODAL: BATAS MODE DEMO -->
+    <div id="demo-limit-modal" class="modal-backdrop hidden" style="z-index:125">
+      <div class="modal-card space-y-3 text-center" style="max-width:390px">
+        <div class="text-xs font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Mode Demo</div>
+        <h2 class="text-xl font-semibold" style="margin:0">Buka Akses Penuh Lembah Dino</h2>
+        <p id="demo-limit-desc" class="text-sm muted" style="margin:0">Beli akses penuh sekali bayar Rp 49.000 untuk membuka semua 8 habitat, 8 dino, 8 hewan rahasia, Taman Dino penuh, dan sinkronisasi lintas perangkat.</p>
+        <div class="flex flex-col gap-2" style="padding-top:4px">
+          <button id="demo-limit-buy" type="button" class="btn-primary w-full" style="background:#8C6214;border-color:#6B4A0E">Beli Full Akses — Rp 49.000 (WhatsApp)</button>
+          <button id="demo-limit-login" type="button" class="game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)]">Sudah Beli? Login dengan Gmail</button>
+          <button id="demo-limit-close" type="button" class="game-btn w-full py-1.5 text-xs font-semibold muted" style="background:transparent;border:none">Kembali</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: AKUN AKTIF DI PERANGKAT LAIN -->
+    <div id="device-conflict-modal" class="modal-backdrop hidden" style="z-index:128;background:rgba(30,38,33,0.9)">
+      <div class="modal-card space-y-3 text-center" style="max-width:380px">
+        <div class="text-xs font-semibold uppercase" style="color:#9E4E3A;letter-spacing:0.06em">1 Perangkat Aktif</div>
+        <h2 class="text-xl font-semibold" style="margin:0">Sedang Dipakai di Perangkat Lain</h2>
+        <p class="text-sm muted" style="margin:0">Akun ini sedang aktif di <strong id="device-conflict-label">perangkat lain</strong>. Pindahkan sesi bermain ke perangkat ini?</p>
+        <div class="flex flex-col gap-2">
+          <button id="device-takeover-btn" type="button" class="btn-primary w-full">Pindahkan ke Sini</button>
+          <button id="device-conflict-signout" type="button" class="game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)]">Keluar Akun</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PANEL ADMIN RAHASIA (HANYA bhre.wij@gmail.com) -->
+    <div id="admin-panel-modal" class="modal-backdrop hidden" style="z-index:135">
+      <div class="modal-card space-y-3" style="max-width:520px">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold" style="margin:0">Panel Admin — Kelola Pembeli</h2>
+            <div class="text-xs muted">Allowlist Rp 49.000 · Maks 3 perangkat / akun</div>
+          </div>
+          <button id="admin-close" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+
+        <form id="admin-add-form" class="border rounded-xl p-2.5 space-y-2" style="background:var(--surface-2)">
+          <div class="text-xs font-semibold">Tambah / Aktifkan Email Pembeli</div>
+          <input id="admin-add-email" type="email" required placeholder="emailpembeli@gmail.com" class="w-full border rounded-xl px-3 py-2 text-xs bg-[var(--card)]" />
+          <div class="grid-2" style="gap:8px">
+            <input id="admin-add-name" type="text" maxlength="100" placeholder="Nama orang tua / anak" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
+            <input id="admin-add-wa" type="text" maxlength="30" placeholder="No. WA pembeli" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
+          </div>
+          <div class="grid-2" style="gap:8px">
+            <input id="admin-add-date" type="text" maxlength="20" placeholder="Tgl bayar (dd/mm/yyyy)" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
+            <input id="admin-add-note" type="text" maxlength="300" placeholder="Catatan opsional" class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" />
+          </div>
+          <button type="submit" class="btn-primary w-full text-xs">Simpan &amp; Aktifkan Pembeli</button>
+        </form>
+
+        <div class="flex items-center gap-2">
+          <input id="admin-search-input" type="search" placeholder="Cari email / nama / WA..." class="border rounded-xl px-3 py-1.5 text-xs bg-[var(--card)]" style="flex:1" />
+          <button id="admin-refresh-btn" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Muat Ulang</button>
+        </div>
+        <div id="admin-users-count" class="text-[11px] muted">0 akun</div>
+        <div id="admin-users-list" class="space-y-2" style="max-height:260px;overflow-y:auto"></div>
+      </div>
+    </div>
   </div>
 
   <script src="./js/core.js"></script>
@@ -492,5 +586,6 @@
   <script src="./js/taman.js"></script>
   <script src="./js/timer.js"></script>
   <script src="./js/init.js"></script>
+  <script type="module" src="./js/auth-sync.js"></script>
 </body>
 </html>
