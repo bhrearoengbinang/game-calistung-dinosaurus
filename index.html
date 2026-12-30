@@ -112,9 +112,42 @@
     </section>
 
     <section id="tab-habitat" class="tab-panel hidden space-y-3">
+      <div class="game-card flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <div class="text-xs muted">Habitat Aktif Saat Ini</div>
+          <h3 id="habitat-active-title" class="text-lg font-semibold" style="margin:2px 0 0">Padang Pakis</h3>
+        </div>
+        <button id="btn-jelajahi-habitat" type="button" class="btn-primary">Jelajahi Habitat →</button>
+      </div>
       <div class="game-card space-y-3">
         <h3 class="text-lg font-semibold" style="margin:0">Peta 8 Habitat Prasejarah</h3>
         <div id="lembah-habitats-grid" class="habitat-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-lencana" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-lg font-semibold" style="margin:0">Lencana Penjelajah Dino</h3>
+            <p class="text-xs muted" style="margin:2px 0 0">Setiap lencana baru berhadiah +5 Koin Jejak!</p>
+          </div>
+          <span id="dino-badge-progress" class="border rounded-xl px-3 py-1 text-xs font-semibold tabular-nums" style="background:rgba(232,201,114,0.24);border-color:#C9A94E">0 / 12</span>
+        </div>
+        <div id="dino-achievements-grid" class="dino-badge-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-album" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-lg font-semibold" style="margin:0">Album Penemuan Purba</h3>
+            <p class="text-xs muted" style="margin:2px 0 0">Koleksi Hewan Rahasia (dari 8 Habitat) &amp; Fosil Rakit</p>
+          </div>
+          <span id="dino-album-progress" class="border rounded-xl px-3 py-1 text-xs font-semibold tabular-nums" style="background:rgba(110,148,117,0.18)">0 / 13</span>
+        </div>
+        <div id="dino-album-grid" class="dino-badge-grid"></div>
       </div>
     </section>
 
@@ -184,7 +217,7 @@
         <div id="hitung-dino-stage" class="hitung-stage"></div>
         <div id="hitung-start-overlay" class="hitung-start-card">
           <div id="hitung-start-dino"></div>
-          <div class="text-xl font-semibold" style="margin:0">Siap berhitung sampai 20?</div>
+          <div id="hitung-start-title" class="text-xl font-semibold" style="margin:0">Siap berhitung sampai 20?</div>
           <p id="hitung-start-sub" class="text-xs muted" style="margin:0;max-width:340px">Pilih tingkat kesulitan di atas (Pemula, Menengah, atau Sulit), lalu tekan tombol mulai.</p>
           <button id="hitung-start-btn" type="button" class="btn-primary hitung-start-btn-lg">MULAI</button>
         </div>
@@ -344,7 +377,7 @@
           <div class="text-xs font-semibold">Resume Nilai Anak</div>
           <div id="lembah-score-report"></div>
         </div>
-        <div class="border rounded-xl p-2.5 space-y-2 text-xs">
+        <div class="border rounded-xl parent-box text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold">Jadwal Bermain Anak</span>
             <span id="parent-timer-status" class="font-semibold tabular-nums muted">10:00</span>
@@ -363,7 +396,7 @@
           </div>
           <div class="text-[11px] muted">Isi 0 pada Refresh jika tanpa jeda. Tersimpan otomatis di akun Google ini.</div>
         </div>
-        <div class="border rounded-xl p-2.5 space-y-2 text-xs">
+        <div class="border rounded-xl parent-box text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold">PIN Mode Orang Tua (6 Digit)</span>
             <span id="parent-pin-status" class="text-[11px] font-semibold muted">Belum diatur</span>
@@ -651,12 +684,16 @@
     </div>
   </div>
 
-  <!-- Fixed Bottom Bar (Habitat | [Lembah] | Taman Dino) -->
+  <!-- Fixed Bottom Bar (5 Items: Habitat | Lencana | [Lembah] | Taman | Album) -->
   <nav class="dino-bottom-bar" aria-label="Navigasi Bawah">
     <div class="dino-bottom-bar-inner">
       <button data-tab="habitat" type="button" class="nav-tab">
-        <img src="./assets/ui_lembah.png" alt="Habitat" width="24" height="24" style="width:24px;height:24px;object-fit:contain;pointer-events:none" draggable="false" />
+        <img src="./assets/ui_lembah.png" alt="Habitat" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
         <span>Habitat</span>
+      </button>
+      <button data-tab="lencana" type="button" class="nav-tab">
+        <img src="./assets/ui_star.png" alt="Lencana" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Lencana</span>
       </button>
       <button data-tab="lembah" type="button" class="nav-tab nav-tab-center">
         <span class="dino-center-diamond" id="dino-center-diamond">
@@ -665,8 +702,12 @@
         <span>Lembah</span>
       </button>
       <button data-tab="taman" type="button" class="nav-tab">
-        <img src="./assets/ui_taman.png" alt="Taman Dino" width="24" height="24" style="width:24px;height:24px;object-fit:contain;pointer-events:none" draggable="false" />
-        <span>Taman Dino</span>
+        <img src="./assets/ui_taman.png" alt="Taman" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Taman</span>
+      </button>
+      <button data-tab="album" type="button" class="nav-tab">
+        <img src="./assets/ui_fosil.png" alt="Album" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Album</span>
       </button>
     </div>
   </nav>

@@ -43,14 +43,23 @@ function syncHitungStartUI() {
   const ov = document.getElementById('hitung-start-overlay');
   const body = document.getElementById('hitung-play-body');
   const art = document.getElementById('hitung-start-dino');
+  const titleEl = document.getElementById('hitung-start-title');
   const sub = document.getElementById('hitung-start-sub');
   if (ov) ov.classList.toggle('hidden', hitungStarted);
   if (body) body.classList.toggle('hidden', !hitungStarted);
   if (art && typeof dinoSVG === 'function') {
     art.innerHTML = dinoSVG(state.activeDino || 'bronto', 72, getDinoAcc(state.activeDino));
   }
-  if (sub && DIFF_META[hitungDiff]) {
-    sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — ${DIFF_META[hitungDiff].desc}`;
+  if (hitungMode === 'track') {
+    if (titleEl) titleEl.textContent = 'Siap melacak Jejak Kaki Dino?';
+    if (sub && DIFF_META[hitungDiff]) {
+      sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — Lengkapi urutan angka di jejak kaki dinosaurus!`;
+    }
+  } else {
+    if (titleEl) titleEl.textContent = 'Siap berhitung sampai 20?';
+    if (sub && DIFF_META[hitungDiff]) {
+      sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — ${DIFF_META[hitungDiff].desc}`;
+    }
   }
 }
 
@@ -420,6 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.hitung-mode-btn').forEach(b => b.addEventListener('click', () => {
     hitungMode = b.dataset.hmode;
     sfx.pop();
+    syncHitungStartUI();
     renderHitungTab();
     if (hitungStarted) newHitungProb(true);
   }));

@@ -481,10 +481,10 @@ body { padding-bottom: 92px; }
   overflow: visible;
 }
 .dino-bottom-bar-inner {
-  max-width: 520px;
+  max-width: 620px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: end;
   gap: 8px;
   overflow: visible;
@@ -546,3 +546,26 @@ body { padding-bottom: 92px; }
   font-weight: 800;
   line-height: 1.1;
 }
+
+/* v33: Neat 2x2 Resume Nilai inside Parent Modal + Badge Grid */
+#parent-modal .score-report { gap: 10px; }
+#parent-modal .score-header { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
+#parent-modal .score-header-left { gap: 10px; }
+#parent-modal .score-kpis { justify-content: flex-start; gap: 16px; border-top: 1px dashed var(--line, #D9D2C4); padding-top: 8px; }
+#parent-modal .score-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+#parent-modal .score-card { padding: 10px; min-width: 0; overflow: hidden; }
+#parent-modal .score-card-top { flex-wrap: wrap; gap: 4px; align-items: center; justify-content: space-between; }
+#parent-modal .score-card-name { font-size: 0.78rem; line-height: 1.2; }
+#parent-modal .score-status-pill { font-size: 0.65rem; padding: 2px 6px; white-space: nowrap; }
+#parent-modal .score-card-num { font-size: 1.35rem; }
+#parent-modal .score-card-frac { font-size: 0.7rem; }
+#parent-modal .parent-box { padding: 12px !important; display: flex; flex-direction: column; gap: 10px; }
+.dino-badge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .dino-badge-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.dino-badge-card {
+  border-radius: 16px; border: 2px solid var(--line, #D9D2C4); padding: 12px 10px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+  background: var(--card, #FFFEFA); transition: transform 0.12s ease;
+}
+.dino-badge-card.is-done { border-color: #C9A94E; background: rgba(232, 201, 114, 0.18); }
+.dino-badge-card.is-locked { opacity: 0.62; }

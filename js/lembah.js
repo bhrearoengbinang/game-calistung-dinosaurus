@@ -12,6 +12,13 @@ function renderLembah() {
   const subEl = document.getElementById('lembah-hero-sub');
   if (subEl) subEl.textContent = `${d.name} aktif di ${h.name} · ${state.ownedDinos.length}/${DINOS.length} dino dimiliki`;
 
+  const habTitleEl = document.getElementById('habitat-active-title');
+  if (habTitleEl) habTitleEl.textContent = h.name;
+  const jelajahBtn = document.getElementById('btn-jelajahi-habitat');
+  if (jelajahBtn) {
+    jelajahBtn.textContent = `Jelajahi ${h.name} →`;
+    jelajahBtn.onclick = () => { sfx.pop(); switchTab('hitung'); };
+  }
   const grid = document.getElementById('lembah-habitats-grid');
   if (!grid) return;
   grid.innerHTML = '';
@@ -46,6 +53,7 @@ function renderLembah() {
         return;
       }
       state.activeHabitat = hab.id; sfx.pop(); saveState(); renderLembah();
+      showToast(`Habitat ${hab.name} dipilih! Tekan "Jelajahi ${hab.name}" untuk mulai berhitung.`);
     });
     grid.appendChild(card);
   });
@@ -107,4 +115,64 @@ function renderLembah() {
         <p class="score-note">Cara hitung: rata-rata 4 bidang (bobot 25% tiap bidang, min. ${sum.minSample} soal/bidang). Bidang yang belum dicoba bernilai 0 pada skor akhir.</p>
       </div>`;
   }
+}
+
+function renderLencanaTab() {
+  const grid = document.getElementById('dino-achievements-grid');
+  const prog = document.getElementById('dino-badge-progress');
+  if (!grid || typeof DINO_ACHIEVEMENTS === 'undefined') return;
+  const unlocked = Array.isArray(state.unlockedBadges) ? state.unlockedBadges : [];
+  if (prog) prog.textContent = `${unlocked.length} / ${DINO_ACHIEVEMENTS.length}`;
+  grid.innerHTML = '';
+  DINO_ACHIEVEMENTS.forEach(a => {
+    const done = unlocked.includes(a.id);
+    const card = document.createElement('div');
+    card.className = `dino-badge-card ${done ? 'is-done' : 'is-locked'}`;
+    card.innerHTML = `
+      <img src="${done ? a.icon : './assets/ui_lock.png'}" alt="" width="40" height="40" style="width:40px;height:40px;object-fit:contain" draggable="false" />
+      <div class="text-xs font-semibold" style="line-height:1.2">${a.title}</div>
+      <div class="text-[11px] muted" style="line-height:1.3">${a.desc}</div>
+      <span class="text-[10px] font-semibold px-2 py-0.5 rounded-xl border" style="background:${done ? 'rgba(91,140,104,0.18)' : 'var(--surface-2)'};border-color:${done ? '#5B8C68' : 'var(--line)'}">${done ? 'Tercapai ✓' : '+5 Koin'}</span>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function renderAlbumTab() {
+  const grid = document.getElementById('dino-album-grid');
+  const prog = document.getElementById('dino-album-progress');
+  if (!grid) return;
+  const secrets = (typeof SECRET_ANIMALS !== 'undefined' && Array.isArray(SECRET_ANIMALS)) ? SECRET_ANIMALS : [];
+  const fossilSets = (typeof FOSSIL_SETS !== 'undefined' && Array.isArray(FOSSIL_SETS)) ? FOSSIL_SETS : [];
+  const ownedSecrets = Array.isArray(state.ownedSecrets) ? state.ownedSecrets : [];
+  const assembled = Array.isArray(state.assembledSets) ? state.assembledSets : [];
+  const total = secrets.length + fossilSets.length;
+  const got = ownedSecrets.length + assembled.length;
+  if (prog) prog.textContent = `${got} / ${total}`;
+  grid.innerHTML = '';
+
+  secrets.forEach(sec => {
+    const has = state.unlockAll || ownedSecrets.includes(sec.id);
+    const card = document.createElement('div');
+    card.className = `dino-badge-card ${has ? 'is-done' : 'is-locked'}`;
+    card.innerHTML = `
+      <img src="${has ? `./assets/secret_${sec.id}.png` : './assets/ui_lock.png'}" alt="" width="44" height="44" style="width:44px;height:44px;object-fit:contain" draggable="false" />
+      <div class="text-xs font-semibold" style="line-height:1.2">${has ? sec.name : 'Satwa Rahasia'}</div>
+      <div class="text-[10px] muted">${has ? 'Ditemukan ✓' : 'Jelajahi Habitat'}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  fossilSets.forEach(fs => {
+    const has = state.unlockAll || assembled.includes(fs.id);
+    const imgSrc = fs.img || (fs.id === 'trex' ? './assets/fossil_trex_gold.png' : `./assets/fossil_${fs.id}_set.png`);
+    const card = document.createElement('div');
+    card.className = `dino-badge-card ${has ? 'is-done' : 'is-locked'}`;
+    card.innerHTML = `
+      <img src="${has ? imgSrc : './assets/ui_fosil.png'}" alt="" width="44" height="44" style="width:44px;height:44px;object-fit:contain;${has ? '' : 'opacity:0.45'}" draggable="false" />
+      <div class="text-xs font-semibold" style="line-height:1.2">${has ? fs.name : 'Fosil Purba'}</div>
+      <div class="text-[10px] muted">${has ? 'Terakit ✓' : 'Main Memori Fosil'}</div>
+    `;
+    grid.appendChild(card);
+  });
 }
