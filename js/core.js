@@ -466,18 +466,18 @@ function getScoreSummary() {
 }
 
 const DINO_ACHIEVEMENTS = [
-  { id: 'baca_5',     icon: './assets/ui_baca.png',    title: 'Pembaca Purba',       desc: 'Selesaikan 5 soal Baca & Tulis',     check: s => (s.stats.readCount || 0) >= 5 },
-  { id: 'baca_15',    icon: './assets/ui_baca.png',    title: 'Jagoan Kalimat',      desc: 'Selesaikan 15 soal Baca & Tulis',    check: s => (s.stats.readCount || 0) >= 15 },
-  { id: 'hitung_5',   icon: './assets/ui_hitung.png',  title: 'Pelacak Pemula',      desc: 'Jawab 5 soal Hitung 1–20',           check: s => (s.stats.mathCount || 0) >= 5 },
-  { id: 'hitung_20',  icon: './assets/ui_hitung.png',  title: 'Ahli Hitung Dino',    desc: 'Jawab 20 soal Hitung 1–20',          check: s => (s.stats.mathCount || 0) >= 20 },
-  { id: 'eng_5',      icon: './assets/ui_english.png', title: 'Penjelajah English',  desc: 'Selesaikan 5 soal English Corner',   check: s => (s.stats.englishCount || 0) >= 5 },
-  { id: 'fosil_1',    icon: './assets/ui_fosil.png',   title: 'Pemburu Fosil',       desc: 'Rakit 1 set fosil dinosaurus',       check: s => (s.assembledSets || []).length >= 1 },
-  { id: 'fosil_all',  icon: './assets/fossil_trex_gold.png', title: 'Kolektor T-Rex Emas', desc: 'Rakit semua 5 set fosil dino', check: s => (s.assembledSets || []).length >= 5 },
-  { id: 'dino_3',     icon: './assets/dino_trex.png',  title: 'Sahabat Dino',        desc: 'Miliki 3 jenis dinosaurus',          check: s => (s.ownedDinos || []).length >= 3 },
-  { id: 'dino_all',   icon: './assets/dino_spino.png', title: 'Raja Taman Dino',     desc: 'Kumpulkan semua 8 dinosaurus',       check: s => (s.ownedDinos || []).length >= 8 },
-  { id: 'hab_4',      icon: './assets/ui_lembah.png',  title: 'Penjelajah Lembah',   desc: 'Buka 4 habitat prasejarah',          check: s => (s.ownedHabitats || []).length >= 4 },
-  { id: 'hab_all',    icon: './assets/ui_lembah.png',  title: 'Penakluk 8 Habitat',  desc: 'Buka semua 8 habitat prasejarah',    check: s => (s.ownedHabitats || []).length >= 8 },
-  { id: 'secret_3',   icon: './assets/secret_mammoth.png', title: 'Pemburu Satwa Purba', desc: 'Temukan 3 hewan rahasia',       check: s => (s.ownedSecrets || []).length >= 3 }
+  { id: 'baca_5',     icon: './assets/cave_sun.png',       title: 'Pembaca Purba',       desc: 'Selesaikan 5 soal Baca & Tulis',     check: s => (s.stats.readCount || 0) >= 5 },
+  { id: 'baca_15',    icon: './assets/ui_cave_main.png',   title: 'Jagoan Kalimat',      desc: 'Selesaikan 15 soal Baca & Tulis',    check: s => (s.stats.readCount || 0) >= 15 },
+  { id: 'hitung_5',   icon: './assets/cave_footprint.png', title: 'Pelacak Pemula',      desc: 'Jawab 5 soal Hitung 1–20',           check: s => (s.stats.mathCount || 0) >= 5 },
+  { id: 'hitung_20',  icon: './assets/cave_footprint.png', title: 'Ahli Hitung Dino',    desc: 'Jawab 20 soal Hitung 1–20',          check: s => (s.stats.mathCount || 0) >= 20 },
+  { id: 'eng_5',      icon: './assets/cave_ptero.png',     title: 'Penjelajah English',  desc: 'Selesaikan 5 soal English Corner',   check: s => (s.stats.englishCount || 0) >= 5 },
+  { id: 'fosil_1',    icon: './assets/cave_fossil.png',    title: 'Pemburu Fosil',       desc: 'Rakit 1 set fosil dinosaurus',       check: s => (s.assembledSets || []).length >= 1 },
+  { id: 'fosil_all',  icon: './assets/cave_fossil.png',    title: 'Kolektor T-Rex Emas', desc: 'Rakit semua 5 set fosil dino',       check: s => (s.assembledSets || []).length >= 5 },
+  { id: 'dino_3',     icon: './assets/cave_bronto.png',    title: 'Sahabat Dino',        desc: 'Miliki 3 jenis dinosaurus',          check: s => (s.ownedDinos || []).length >= 3 },
+  { id: 'dino_all',   icon: './assets/cave_trex.png',      title: 'Raja Taman Dino',     desc: 'Kumpulkan semua 8 dinosaurus',       check: s => (s.ownedDinos || []).length >= 8 },
+  { id: 'hab_4',      icon: './assets/cave_volcano.png',   title: 'Penjelajah Lembah',   desc: 'Buka 4 habitat prasejarah',          check: s => (s.ownedHabitats || []).length >= 4 },
+  { id: 'hab_all',    icon: './assets/cave_volcano.png',   title: 'Penakluk 8 Habitat',  desc: 'Buka semua 8 habitat prasejarah',    check: s => (s.ownedHabitats || []).length >= 8 },
+  { id: 'secret_3',   icon: './assets/ui_cave_main.png',   title: 'Pemburu Satwa Purba', desc: 'Temukan 3 hewan rahasia',            check: s => (s.ownedSecrets || []).length >= 3 }
 ];
 
 function checkDinoAchievements() {
