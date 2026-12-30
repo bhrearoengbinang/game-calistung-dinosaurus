@@ -1,3 +1,4 @@
+function clearFosilTimers() { if (typeof fosilNextTimer !== 'undefined' && fosilNextTimer) { clearTimeout(fosilNextTimer); fosilNextTimer = null; } }
 'use strict';
 // =========================================================================
 // TAB 5: MEMORI FOSIL 3×4 (REVEAL DI BELAKANG KARTU + 5 SET RAKIT KERANGKA)

@@ -461,3 +461,88 @@ h1, h2, h3 { text-wrap: balance; }
 .admin-act-danger:hover { background: rgba(201, 116, 94, 0.18); }
 
 
+
+/* v32: Bottom Taskbar (myBCA QRIS-style center Lembah diamond) + Compact PIN Modal */
+body { padding-bottom: 92px; }
+.dino-bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(255, 254, 250, 0.98);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 2px solid var(--line, #D9D2C4);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  box-shadow: 0 -6px 20px rgba(35, 43, 56, 0.10);
+  padding: 6px 12px calc(7px + env(safe-area-inset-bottom, 0px));
+  overflow: visible;
+}
+.dino-bottom-bar-inner {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 8px;
+  overflow: visible;
+}
+.dino-bottom-bar .nav-tab {
+  min-height: 50px;
+  padding: 5px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 14px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.dino-bottom-bar .nav-tab:active { transform: scale(0.95); }
+.dino-bottom-bar .nav-tab-center {
+  position: relative;
+  min-height: 50px;
+  padding: 0 4px 5px;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+  justify-content: flex-end;
+  gap: 3px;
+}
+.dino-center-diamond {
+  width: 54px;
+  height: 54px;
+  margin-top: -28px;
+  margin-bottom: 4px;
+  border-radius: 18px;
+  transform: rotate(45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6EA178 0%, #467350 100%);
+  border: 3px solid #FFFEFA;
+  box-shadow: 0 6px 16px rgba(55, 96, 65, 0.30);
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.18s ease;
+}
+.dino-bottom-bar .nav-tab-center:active .dino-center-diamond {
+  transform: rotate(45deg) scale(0.93);
+}
+.dino-center-diamond img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
+.dino-bottom-bar .nav-tab-center span {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+}

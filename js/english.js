@@ -1,3 +1,4 @@
+function clearEnglishTimers() { if (typeof enTimer !== 'undefined' && enTimer) { clearTimeout(enTimer); enTimer = null; } if (typeof enFallbackTimer !== 'undefined' && enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } }
 'use strict';
 // =========================================================================
 // TAB 4: ENGLISH CORNER (32 VOCAB: WARNA, ANGKA, HEWAN, OBJEK)

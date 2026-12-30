@@ -3,8 +3,24 @@
 // PLAY TIMER: START GATE + 10 MENIT / 3 JAM + OPSI RAHASIA ORANG TUA + PWA INSTALL
 // =========================================================================
 const PLAY_TIMER_KEY = 'lembah_dino_play_timer_v1';
-const PLAY_LIMIT_MS = 10 * 60 * 1000;        // 10 menit
-const PLAY_COOLDOWN_MS = 3 * 60 * 60 * 1000; // 3 jam
+function getPlayLimitMs() {
+  const m = (typeof state !== 'undefined' && Number(state.playDurationMin)) ? Math.max(1, Math.min(120, Number(state.playDurationMin))) : 10;
+  return Math.round(m * 60 * 1000);
+}
+function getPlayCooldownMs() {
+  const h = (typeof state !== 'undefined' && typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours))
+    ? Math.max(0, Math.min(24, state.cooldownHours)) : 3;
+  return Math.round(h * 60 * 60 * 1000);
+}
+function applyNewTimerSchedule() {
+  if (playTimerState.remainingMs > getPlayLimitMs()) playTimerState.remainingMs = getPlayLimitMs();
+  if (getPlayCooldownMs() <= 0 && playTimerState.cooldownUntil > 0) {
+    playTimerState.cooldownUntil = 0;
+    playTimerState.remainingMs = getPlayLimitMs();
+  }
+  savePlayTimer();
+  renderPlayTimerUI();
+}
 
 let playTimerState = loadPlayTimer();
 let sessionActive = false; // Timer hanya berjalan setelah tombol MULAI ditekan
@@ -73,13 +89,13 @@ function loadPlayTimer() {
     const raw = JSON.parse(localStorage.getItem(PLAY_TIMER_KEY) || 'null');
     if (raw && typeof raw === 'object') {
       return {
-        remainingMs: typeof raw.remainingMs === 'number' ? raw.remainingMs : PLAY_LIMIT_MS,
+        remainingMs: typeof raw.remainingMs === 'number' ? raw.remainingMs : getPlayLimitMs(),
         cooldownUntil: Number(raw.cooldownUntil) || 0,
         lastSaved: Number(raw.lastSaved) || Date.now()
       };
     }
   } catch (_) {}
-  return { remainingMs: PLAY_LIMIT_MS, cooldownUntil: 0, lastSaved: Date.now() };
+  return { remainingMs: getPlayLimitMs(), cooldownUntil: 0, lastSaved: Date.now() };
 }
 
 function savePlayTimer() {
@@ -112,7 +128,7 @@ function isPlayLocked() {
 function startPlaySession() {
   if (!assetsReady || isPlayLocked()) return;
   if (window.AuthSync && !window.AuthSync.isApproved() && !window.AuthSync.isDemoMode()) return;
-  if (playTimerState.remainingMs <= 0) playTimerState.remainingMs = PLAY_LIMIT_MS;
+  if (playTimerState.remainingMs <= 0) playTimerState.remainingMs = getPlayLimitMs();
   sessionActive = true;
   savePlayTimer();
   renderPlayTimerUI();
@@ -133,7 +149,7 @@ function grantExtraPlayTime(minutes) {
 
 function resetPlayTime10m() {
   playTimerState.cooldownUntil = 0;
-  playTimerState.remainingMs = PLAY_LIMIT_MS;
+  playTimerState.remainingMs = getPlayLimitMs();
   sessionActive = true;
   savePlayTimer();
   renderPlayTimerUI();
@@ -146,7 +162,7 @@ function resetPlayTime10m() {
 function lockPlayNow() {
   sessionActive = false;
   playTimerState.remainingMs = 0;
-  playTimerState.cooldownUntil = Date.now() + PLAY_COOLDOWN_MS;
+  playTimerState.cooldownUntil = Date.now() + getPlayCooldownMs();
   savePlayTimer();
   if (typeof stopActiveAudio === 'function') stopActiveAudio();
   if (typeof stopBacaMic === 'function') stopBacaMic();
@@ -168,6 +184,8 @@ function renderPlayTimerUI() {
   if (txt) {
     txt.textContent = locked ? '00:00' : fmtMMSS(playTimerState.remainingMs);
   }
+  const pStatus = document.getElementById('parent-timer-status');
+  if (pStatus) pStatus.textContent = locked ? `Jeda ${fmtHHMMSS(playTimerState.cooldownUntil - Date.now())}` : `Sisa ${fmtMMSS(playTimerState.remainingMs)}`;
   if (pill) {
     const low = !locked && playTimerState.remainingMs <= 60 * 1000;
     pill.style.background = (locked || low) ? 'rgba(201,116,94,0.18)' : 'var(--surface)';
@@ -202,7 +220,7 @@ function tickPlayTimer() {
   if (playTimerState.cooldownUntil > 0) {
     if (now >= playTimerState.cooldownUntil) {
       playTimerState.cooldownUntil = 0;
-      playTimerState.remainingMs = PLAY_LIMIT_MS;
+      playTimerState.remainingMs = getPlayLimitMs();
       sessionActive = false; // Kembali ke layar Mulai
       savePlayTimer();
     }
@@ -219,7 +237,8 @@ function tickPlayTimer() {
     playTimerState.remainingMs = Math.max(0, playTimerState.remainingMs - 1000);
     if (playTimerState.remainingMs <= 0) {
       sessionActive = false;
-      playTimerState.cooldownUntil = now + PLAY_COOLDOWN_MS;
+      const cdMs = getPlayCooldownMs();
+      if (cdMs <= 0) { playTimerState.remainingMs = getPlayLimitMs(); playTimerState.cooldownUntil = 0; } else { playTimerState.cooldownUntil = now + cdMs; }
       if (typeof stopActiveAudio === 'function') stopActiveAudio();
       if (typeof stopBacaMic === 'function') stopBacaMic();
     }
@@ -276,7 +295,7 @@ window.addEventListener('appinstalled', () => {
 document.addEventListener('DOMContentLoaded', () => {
   if (playTimerState.cooldownUntil > 0 && Date.now() >= playTimerState.cooldownUntil) {
     playTimerState.cooldownUntil = 0;
-    playTimerState.remainingMs = PLAY_LIMIT_MS;
+    playTimerState.remainingMs = getPlayLimitMs();
     savePlayTimer();
   }
   sessionActive = false;
@@ -320,8 +339,15 @@ document.addEventListener('DOMContentLoaded', () => {
       lockTapTimer = setTimeout(() => { lockTapCount = 0; }, 3000);
       if (lockTapCount >= 10) {
         lockTapCount = 0;
-        secretBox.classList.remove('hidden');
-        if (typeof sfx !== 'undefined') sfx.pop();
+        if (typeof requestParentPin === 'function') {
+          requestParentPin(() => {
+            secretBox.classList.remove('hidden');
+            if (typeof sfx !== 'undefined') sfx.pop();
+          });
+        } else {
+          secretBox.classList.remove('hidden');
+          if (typeof sfx !== 'undefined') sfx.pop();
+        }
       }
     });
   }

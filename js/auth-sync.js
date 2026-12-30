@@ -869,6 +869,7 @@ window.AuthSync = {
   openBuyWhatsApp,
   scheduleSync,
   scheduleTimerSync,
+  pushNow: pushToCloudNow,
   signInGoogle,
   signOutUser,
   enterDemoMode,

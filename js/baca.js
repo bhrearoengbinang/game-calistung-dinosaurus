@@ -1,3 +1,5 @@
+let _bacaNextTimer = null;
+function clearBacaTimers() { if (_bacaNextTimer) { clearTimeout(_bacaNextTimer); _bacaNextTimer = null; } }
 'use strict';
 // =========================================================================
 // TAB 2: BACA & TULIS (MIC SUARA + TULIS TANGAN KANVAS / KETIK QWERTY)
@@ -221,7 +223,7 @@ function checkHandwritingDone() {
   sfx.success();
   awardCoins(1, 3);
   if (fb) fb.textContent = `Bagus sekali. Kata "${item.key.toUpperCase()}" selesai ditulis (+3 Koin)`;
-  setTimeout(nextBacaSentence, 1000);
+  clearBacaTimers(); _bacaNextTimer = setTimeout(() => { _bacaNextTimer = null; if (activeTab === 'baca') nextBacaSentence(); }, 1000);
 }
 
 function stopBacaMic() {
@@ -324,7 +326,7 @@ function handleBacaKey(letter) {
       awardCoins(1, 2);
       const fb = document.getElementById('baca-feedback');
       if (fb) fb.textContent = 'Sempurna (+2 Koin). Lanjut kalimat baru';
-      setTimeout(nextBacaSentence, 1000);
+      clearBacaTimers(); _bacaNextTimer = setTimeout(() => { _bacaNextTimer = null; if (activeTab === 'baca') nextBacaSentence(); }, 1000);
     }
   } else {
     recordScore('read', false);

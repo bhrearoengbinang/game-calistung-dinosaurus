@@ -299,6 +299,9 @@ const STORAGE_KEY = 'lembah_dino_calistung_v1';
 const DEFAULT_STATE = {
   childName: '',
   childAge: '',
+  parentPin: '',
+  playDurationMin: 10,
+  cooldownHours: 3,
   stars: 0,
   coins: 10,
   voiceEnabled: true,
@@ -391,6 +394,7 @@ function loadState() {
       incubatingEggs: Array.isArray(p.incubatingEggs) ? p.incubatingEggs : [],
       habitatSteps: (p.habitatSteps && typeof p.habitatSteps === 'object') ? p.habitatSteps : {},
       scores: baseScores,
+      parentPin: /^\d{6}$/.test(String(p.parentPin || '')) ? String(p.parentPin) : '',
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
     };
   } catch (_) {
@@ -691,18 +695,39 @@ function switchTab(tab) {
     }
   }
   if (activeTab === 'baca' && tab !== 'baca' && typeof stopBacaMic === 'function') stopBacaMic();
+  if (typeof clearBacaTimers === 'function') clearBacaTimers();
+  if (typeof clearHitungTimers === 'function') clearHitungTimers();
+  if (typeof clearEnglishTimers === 'function') clearEnglishTimers();
+  if (typeof clearFosilTimers === 'function') clearFosilTimers();
+  if (typeof stopActiveAudio === 'function') stopActiveAudio();
   activeTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   const target = document.getElementById(`tab-${tab}`);
   if (target) target.classList.remove('hidden');
   document.querySelectorAll('.nav-tab').forEach(btn => {
+    const isCenter = btn.classList.contains('nav-tab-center');
     const on = btn.dataset.tab === tab;
-    btn.style.background = on ? 'rgba(110, 148, 117, 0.24)' : 'var(--card)';
-    btn.style.borderColor = on ? '#5C8263' : 'var(--border)';
+    if (isCenter) {
+      const dm = document.getElementById('dino-center-diamond');
+      if (dm) {
+        dm.style.background = on
+          ? 'linear-gradient(135deg, #528C5F 0%, #33613E 100%)'
+          : 'linear-gradient(135deg, #7BAE86 0%, #568560 100%)';
+        dm.style.boxShadow = on
+          ? '0 7px 18px rgba(51, 97, 62, 0.42)'
+          : '0 5px 12px rgba(55, 96, 65, 0.24)';
+      }
+      btn.style.color = on ? '#2C4F34' : '#526356';
+    } else {
+      btn.style.background = on ? 'rgba(110, 148, 117, 0.20)' : 'transparent';
+      btn.style.borderColor = on ? '#5C8263' : 'transparent';
+      btn.style.color = on ? '#2C4F34' : '';
+    }
   });
   sfx.pop();
+  window.scrollTo(0, 0);
   requestAnimationFrame(() => {
-    if (tab === 'lembah' && typeof renderLembah === 'function') renderLembah();
+    if ((tab === 'lembah' || tab === 'habitat') && typeof renderLembah === 'function') renderLembah();
     if (tab === 'baca' && typeof renderBacaTab === 'function') renderBacaTab();
     if (tab === 'hitung' && typeof renderHitungTab === 'function') renderHitungTab();
     if (tab === 'english' && typeof renderEnglishTab === 'function') renderEnglishTab();

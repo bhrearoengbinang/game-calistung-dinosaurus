@@ -14,6 +14,31 @@ function syncVoiceUI() {
   if (vi) vi.style.opacity = state.voiceEnabled ? '1' : '0.45';
 }
 
+const parentPinModal = document.getElementById('parent-pin-modal');
+let _pinBuf = '';
+let _pinOnSuccess = null;
+
+function _updatePinDots() {
+  document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => {
+    d.style.background = i < _pinBuf.length ? '#4E7356' : 'transparent';
+  });
+}
+
+function requestParentPin(onSuccess) {
+  const savedPin = String(state.parentPin || '').trim();
+  if (!/^\d{6}$/.test(savedPin)) {
+    if (savedPin) { state.parentPin = ''; saveState(); }
+    if (typeof onSuccess === 'function') onSuccess();
+    return;
+  }
+  _pinBuf = '';
+  _pinOnSuccess = onSuccess;
+  _updatePinDots();
+  const errEl = document.getElementById('pin-modal-error');
+  if (errEl) errEl.textContent = '';
+  if (parentPinModal) parentPinModal.classList.remove('hidden');
+}
+
 function openParentModal(focusName = false) {
   document.getElementById('parent-date').textContent = formatDateDDMMYYYY();
   document.getElementById('parent-child-name').value = state.childName || '';
@@ -23,6 +48,15 @@ function openParentModal(focusName = false) {
   document.getElementById('pstat-eng').textContent = String(state.stats.englishCount);
   document.getElementById('pstat-fosil').textContent = String(state.foundFossils.length);
   document.getElementById('parent-unlock-all').checked = Boolean(state.unlockAll);
+  if (typeof renderScoreReport === 'function') renderScoreReport();
+  const minsEl = document.getElementById('parent-play-mins');
+  const hrsEl = document.getElementById('parent-cooldown-hrs');
+  const pinSt = document.getElementById('parent-pin-status');
+  const pinIn = document.getElementById('parent-pin-input');
+  if (minsEl) minsEl.value = String(Math.max(1, Math.min(120, Number(state.playDurationMin) || 10)));
+  if (hrsEl) hrsEl.value = String((typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours)) ? state.cooldownHours : 3);
+  if (pinSt) pinSt.textContent = /^\d{6}$/.test(String(state.parentPin || '')) ? 'Aktif (••••••)' : 'Belum diatur';
+  if (pinIn) pinIn.value = '';
   syncVoiceUI();
   parentModal.classList.remove('hidden');
   if (focusName) setTimeout(() => document.getElementById('parent-child-name').focus(), 60);
@@ -40,7 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('voice-mode-tts').addEventListener('click', () => { state.voiceMode = 'tts'; saveState(); syncVoiceUI(); sfx.pop(); });
   document.getElementById('voice-mode-mp3').addEventListener('click', () => { state.voiceMode = 'mp3'; saveState(); syncVoiceUI(); sfx.pop(); });
 
-  document.getElementById('btn-parent-modal').addEventListener('click', () => openParentModal(false));
+  document.getElementById('btn-parent-modal').addEventListener('click', () => requestParentPin(() => openParentModal(false)));
   document.getElementById('btn-profile-pill').addEventListener('click', () => openParentModal(true));
   document.getElementById('parent-close').addEventListener('click', () => parentModal.classList.add('hidden'));
   parentModal.addEventListener('click', e => { if (e.target === parentModal) parentModal.classList.add('hidden'); });
@@ -61,6 +95,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('parent-reset-btn').addEventListener('click', () => {
+    if (!window.confirm('Yakin ingin mereset semua progres permainan? Nama & usia anak tetap tersimpan.')) return;
     const n = state.childName, a = state.childAge;
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     state.childName = n; state.childAge = a;
@@ -98,4 +133,86 @@ document.addEventListener('DOMContentLoaded', () => {
   syncVoiceUI();
   renderLembah();
   switchTab('lembah');
+
+  // 6-Digit Parent PIN Modal (Keypad + PC Keyboard)
+  if (parentPinModal) {
+    const closePin = () => parentPinModal.classList.add('hidden');
+    const cBtn = document.getElementById('pin-modal-close');
+    if (cBtn) cBtn.addEventListener('click', closePin);
+    parentPinModal.addEventListener('click', e => { if (e.target === parentPinModal) closePin(); });
+
+    const pushDigit = d => {
+      if (_pinBuf.length >= 6) return;
+      _pinBuf += d;
+      sfx.pop();
+      _updatePinDots();
+      if (_pinBuf.length === 6) {
+        if (_pinBuf === String(state.parentPin)) {
+          sfx.success();
+          closePin();
+          const cb = _pinOnSuccess;
+          _pinOnSuccess = null;
+          if (typeof cb === 'function') cb();
+        } else {
+          sfx.softNo();
+          const errEl = document.getElementById('pin-modal-error');
+          if (errEl) errEl.textContent = 'PIN salah, coba lagi.';
+          _pinBuf = '';
+          setTimeout(_updatePinDots, 260);
+        }
+      }
+    };
+    document.querySelectorAll('#parent-pin-modal .pin-key').forEach(b => b.addEventListener('click', () => pushDigit(b.dataset.pin)));
+    const clr = document.getElementById('pin-key-clear');
+    const bck = document.getElementById('pin-key-back');
+    if (clr) clr.addEventListener('click', () => { _pinBuf = ''; sfx.pop(); _updatePinDots(); });
+    if (bck) bck.addEventListener('click', () => { _pinBuf = _pinBuf.slice(0, -1); sfx.pop(); _updatePinDots(); });
+    window.addEventListener('keydown', e => {
+      if (parentPinModal.classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pushDigit(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); _pinBuf = _pinBuf.slice(0, -1); sfx.pop(); _updatePinDots(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closePin(); }
+    });
+  }
+
+  // Parent Schedule & PIN Save
+  const saveSchedBtn = document.getElementById('parent-save-schedule-btn');
+  if (saveSchedBtn) {
+    saveSchedBtn.addEventListener('click', () => {
+      const m = parseInt(document.getElementById('parent-play-mins').value, 10);
+      const h = parseFloat(document.getElementById('parent-cooldown-hrs').value);
+      state.playDurationMin = Math.max(1, Math.min(120, isNaN(m) ? 10 : m));
+      state.cooldownHours = Math.max(0, Math.min(24, isNaN(h) ? 3 : h));
+      if (typeof applyNewTimerSchedule === 'function') applyNewTimerSchedule();
+      saveState();
+      if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
+      sfx.success();
+      showToast(`Jadwal disimpan: ${state.playDurationMin} menit main, refresh tiap ${state.cooldownHours} jam.`);
+    });
+  }
+  const refillBtn = document.getElementById('parent-refill-timer-btn');
+  if (refillBtn) {
+    refillBtn.addEventListener('click', () => {
+      if (typeof resetPlayTime10m === 'function') resetPlayTime10m();
+    });
+  }
+  const savePinBtn = document.getElementById('parent-save-pin-btn');
+  if (savePinBtn) {
+    savePinBtn.addEventListener('click', () => {
+      const val = (document.getElementById('parent-pin-input').value || '').trim();
+      if (!/^\d{6}$/.test(val)) {
+        sfx.softNo();
+        showToast('PIN harus tepat 6 angka (contoh: 123456).');
+        return;
+      }
+      state.parentPin = val;
+      saveState();
+      if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
+      document.getElementById('parent-pin-input').value = '';
+      const st = document.getElementById('parent-pin-status');
+      if (st) st.textContent = 'Aktif (••••••)';
+      sfx.success();
+      showToast('PIN 6 digit tersimpan & disinkronkan ke akun!');
+    });
+  }
 });
