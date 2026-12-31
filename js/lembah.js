@@ -32,7 +32,7 @@ function renderLembah() {
       <div class="habitat-art">${habitatSceneSVG(hab.id)}</div>
       <div class="habitat-meta">
         <span class="habitat-name">${hab.name}</span>
-        <span class="habitat-state">${owned ? (active ? 'Aktif' : 'Pilih') : `${lockSVG(12)} ${hab.cost} ${coinSVG(12)}`}</span>
+        <span class="habitat-state">${owned ? (active ? 'Aktif · Jelajahi' : 'Pilih') : `${lockSVG(12)} ${hab.cost} ${coinSVG(12)}`}</span>
       </div>
     `;
     card.addEventListener('click', () => {
@@ -50,6 +50,11 @@ function renderLembah() {
         } else {
           notifyLowCoins();
         }
+        return;
+      }
+      if (active) {
+        sfx.pop();
+        switchTab('hitung');
         return;
       }
       state.activeHabitat = hab.id; sfx.pop(); saveState(); renderLembah();

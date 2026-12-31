@@ -346,9 +346,12 @@ function applyCloudDoc(data) {
   isSyncingFromCloud = true;
   try {
     if (data.gameState && typeof data.gameState === 'object') {
+      const cloudPin = /^\d{6}$/.test(String(data.gameState.parentPin || '')) ? String(data.gameState.parentPin) : '';
+      const localPin = /^\d{6}$/.test(String(state && state.parentPin || '')) ? String(state.parentPin) : '';
       const merged = {
         ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
         ...data.gameState,
+        parentPin: cloudPin || localPin || '',
         scores: { ...JSON.parse(JSON.stringify(DEFAULT_STATE.scores)), ...(data.gameState.scores || {}) },
         stats: { ...DEFAULT_STATE.stats, ...(data.gameState.stats || {}) }
       };

@@ -40,8 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('voice-mode-tts').addEventListener('click', () => { state.voiceMode = 'tts'; saveState(); syncVoiceUI(); sfx.pop(); });
   document.getElementById('voice-mode-mp3').addEventListener('click', () => { state.voiceMode = 'mp3'; saveState(); syncVoiceUI(); sfx.pop(); });
 
-  document.getElementById('btn-parent-modal').addEventListener('click', () => openParentModal(false));
-  document.getElementById('btn-profile-pill').addEventListener('click', () => { if (typeof requestParentPin === 'function') requestParentPin(() => openParentModal(true)); else openParentModal(true); });
+  document.getElementById('btn-parent-modal').addEventListener('click', () => requestParentPin(() => openParentModal(false)));
+  document.getElementById('btn-profile-pill').addEventListener('click', () => requestParentPin(() => openParentModal(true)));
   document.getElementById('parent-close').addEventListener('click', () => parentModal.classList.add('hidden'));
   parentModal.addEventListener('click', e => { if (e.target === parentModal) parentModal.classList.add('hidden'); });
   document.getElementById('toast-close').addEventListener('click', () => document.getElementById('toast-banner').classList.add('hidden'));
@@ -60,12 +60,44 @@ document.addEventListener('DOMContentLoaded', () => {
     saveState(); renderLembah(); renderTamanTab();
   });
 
-  document.getElementById('parent-reset-btn').addEventListener('click', () => {
-    const n = state.childName, a = state.childAge;
+  const resetConfirmModal = document.getElementById('parent-reset-confirm-modal');
+  const doResetProgress = () => {
+    const n = state.childName;
+    const a = state.childAge;
+    const pin = /^\d{6}$/.test(String(state.parentPin || '')) ? String(state.parentPin) : '';
+    const dur = Math.max(1, Math.min(120, Number(state.playDurationMin) || 10));
+    const cd = (typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours))
+      ? Math.max(0, Math.min(24, state.cooldownHours)) : 3;
     state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-    state.childName = n; state.childAge = a;
-    saveState(); openParentModal(false); renderLembah(); renderTamanTab();
-    showToast('Progres berhasil direset.');
+    state.childName = n;
+    state.childAge = a;
+    state.parentPin = pin;
+    state.playDurationMin = dur;
+    state.cooldownHours = cd;
+    saveState();
+    if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
+    openParentModal(false);
+    renderLembah();
+    renderTamanTab();
+    showToast('Progres direset. PIN & jadwal orang tua tetap aman.');
+  };
+
+  document.getElementById('parent-reset-btn').addEventListener('click', () => {
+    sfx.pop();
+    if (resetConfirmModal) {
+      resetConfirmModal.classList.remove('hidden');
+    } else if (window.confirm('Yakin reset semua progres permainan? PIN & jadwal orang tua tidak akan dihapus.')) {
+      doResetProgress();
+    }
+  });
+  const resetCancelBtn = document.getElementById('parent-reset-cancel');
+  const resetOkBtn = document.getElementById('parent-reset-confirm-ok');
+  if (resetCancelBtn) resetCancelBtn.addEventListener('click', () => resetConfirmModal && resetConfirmModal.classList.add('hidden'));
+  if (resetConfirmModal) resetConfirmModal.addEventListener('click', e => { if (e.target === resetConfirmModal) resetConfirmModal.classList.add('hidden'); });
+  if (resetOkBtn) resetOkBtn.addEventListener('click', () => {
+    if (resetConfirmModal) resetConfirmModal.classList.add('hidden');
+    sfx.success();
+    doResetProgress();
   });
 
   document.getElementById('parent-cert-btn').addEventListener('click', () => {
@@ -98,4 +130,109 @@ document.addEventListener('DOMContentLoaded', () => {
   syncVoiceUI();
   renderLembah();
   switchTab('lembah');
+
+  const parentPinModal = document.getElementById('parent-pin-modal');
+  let _pinBuf = '';
+  let _pinOnSuccess = null;
+
+  function _updatePinDots() {
+    document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => {
+      d.style.background = i < _pinBuf.length ? '#4E7356' : 'transparent';
+    });
+  }
+
+  window.requestParentPin = function requestParentPin(onSuccess) {
+    const savedPin = String(state.parentPin || '').trim();
+    if (!/^\d{6}$/.test(savedPin)) {
+      if (savedPin) { state.parentPin = ''; saveState(); }
+      if (typeof onSuccess === 'function') onSuccess();
+      return;
+    }
+    _pinBuf = '';
+    _pinOnSuccess = onSuccess;
+    _updatePinDots();
+    const errEl = document.getElementById('pin-modal-error');
+    if (errEl) errEl.textContent = '';
+    if (parentPinModal) parentPinModal.classList.remove('hidden');
+  };
+
+  if (parentPinModal) {
+    const closePin = () => parentPinModal.classList.add('hidden');
+    const cBtn = document.getElementById('pin-modal-close');
+    if (cBtn) cBtn.addEventListener('click', closePin);
+    parentPinModal.addEventListener('click', e => { if (e.target === parentPinModal) closePin(); });
+    const pushDigit = d => {
+      if (_pinBuf.length >= 6) return;
+      _pinBuf += d;
+      sfx.pop();
+      _updatePinDots();
+      if (_pinBuf.length === 6) {
+        if (_pinBuf === String(state.parentPin)) {
+          sfx.success();
+          closePin();
+          const cb = _pinOnSuccess;
+          _pinOnSuccess = null;
+          if (typeof cb === 'function') cb();
+        } else {
+          sfx.softNo();
+          const errEl = document.getElementById('pin-modal-error');
+          if (errEl) errEl.textContent = 'PIN salah, coba lagi.';
+          _pinBuf = '';
+          setTimeout(_updatePinDots, 260);
+        }
+      }
+    };
+    document.querySelectorAll('#parent-pin-modal .pin-key').forEach(b => b.addEventListener('click', () => pushDigit(b.dataset.pin)));
+    const clr = document.getElementById('pin-key-clear');
+    const bck = document.getElementById('pin-key-back');
+    if (clr) clr.addEventListener('click', () => { _pinBuf = ''; sfx.pop(); _updatePinDots(); });
+    if (bck) bck.addEventListener('click', () => { _pinBuf = _pinBuf.slice(0, -1); sfx.pop(); _updatePinDots(); });
+    window.addEventListener('keydown', e => {
+      if (parentPinModal.classList.contains('hidden')) return;
+      if (/^[0-9]$/.test(e.key)) { e.preventDefault(); pushDigit(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); _pinBuf = _pinBuf.slice(0, -1); sfx.pop(); _updatePinDots(); }
+      else if (e.key === 'Escape') { e.preventDefault(); closePin(); }
+    });
+  }
+
+  const saveSchedBtn = document.getElementById('parent-save-schedule-btn');
+  if (saveSchedBtn) {
+    saveSchedBtn.addEventListener('click', () => {
+      const m = parseInt(document.getElementById('parent-play-mins').value, 10);
+      const h = parseFloat(document.getElementById('parent-cooldown-hrs').value);
+      state.playDurationMin = Math.max(1, Math.min(120, isNaN(m) ? 10 : m));
+      state.cooldownHours = Math.max(0, Math.min(24, isNaN(h) ? 3 : h));
+      if (typeof applyNewTimerSchedule === 'function') applyNewTimerSchedule();
+      saveState();
+      if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
+      sfx.success();
+      showToast(`Jadwal disimpan: ${state.playDurationMin} menit main, refresh tiap ${state.cooldownHours} jam.`);
+    });
+  }
+  const refillBtn = document.getElementById('parent-refill-timer-btn');
+  if (refillBtn) {
+    refillBtn.addEventListener('click', () => {
+      if (typeof resetPlayTime10m === 'function') resetPlayTime10m();
+    });
+  }
+  const savePinBtn = document.getElementById('parent-save-pin-btn');
+  if (savePinBtn) {
+    savePinBtn.addEventListener('click', () => {
+      const inputEl = document.getElementById('parent-pin-input');
+      const val = String(inputEl ? inputEl.value : '').replace(/\D/g, '').trim();
+      if (!/^\d{6}$/.test(val)) {
+        sfx.softNo();
+        showToast('PIN harus tepat 6 angka (contoh: 123456).');
+        return;
+      }
+      state.parentPin = val;
+      saveState();
+      if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
+      if (inputEl) inputEl.value = '';
+      const st = document.getElementById('parent-pin-status');
+      if (st) st.textContent = 'Aktif (••••••)';
+      sfx.success();
+      showToast('PIN 6 digit tersimpan & disinkronkan ke akun!');
+    });
+  }
 });
