@@ -55,6 +55,16 @@ function syncHitungStartUI() {
     if (sub && DIFF_META[hitungDiff]) {
       sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — Lengkapi urutan angka di jejak kaki dinosaurus!`;
     }
+  } else if (hitungMode === 'muldiv') {
+    if (titleEl) titleEl.textContent = 'Siap latihan Kali & Bagi?';
+    const mdDesc = {
+      easy: 'Perkalian & pembagian dasar 1–5 (kelas 1–2 SD).',
+      medium: 'Perkalian & pembagian tabel 2–7 (kelas 2 SD).',
+      hard: 'Perkalian & pembagian tabel 2–10 (kelas 2–3 SD).'
+    };
+    if (sub && DIFF_META[hitungDiff]) {
+      sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — ${mdDesc[hitungDiff] || mdDesc.medium}`;
+    }
   } else {
     if (titleEl) titleEl.textContent = 'Siap berhitung sampai 20?';
     if (sub && DIFF_META[hitungDiff]) {
@@ -273,6 +283,38 @@ function makeOpsProblem(diff) {
   return { prompt: `${a}  +  ${b}  +  ${c}  =  ?`, answer: a + b + c, spoken: `${a} tambah ${b} tambah ${c}` };
 }
 
+function makeMulDivProblem(diff) {
+  const isMul = Math.random() < 0.55;
+  if (diff === 'easy') {
+    // Pemula (kelas 1-2 SD): tabel 1–5
+    const a = randInt(1, 5);
+    const b = randInt(1, 5);
+    if (isMul) {
+      return { prompt: `${a}  ×  ${b}  =  ?`, answer: a * b, spoken: `${a} kali ${b}` };
+    }
+    const prod = a * b;
+    return { prompt: `${prod}  ÷  ${a}  =  ?`, answer: b, spoken: `${prod} bagi ${a}` };
+  }
+  if (diff === 'hard') {
+    // Sulit (kelas 2-3 SD): tabel 2–10
+    const a = randInt(2, 10);
+    const b = randInt(2, 10);
+    if (isMul) {
+      return { prompt: `${a}  ×  ${b}  =  ?`, answer: a * b, spoken: `${a} kali ${b}` };
+    }
+    const prod = a * b;
+    return { prompt: `${prod}  ÷  ${a}  =  ?`, answer: b, spoken: `${prod} bagi ${a}` };
+  }
+  // Menengah (kelas 2 SD): tabel 2–7
+  const a = randInt(2, 7);
+  const b = randInt(2, 7);
+  if (isMul) {
+    return { prompt: `${a}  ×  ${b}  =  ?`, answer: a * b, spoken: `${a} kali ${b}` };
+  }
+  const prod = a * b;
+  return { prompt: `${prod}  ÷  ${a}  =  ?`, answer: b, spoken: `${prod} bagi ${a}` };
+}
+
 function newHitungProb(shouldSpeak = true) {
   clearHitungTimers();
   hitungLocked = false;
@@ -291,6 +333,9 @@ function newHitungProb(shouldSpeak = true) {
       spoken: '',
       track: seq.map((v, i) => (i === missIdx ? null : v))
     };
+  } else if (hitungMode === 'muldiv') {
+    const op = makeMulDivProblem(hitungDiff);
+    hitungProb = { ...op, track: null };
   } else {
     const op = makeOpsProblem(hitungDiff);
     hitungProb = { ...op, track: null };
@@ -311,9 +356,10 @@ function newHitungProb(shouldSpeak = true) {
   }
 
   const set = new Set([hitungProb.answer]);
+  const maxChoice = hitungMode === 'muldiv' ? 100 : 20;
   while (set.size < 4) {
     const off = (Math.floor(Math.random() * 7) - 3) || 1;
-    set.add(Math.max(1, Math.min(20, hitungProb.answer + off)));
+    set.add(Math.max(1, Math.min(maxChoice, hitungProb.answer + off)));
   }
   const cWrap = document.getElementById('hitung-choices');
   if (cWrap) {

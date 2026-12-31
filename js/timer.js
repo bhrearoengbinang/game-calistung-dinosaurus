@@ -155,7 +155,8 @@ function resetPlayTime10m() {
   renderPlayTimerUI();
   const ov = document.getElementById('timer-parent-secret');
   if (ov) ov.classList.add('hidden');
-  if (typeof showToast === 'function') showToast('Waktu bermain direset ke 10 menit.');
+  const resetMins = Math.round(getPlayLimitMs() / 60000);
+  if (typeof showToast === 'function') showToast(`Waktu bermain direset ke ${resetMins} menit.`);
   if (typeof sfx !== 'undefined') sfx.success();
 }
 
