@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lembah Dino — Calistung &amp; Bahasa Inggris</title>
+  <meta name="theme-color" content="#4E7356" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <!-- HEADER -->
+    <header class="game-card hdr">
+      <div class="hdr-left">
+        <div id="hdr-dino-icon" class="hdr-avatar"></div>
+        <div>
+          <h1 class="hdr-title">Lembah Dino</h1>
+          <p class="hdr-sub">Calistung dan English usia 6–7 tahun</p>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <button id="btn-profile-pill" type="button" class="game-btn pill">
+          <img src="./assets/ui_profile.png" alt="Profil" width="18" height="18" style="width:18px;height:18px;object-fit:contain" draggable="false" />
+          <span id="hdr-profile-label">Nama</span>
+        </button>
+        <div id="hdr-stars-pill" class="pill pill-star">
+          <img src="./assets/ui_star.png" alt="Bintang" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
+          <span id="hdr-stars" class="tabular-nums">0</span>
+        </div>
+        <div id="hdr-coins-pill" class="pill pill-coin">
+          <img src="./assets/coin.png" alt="Koin" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
+          <span id="hdr-coins" class="tabular-nums">0</span>
+        </div>
+        <div id="hdr-timer-pill" class="pill tabular-nums" title="Sisa waktu bermain">
+          <span id="hdr-timer-text">10:00</span>
+        </div>
+        <button id="btn-voice-toggle" type="button" class="game-btn pill" title="Suara">
+          <img src="./assets/ui_voice.png" alt="Suara" width="18" height="18" style="width:18px;height:18px;object-fit:contain" draggable="false" />
+        </button>
+        <button id="btn-install-app" type="button" class="game-btn pill" title="Pasang Aplikasi (PC &amp; HP)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>Pasang</span>
+        </button>
+        <button id="hdr-admin-pill" type="button" class="game-btn pill hidden" title="Panel Admin" style="background:rgba(232,201,114,0.22);border-color:rgba(140,98,20,0.32);color:#6B4A0E">
+          <span>Admin</span>
+        </button>
+        <button id="btn-parent-modal" type="button" class="game-btn pill" title="Pojok Orang Tua">
+          <img src="./assets/ui_parent.png" alt="" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
+          <span>Orang Tua</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- BANNER MODE DEMO -->
+    <div id="demo-mode-banner" class="hidden toast" style="background:rgba(232,201,114,0.18);border-color:rgba(140,98,20,0.32)">
+      <div class="text-xs"><strong>Mode Demo:</strong> Padang Pakis &amp; maks 2 soal per game.</div>
+      <div class="flex gap-1.5 shrink-0">
+        <button id="demo-banner-login" type="button" class="border rounded-xl px-2.5 py-1 text-[11px] font-semibold bg-[var(--card)]">Login</button>
+        <button id="demo-banner-buy" type="button" class="btn-primary" style="padding:5px 10px;font-size:11px">Beli Rp 49rb</button>
+      </div>
+    </div>
+
+    <!-- 6-TAB NAVIGATION -->
+
+    <!-- TOAST -->
+    <div id="toast-banner" class="toast hidden">
+      <span id="toast-text">Tersimpan</span>
+      <button id="toast-close" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
+    </div>
+
+    <!-- TAB 1: LEMBAH (HOME) -->
+    <section id="tab-lembah" class="tab-panel space-y-3">
+      <div class="game-card flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <div id="lembah-dino-hero"></div>
+          <div>
+            <h2 id="lembah-hero-title" class="text-xl font-semibold" style="margin:0">Lembah Dino</h2>
+            <p id="lembah-hero-sub" class="text-xs muted" style="margin:4px 0 0"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prominent 4-card Main Menu -->
+      <div class="home-menu-grid">
+        <button data-goto="baca" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon"><img src="./assets/ui_baca.png" alt="" width="34" height="34" style="width:34px;height:34px;object-fit:contain" draggable="false" /></div>
+          <div class="home-menu-title">Baca &amp; Tulis</div>
+          <div class="home-menu-desc">Kalimat pendek dan ketik QWERTY</div>
+        </button>
+        <button data-goto="hitung" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon" style="background:rgba(201,116,94,0.12)"><img src="./assets/ui_hitung.png" alt="" width="34" height="34" style="width:34px;height:34px;object-fit:contain" draggable="false" /></div>
+          <div class="home-menu-title">Hitung 1–20</div>
+          <div class="home-menu-desc">Jejak dino bertingkat sampai level 3+</div>
+        </button>
+        <button data-goto="english" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon" style="background:rgba(93,144,181,0.12)"><img src="./assets/ui_english.png" alt="" width="34" height="34" style="width:34px;height:34px;object-fit:contain" draggable="false" /></div>
+          <div class="home-menu-title">English Corner</div>
+          <div class="home-menu-desc">Dengar, tebak, dan susun huruf</div>
+        </button>
+        <button data-goto="fosil" type="button" class="goto-btn home-menu-card">
+          <div class="home-menu-icon" style="background:rgba(232,201,114,0.2)"><img src="./assets/ui_fosil.png" alt="" width="34" height="34" style="width:34px;height:34px;object-fit:contain" draggable="false" /></div>
+          <div class="home-menu-title">Memori Fosil</div>
+          <div class="home-menu-desc">Cocokkan 3×4 dan rakit T-Rex Emas</div>
+        </button>
+      </div>
+    </section>
+
+    <section id="tab-habitat" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <h3 class="text-lg font-semibold" style="margin:0">Peta 8 Habitat Prasejarah</h3>
+        <div id="lembah-habitats-grid" class="habitat-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-lencana" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-lg font-semibold" style="margin:0">Lencana Penjelajah Dino</h3>
+            <p class="text-xs muted" style="margin:2px 0 0">Setiap lencana baru berhadiah +5 Koin Jejak!</p>
+          </div>
+          <span id="dino-badge-progress" class="border rounded-xl px-3 py-1 text-xs font-semibold tabular-nums" style="background:rgba(232,201,114,0.24);border-color:#C9A94E">0 / 12</span>
+        </div>
+        <div id="dino-achievements-grid" class="dino-badge-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-album" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h3 class="text-lg font-semibold" style="margin:0">Album Penemuan Purba</h3>
+            <p class="text-xs muted" style="margin:2px 0 0">Koleksi Hewan Rahasia (dari 8 Habitat) &amp; Fosil Rakit</p>
+          </div>
+          <span id="dino-album-progress" class="border rounded-xl px-3 py-1 text-xs font-semibold tabular-nums" style="background:rgba(110,148,117,0.18)">0 / 13</span>
+        </div>
+        <div id="dino-album-grid" class="dino-badge-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BACA & TULIS -->
+    <section id="tab-baca" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg font-semibold" style="margin:0">Baca Kalimat Pendek dan Tulis Kata</h2>
+          <button id="baca-next-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Ganti Kalimat</button>
+        </div>
+        <div class="rounded-2xl border p-3 flex flex-wrap items-center justify-center gap-3" style="background:rgba(78,115,86,0.08)">
+          <div id="baca-dino-art"></div>
+          <div id="baca-sentence" class="text-2xl font-semibold text-center"></div>
+        </div>
+        <div id="baca-egg-bar" class="reward-box"></div>
+        <div id="baca-read-panel" class="flex flex-wrap items-center gap-2">
+          <button id="baca-mic-btn" type="button" class="btn-primary" style="flex:1">Mulai Baca (Mic)</button>
+          <button id="baca-manual-ok" type="button" class="game-btn py-2.5 px-4 rounded-xl border text-sm font-semibold" style="background:rgba(232,201,114,0.22)">Terbaca (Pendamping)</button>
+        </div>
+        <div id="baca-write-panel" class="hidden space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div id="baca-write-target" class="text-sm font-semibold"></div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="baca-hint-btn" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Bantuan</button>
+              <button id="baca-mode-hand" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Tulis Tangan</button>
+              <button id="baca-mode-type" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Ketik QWERTY</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <button data-bcase="upper" type="button" class="baca-case-btn game-btn px-2.5 py-1 rounded-xl border text-[11px] font-semibold">KAPITAL</button>
+            <button data-bcase="lower" type="button" class="baca-case-btn game-btn px-2.5 py-1 rounded-xl border text-[11px] font-semibold">huruf kecil</button>
+            <button data-bcase="title" type="button" class="baca-case-btn game-btn px-2.5 py-1 rounded-xl border text-[11px] font-semibold">Kapital Awal</button>
+          </div>
+          <div id="baca-write-slots" class="flex flex-wrap justify-center gap-2"></div>
+          <div id="baca-hand-panel" class="flex flex-col items-center gap-2">
+            <canvas id="baca-draw-canvas" width="480" height="185" class="draw-canvas"></canvas>
+            <div class="flex gap-2">
+              <button id="baca-draw-clear" type="button" class="game-btn px-4 py-2 rounded-xl border text-xs font-semibold bg-[var(--background)]">Hapus</button>
+              <button id="baca-draw-done" type="button" class="btn-primary">Sudah Ditulis</button>
+            </div>
+          </div>
+          <div id="baca-type-panel" class="hidden">
+            <div id="baca-kb" class="qwerty-wrap"></div>
+          </div>
+        </div>
+        <p id="baca-feedback" class="feedback-line">Baca kalimatnya dengan keras (aplikasi tidak membacakan soal)</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: HITUNG 1–20 -->
+    <section id="tab-hitung" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button data-hmode="ops" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Tambah / Kurang</button>
+            <button data-hmode="track" type="button" class="hitung-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Jejak Kaki</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="hitung-diff-row" role="group" aria-label="Tingkat kesulitan">
+              <button data-hdiff="easy" type="button" class="hitung-diff-btn">Pemula</button>
+              <button data-hdiff="medium" type="button" class="hitung-diff-btn is-active">Menengah</button>
+              <button data-hdiff="hard" type="button" class="hitung-diff-btn">Sulit</button>
+            </div>
+            <button id="hitung-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Dengar Soal</button>
+          </div>
+        </div>
+        <div id="hitung-dino-stage" class="hitung-stage"></div>
+        <div id="hitung-start-overlay" class="hitung-start-card">
+          <div id="hitung-start-dino"></div>
+          <div id="hitung-start-title" class="text-xl font-semibold" style="margin:0">Siap berhitung sampai 20?</div>
+          <p id="hitung-start-sub" class="text-xs muted" style="margin:0;max-width:340px">Pilih tingkat kesulitan di atas (Pemula, Menengah, atau Sulit), lalu tekan tombol mulai.</p>
+          <button id="hitung-start-btn" type="button" class="btn-primary hitung-start-btn-lg">MULAI</button>
+        </div>
+        <div id="hitung-play-body" class="hidden space-y-3">
+          <div class="rounded-2xl border p-3 text-center" style="background:rgba(201,116,94,0.08)">
+            <div id="hitung-prompt" class="text-2xl font-semibold"></div>
+          </div>
+          <div id="hitung-track" class="hidden flex flex-wrap justify-center gap-2"></div>
+          <div id="hitung-choices" class="grid-4"></div>
+          <p id="hitung-feedback" class="feedback-line"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ENGLISH CORNER -->
+    <section id="tab-english" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button data-enmode="learn" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Belajar</button>
+            <button data-enmode="listen" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Dengar &amp; Tebak</button>
+            <button data-enmode="spell" type="button" class="en-mode-btn game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold">Susun Huruf</button>
+          </div>
+          <button id="en-speak-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Listen (EN)</button>
+        </div>
+        <div id="en-dino-bar" class="reward-box"></div>
+        <div class="flex flex-wrap gap-1.5">
+          <button data-encat="Semua" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Semua (32)</button>
+          <button data-encat="Warna" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Warna</button>
+          <button data-encat="Angka" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Angka</button>
+          <button data-encat="Hewan" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Hewan</button>
+          <button data-encat="Objek" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Objek</button>
+        </div>
+        <div id="en-learn-panel" class="space-y-3">
+          <div id="en-learn-grid" class="learn-grid"></div>
+          <div class="flex justify-center">
+            <button id="en-goto-quiz-btn" type="button" class="btn-primary">Mulai Tes (Dengar &amp; Tebak)</button>
+          </div>
+        </div>
+        <div id="en-listen-panel" class="hidden space-y-3">
+          <div id="en-listen-word" class="rounded-2xl border p-3 text-2xl font-semibold text-center" style="background:rgba(93,144,181,0.1)"></div>
+          <div id="en-choices" class="grid-4"></div>
+        </div>
+        <div id="en-spell-panel" class="hidden space-y-3 text-center">
+          <div class="flex flex-col items-center gap-1">
+            <div id="en-spell-pic"></div>
+            <div id="en-spell-id" class="text-lg font-semibold"></div>
+          </div>
+          <div id="en-spell-slots" class="flex flex-wrap justify-center gap-2"></div>
+          <div id="en-spell-tray" class="flex flex-wrap justify-center gap-2" style="padding-bottom:8px"></div>
+        </div>
+        <p id="en-feedback" class="feedback-line"></p>
+      </div>
+    </section>
+
+    <!-- TAB 5: MEMORI FOSIL 3×4 (REVEAL DI BELAKANG KARTU + 5 SET) -->
+    <section id="tab-fosil" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold" style="margin:0">Memori Fosil 3×4</h2>
+            <div id="fosil-mem-prog" class="text-xs muted tabular-nums">Set 1/5 · 0/6 pasang terbuka</div>
+          </div>
+          <button id="fosil-new-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Acak Ulang</button>
+        </div>
+        <div class="mem-stage">
+          <div id="fosil-reveal-bg" class="mem-reveal-bg"></div>
+          <div id="fosil-mem-grid" class="mem-grid mem-overlay"></div>
+        </div>
+        <p id="fosil-feedback" class="feedback-line">Buka semua kartu untuk menyingkap fosil di belakangnya</p>
+      </div>
+
+      <div class="game-card space-y-3">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <h3 class="text-sm font-semibold" style="margin:0">5 Set Koleksi &amp; Rakit Kerangka</h3>
+        </div>
+        <div id="fosil-set-tabs" class="flex flex-wrap gap-1.5"></div>
+        <div id="fosil-museum-grid" class="museum-grid"></div>
+        <div id="fosil-reward-box" class="reward-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: TAMAN DINO & TOKO KOIN -->
+    <section id="tab-taman" class="tab-panel hidden space-y-3">
+      <div class="game-card space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold" style="margin:0">Taman Dino &amp; Toko Koin</h2>
+          <div class="pill pill-coin">
+            <img src="./assets/coin.png" alt="Koin" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
+            <span id="taman-coins-label" class="tabular-nums">0</span>
+          </div>
+        </div>
+        <div class="taman-grid">
+          <div class="space-y-3">
+            <div id="taman-stage" class="taman-stage"></div>
+            <p class="text-xs muted text-center" style="margin:0">Geser untuk atur posisi · ketuk objek: <strong>⇄</strong> balik arah · <strong>×</strong> hapus · tarik sudut untuk ubah ukuran</p>
+          </div>
+          <div class="space-y-3">
+            <div class="grid-4" style="gap:6px">
+              <button data-tcat="telur" type="button" class="taman-cat-btn game-btn py-2 px-1.5 rounded-xl border text-xs font-semibold">Dino</button>
+              <button data-tcat="aksesoris" type="button" class="taman-cat-btn game-btn py-2 px-1.5 rounded-xl border text-xs font-semibold">Aksesoris</button>
+              <button data-tcat="dekorasi" type="button" class="taman-cat-btn game-btn py-2 px-1.5 rounded-xl border text-xs font-semibold">Dekorasi</button>
+              <button data-tcat="habitat" type="button" class="taman-cat-btn game-btn py-2 px-1.5 rounded-xl border text-xs font-semibold">Habitat</button>
+            </div>
+            <div id="taman-panel-telur" class="taman-cat-panel space-y-3">
+              <div id="shop-dino-grid" class="grid-3"></div>
+              <div style="border-top:1px dashed var(--line-strong);padding-top:10px" class="space-y-2">
+                <div class="text-xs font-semibold" style="color:#8C6214">Hewan Rahasia (Selesaikan Hitung 1–20 di Tiap Habitat)</div>
+                <div id="shop-secret-grid" class="grid-3"></div>
+              </div>
+            </div>
+            <div id="taman-panel-aksesoris" class="taman-cat-panel hidden"><div id="shop-acc-grid" class="grid-3"></div></div>
+            <div id="taman-panel-dekorasi" class="taman-cat-panel hidden"><div id="shop-deco-grid" class="grid-3"></div></div>
+            <div id="taman-panel-habitat" class="taman-cat-panel hidden"><div id="shop-habitat-grid" class="grid-2"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: POJOK ORANG TUA -->
+    <div id="parent-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="parent-modal-title" class="text-lg font-semibold" style="margin:0">Pojok Orang Tua</h2>
+            <div class="text-xs muted">Tanggal: <strong id="parent-date"></strong></div>
+          </div>
+          <button id="parent-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+        <div class="grid-2">
+          <label class="text-xs font-semibold flex flex-col gap-1">Nama Anak
+            <input id="parent-child-name" type="text" maxlength="24" placeholder="Nama" class="border rounded-xl px-3 py-2 text-sm bg-[var(--card)]" />
+          </label>
+          <label class="text-xs font-semibold flex flex-col gap-1">Usia (thn)
+            <input id="parent-child-age" type="number" min="4" max="12" placeholder="6" class="border rounded-xl px-3 py-2 text-sm bg-[var(--card)]" />
+          </label>
+        </div>
+        <button id="parent-save-profile-btn" type="button" class="btn-primary w-full">Simpan Profil</button>
+        <div class="grid-4 text-center">
+          <div class="border rounded-xl p-2"><div id="pstat-read" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Baca</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-math" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Hitung</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-eng" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">English</div></div>
+          <div class="border rounded-xl p-2"><div id="pstat-fosil" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Fosil</div></div>
+        </div>
+        <div class="flex items-center justify-between border rounded-xl p-2 text-xs font-semibold">
+          <span>Sumber Suara</span>
+          <div class="flex gap-1">
+            <button id="voice-mode-tts" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-semibold">TTS</button>
+            <button id="voice-mode-mp3" type="button" class="border rounded-xl px-2 py-1.5 text-xs font-semibold">MP3</button>
+          </div>
+        </div>
+        <label class="flex items-center justify-between border rounded-xl p-2 text-xs font-semibold">
+          <span>Mode Bebas (buka semua)</span>
+          <input id="parent-unlock-all" type="checkbox" />
+        </label>
+                <div class="border rounded-xl p-2.5 space-y-2" style="background:var(--surface-2)">
+          <div class="text-xs font-semibold">Resume Nilai Anak</div>
+          <div id="lembah-score-report"></div>
+        </div>
+        <div class="border rounded-xl parent-box text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold">Jadwal Bermain Anak</span>
+            <span id="parent-timer-status" class="font-semibold tabular-nums muted">10:00</span>
+          </div>
+          <div class="grid-2">
+            <label class="flex flex-col gap-1 font-semibold">Durasi Main (menit)
+              <input id="parent-play-mins" type="number" min="1" max="120" step="1" value="10" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" />
+            </label>
+            <label class="flex flex-col gap-1 font-semibold">Refresh Tiap (jam)
+              <input id="parent-cooldown-hrs" type="number" min="0" max="24" step="0.5" value="3" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" />
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button id="parent-save-schedule-btn" type="button" class="btn-primary text-xs" style="flex:1">Simpan Jadwal</button>
+            <button id="parent-refill-timer-btn" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Isi Ulang</button>
+          </div>
+          <div class="text-[11px] muted">Isi 0 pada Refresh jika tanpa jeda. Tersimpan otomatis di akun Google ini.</div>
+        </div>
+        <div class="border rounded-xl parent-box text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold">PIN Mode Orang Tua (6 Digit)</span>
+            <span id="parent-pin-status" class="text-[11px] font-semibold muted">Belum diatur</span>
+          </div>
+          <div class="flex gap-2">
+            <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru (6 angka)" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" style="flex:1;letter-spacing:0.15em" />
+            <button id="parent-save-pin-btn" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--card)]">Simpan PIN</button>
+          </div>
+        </div>
+        <div id="parent-timer-secret" class="hidden border rounded-xl p-2 space-y-2" style="background:rgba(232,201,114,0.14)">
+          <div class="text-[11px] font-semibold">Kontrol Waktu Orang Tua (10 mnt / 3 jam)</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="parent-timer-add-5" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+5 Menit</button>
+            <button id="parent-timer-add-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+10 Menit</button>
+            <button id="parent-timer-reset-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Reset 10 mnt</button>
+            <button id="parent-timer-lock-now" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold" style="background:rgba(201,116,94,0.18)">Istirahat Sekarang</button>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 border rounded-xl p-2 text-xs">
+          <div style="min-width:0">
+            <div class="muted" style="font-size:11px">Akun Gmail</div>
+            <div id="parent-auth-email" class="font-semibold" style="word-break:break-all">Belum login</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button id="parent-auth-signin" type="button" class="hidden border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Login</button>
+            <button id="parent-auth-signout" type="button" class="hidden border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Keluar</button>
+          </div>
+        </div>
+        <button id="btn-open-admin" type="button" class="hidden game-btn w-full py-2 px-3 rounded-xl border text-xs font-semibold" style="background:rgba(232,201,114,0.22);border-color:rgba(140,98,20,0.34);color:#6B4A0E">Panel Admin (Kelola Pembeli)</button>
+        <div class="flex gap-2">
+          <button id="parent-cert-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold" style="flex:1;background:rgba(232,201,114,0.28)">Unduh Sertifikat</button>
+          <button id="parent-reset-btn" type="button" class="game-btn py-2 px-3 rounded-xl border text-xs font-semibold bg-[var(--card)]">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: REVEAL TELUR MENETAS -->
+    <div id="hatch-reveal-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3 text-center">
+        <div class="text-xs font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Telur Menetas!</div>
+        <div id="hatch-reveal-art" class="flex justify-center py-2"></div>
+        <h2 id="hatch-reveal-title" class="text-2xl font-semibold" style="margin:0">Dino Baru!</h2>
+        <p id="hatch-reveal-desc" class="text-sm muted" style="margin:0"></p>
+        <div class="flex gap-2 justify-center" style="padding-top:6px">
+          <button id="hatch-reveal-close" type="button" class="game-btn py-2 px-4 rounded-xl border text-xs font-semibold bg-[var(--card)]">Lanjut Belajar</button>
+          <button id="hatch-reveal-taman" type="button" class="btn-primary">Lihat di Taman Dino</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: MODE SUSUN FOSIL (DRAG & DROP) -->
+    <div id="fossil-assemble-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3" style="max-width:560px">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Mode Susun Fosil</div>
+            <h2 id="assemble-title" class="text-lg font-semibold" style="margin:0">Susun Fosil</h2>
+          </div>
+          <button id="assemble-close" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+        <div id="assemble-stage" style="position:relative;width:100%;height:240px;border-radius:14px;border:1.5px solid var(--line-strong);background:#EFECE3;overflow:hidden;touch-action:none"></div>
+        <div id="assemble-tray" class="grid-3" style="gap:8px"></div>
+        <p id="assemble-hint" class="text-xs muted text-center" style="margin:0">Seret (drag) tiap potongan tulang ke bagian yang sesuai</p>
+      </div>
+    </div>
+
+    <!-- MODAL: FOSIL SELESAI DIRAKIT -->
+    <div id="fossil-complete-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3 text-center">
+        <div class="text-xs font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Fosil Lengkap!</div>
+        <div id="fossil-complete-art" class="flex justify-center py-2" style="width:180px;height:120px;margin:0 auto"></div>
+        <h2 id="fossil-complete-title" class="text-2xl font-semibold" style="margin:0">Selamat!</h2>
+        <p id="fossil-complete-desc" class="text-sm muted" style="margin:0"></p>
+        <div class="flex gap-2 justify-center" style="padding-top:6px">
+          <button id="fossil-complete-close" type="button" class="game-btn py-2 px-4 rounded-xl border text-xs font-semibold bg-[var(--card)]">Lanjut Set Berikutnya</button>
+          <button id="fossil-complete-taman" type="button" class="btn-primary">Lihat di Taman Dino</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: GERBANG MULAI BERMAIN (TIMER BARU JALAN SETELAH KLIK MULAI) -->
+    <div id="timer-start-modal" class="modal-backdrop" style="z-index:115;background:rgba(30,38,33,0.88)">
+      <div class="modal-card space-y-3 text-center" style="max-width:380px">
+        <div id="timer-start-art" class="flex justify-center py-1"></div>
+        <h2 class="text-2xl font-semibold" style="margin:0">Lembah Dino</h2>
+        <div id="auth-gate-box" class="space-y-2.5">
+          <p id="auth-gate-status" class="text-xs muted" style="margin:0;line-height:1.45">Login dengan Gmail orang tua yang sudah terdaftar untuk akses penuh &amp; sinkronisasi lintas perangkat (HP, tablet, PC).</p>
+          <button id="auth-btn-google" type="button" class="btn-primary w-full" style="padding:11px 16px;font-size:0.95rem">Login dengan Google (Gmail)</button>
+          <button id="auth-btn-demo" type="button" class="game-btn w-full border rounded-xl py-2.5 px-3 text-xs font-semibold bg-[var(--card)]">Coba Demo Gratis (Terbatas)</button>
+          <button id="auth-btn-buy" type="button" class="game-btn w-full border rounded-xl py-2.5 px-3 text-xs font-semibold" style="background:rgba(232,201,114,0.24);border-color:rgba(140,98,20,0.34);color:#6B4A0E">Beli Full Akses — Rp 49.000 (WhatsApp)</button>
+          <button id="auth-btn-signout" type="button" class="hidden game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)]">Ganti Akun Gmail</button>
+          <a id="auth-fallback-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold" style="display:block;color:#4E7356;text-decoration:underline">Buka di Browser untuk Login</a>
+        </div>
+        <div id="auth-account-bar" class="hidden flex items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-xs" style="background:var(--surface-2)">
+          <span id="auth-account-email" class="font-semibold" style="word-break:break-all;text-align:left"></span>
+          <button id="auth-account-signout" type="button" class="border rounded-xl px-2 py-1 text-[11px] font-semibold bg-[var(--card)] shrink-0">Keluar</button>
+        </div>
+        <div id="timer-start-remaining-wrap" class="rounded-2xl border p-3 hidden" style="background:var(--surface-2)">
+          <div class="text-xs muted">Sisa waktu bermain</div>
+          <div id="timer-start-remaining" class="text-3xl font-semibold tabular-nums" style="color:#4E7356">10:00</div>
+        </div>
+        <div id="preload-wrap" class="space-y-1.5" style="text-align:left">
+          <div id="preload-label" class="text-[11px] muted text-center tabular-nums">Memuat gambar...</div>
+          <div class="score-track"><div id="preload-bar-fill" class="score-fill" style="width:0%;background:#4E7356"></div></div>
+        </div>
+        <button id="timer-start-play-btn" type="button" class="hidden btn-primary w-full" style="padding:12px 16px;font-size:1rem" disabled>Menyiapkan Gambar...</button>
+        <button id="timer-start-install-btn" type="button" class="game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)] flex items-center justify-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+          <span>Pasang Aplikasi di PC / HP</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: ANIMASI DINO MAKAN (ENGLISH 5/5) -->
+    <div id="dino-feed-modal" class="modal-backdrop hidden" style="z-index:112">
+      <div class="modal-card space-y-3 text-center" style="max-width:390px">
+        <div id="dino-feed-badge" class="text-xs font-semibold uppercase" style="color:#4E7356;letter-spacing:0.06em">Waktunya Makan!</div>
+        <div id="dino-feed-stage" class="feed-stage"></div>
+        <h2 id="dino-feed-title" class="text-2xl font-semibold" style="margin:0">Nyam Nyam!</h2>
+        <p id="dino-feed-desc" class="text-sm muted" style="margin:0"></p>
+        <div class="flex gap-2 justify-center" style="padding-top:4px">
+          <button id="dino-feed-close" type="button" class="btn-primary px-6">Lanjut Belajar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: HEWAN RAHASIA DITEMUKAN (HITUNG 1–20) -->
+    <div id="secret-reveal-modal" class="modal-backdrop hidden" style="z-index:110">
+      <div class="modal-card space-y-3 text-center">
+        <div id="secret-reveal-badge" class="text-xs font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Hewan Rahasia Baru!</div>
+        <div id="secret-reveal-art" class="flex justify-center py-2"></div>
+        <h2 id="secret-reveal-title" class="text-2xl font-semibold" style="margin:0">Hewan Purba!</h2>
+        <p id="secret-reveal-desc" class="text-sm muted" style="margin:0"></p>
+        <div class="flex gap-2 justify-center" style="padding-top:6px">
+          <button id="secret-reveal-close" type="button" class="game-btn py-2 px-4 rounded-xl border text-xs font-semibold bg-[var(--card)]">Lanjut Berhitung</button>
+          <button id="secret-reveal-taman" type="button" class="btn-primary">Lihat di Taman Dino</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PANDUAN PASANG APLIKASI (IOS / FALLBACK) -->
+    <div id="install-help-modal" class="modal-backdrop hidden" style="z-index:130">
+      <div class="modal-card space-y-3" style="max-width:380px">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold" style="margin:0">Cara Pasang Aplikasi</h2>
+          <button id="install-help-close" type="button" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+        <div class="text-sm space-y-2" style="color:var(--ink-2)">
+          <div><strong>PC (Chrome / Edge):</strong> klik ikon <strong>Install</strong> di ujung kanan kolom alamat browser, atau menu <strong>⋮ → Cast, save, and share → Install Lembah Dino</strong>.</div>
+          <div><strong>HP Android (Chrome):</strong> ketuk menu <strong>⋮ → Tambahkan ke layar utama</strong> / <strong>Install aplikasi</strong>.</div>
+          <div><strong>iPhone / iPad (Safari):</strong> ketuk tombol <strong>Bagikan (Share)</strong> di bawah, lalu pilih <strong>Tambahkan ke Layar Utama</strong>.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: WAKTU ISTIRAHAT (10 MENIT / 3 JAM) -->
+    <div id="timer-lock-modal" class="modal-backdrop hidden" style="z-index:120;background:rgba(30,38,33,0.92)">
+      <div class="modal-card space-y-3 text-center" style="max-width:380px">
+        <div id="timer-lock-art" class="flex justify-center py-1" title=""></div>
+        <h2 class="text-2xl font-semibold" style="margin:0">Waktunya Istirahat!</h2>
+        <p class="text-sm muted" style="margin:0">Kamu sudah hebat bermain 10 menit. Istirahatkan mata dulu ya, kita main lagi sebentar lagi.</p>
+        <div class="rounded-2xl border p-3" style="background:var(--surface-2)">
+          <div class="text-xs muted">Bisa main lagi dalam</div>
+          <div id="timer-cooldown-text" class="text-3xl font-semibold tabular-nums" style="color:#4E7356">03:00:00</div>
+        </div>
+        <div id="timer-parent-secret" class="hidden border rounded-xl p-2.5 space-y-2" style="background:rgba(232,201,114,0.16)">
+          <div class="text-xs font-semibold">Tambahan Waktu (Orang Tua)</div>
+          <div class="flex flex-wrap justify-center gap-2">
+            <button id="timer-add-5" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--card)]">+5 Menit</button>
+            <button id="timer-add-10" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--card)]">+10 Menit</button>
+            <button id="timer-reset-10" type="button" class="btn-primary text-xs">Reset 10 mnt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- MODAL: BATAS MODE DEMO -->
+    <div id="demo-limit-modal" class="modal-backdrop hidden" style="z-index:125">
+      <div class="modal-card space-y-3 text-center" style="max-width:390px">
+        <div class="text-xs font-semibold uppercase" style="color:#8C6214;letter-spacing:0.06em">Mode Demo</div>
+        <h2 class="text-xl font-semibold" style="margin:0">Buka Akses Penuh Lembah Dino</h2>
+        <p id="demo-limit-desc" class="text-sm muted" style="margin:0">Beli akses penuh sekali bayar Rp 49.000 untuk membuka semua 8 habitat, 8 dino, 8 hewan rahasia, Taman Dino penuh, dan sinkronisasi lintas perangkat.</p>
+        <div class="flex flex-col gap-2" style="padding-top:4px">
+          <button id="demo-limit-buy" type="button" class="btn-primary w-full" style="background:#8C6214;border-color:#6B4A0E">Beli Full Akses — Rp 49.000 (WhatsApp)</button>
+          <button id="demo-limit-login" type="button" class="game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)]">Sudah Beli? Login dengan Gmail</button>
+          <button id="demo-limit-close" type="button" class="game-btn w-full py-1.5 text-xs font-semibold muted" style="background:transparent;border:none">Kembali</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: AKUN AKTIF DI PERANGKAT LAIN -->
+    <div id="device-conflict-modal" class="modal-backdrop hidden" style="z-index:128;background:rgba(30,38,33,0.9)">
+      <div class="modal-card space-y-3 text-center" style="max-width:380px">
+        <div class="text-xs font-semibold uppercase" style="color:#9E4E3A;letter-spacing:0.06em">1 Perangkat Aktif</div>
+        <h2 class="text-xl font-semibold" style="margin:0">Sedang Dipakai di Perangkat Lain</h2>
+        <p class="text-sm muted" style="margin:0">Akun ini sedang aktif di <strong id="device-conflict-label">perangkat lain</strong>. Pindahkan sesi bermain ke perangkat ini?</p>
+        <div class="flex flex-col gap-2">
+          <button id="device-takeover-btn" type="button" class="btn-primary w-full">Pindahkan ke Sini</button>
+          <button id="device-conflict-signout" type="button" class="game-btn w-full border rounded-xl py-2 px-3 text-xs font-semibold bg-[var(--card)]">Keluar Akun</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PANEL ADMIN RAHASIA (HANYA bhre.wij@gmail.com) -->
+    <div id="admin-panel-modal" class="modal-backdrop hidden" style="z-index:135">
+      <div class="modal-card admin-modal">
+        <div class="admin-header">
+          <div>
+            <h2 class="text-lg font-semibold" style="margin:0">Panel Admin — Kelola Pembeli</h2>
+            <div class="text-xs muted" style="margin-top:2px">Allowlist Rp 49.000 · Maks 3 perangkat per akun</div>
+          </div>
+          <button id="admin-close" type="button" class="admin-act-btn">Tutup</button>
+        </div>
+
+        <form id="admin-add-form" class="admin-form">
+          <div class="admin-form-title">Tambah / Aktifkan Email Pembeli</div>
+          <label class="admin-field">
+            <span>Email Gmail Pembeli *</span>
+            <input id="admin-add-email" type="email" required placeholder="emailpembeli@gmail.com" class="admin-input" />
+          </label>
+          <div class="admin-form-grid">
+            <label class="admin-field">
+              <span>Nama Orang Tua / Anak</span>
+              <input id="admin-add-name" type="text" maxlength="100" placeholder="Contoh: Bunda Raka" class="admin-input" />
+            </label>
+            <label class="admin-field">
+              <span>No. WhatsApp</span>
+              <input id="admin-add-wa" type="text" maxlength="30" placeholder="0812xxxxxxxx" class="admin-input" />
+            </label>
+          </div>
+          <div class="admin-form-grid">
+            <label class="admin-field">
+              <span>Tanggal Bayar (dd/mm/yyyy)</span>
+              <input id="admin-add-date" type="text" maxlength="20" placeholder="28/12/2026" class="admin-input" />
+            </label>
+            <label class="admin-field">
+              <span>Catatan Opsional</span>
+              <input id="admin-add-note" type="text" maxlength="300" placeholder="Transfer BCA / QRIS" class="admin-input" />
+            </label>
+          </div>
+          <button type="submit" class="btn-primary w-full" style="margin-top:4px;padding:11px 16px">Simpan &amp; Aktifkan Pembeli</button>
+        </form>
+
+        <div class="admin-toolbar">
+          <input id="admin-search-input" type="search" placeholder="Cari email, nama, atau no. WA..." class="admin-input" style="flex:1" />
+          <button id="admin-refresh-btn" type="button" class="admin-act-btn" style="padding:9px 12px;white-space:nowrap">Muat Ulang</button>
+        </div>
+
+        <div id="admin-users-count" class="text-xs muted" style="margin-top:-8px">0 akun</div>
+        <div id="admin-users-list" class="admin-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact 6-Digit Parent PIN Modal (works on PC keyboard & mobile keypad) -->
+  <div id="parent-pin-modal" class="modal-backdrop hidden" style="z-index:140;background:rgba(30,38,33,0.78)">
+    <div class="modal-card space-y-3 text-center" style="width:100%;max-width:310px;margin:0 auto">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold">PIN Mode Orang Tua</span>
+        <button id="pin-modal-close" type="button" class="border rounded-xl px-2 py-1 text-xs font-semibold bg-[var(--card)]">✕</button>
+      </div>
+      <p id="pin-modal-hint" class="text-xs muted" style="margin:0">Masukkan 6 digit PIN (bisa ketik lewat keyboard).</p>
+      <div id="pin-dots" class="flex items-center justify-center gap-2 py-1">
+        <span class="pin-dot" style="width:13px;height:13px;border-radius:999px;border:2px solid #4E7356;display:inline-block"></span>
+        <span class="pin-dot" style="width:13px;height:13px;border-radius:999px;border:2px solid #4E7356;display:inline-block"></span>
+        <span class="pin-dot" style="width:13px;height:13px;border-radius:999px;border:2px solid #4E7356;display:inline-block"></span>
+        <span class="pin-dot" style="width:13px;height:13px;border-radius:999px;border:2px solid #4E7356;display:inline-block"></span>
+        <span class="pin-dot" style="width:13px;height:13px;border-radius:999px;border:2px solid #4E7356;display:inline-block"></span>
+        <span class="pin-dot" style="width:13px;height:13px;border-radius:999px;border:2px solid #4E7356;display:inline-block"></span>
+      </div>
+      <p id="pin-modal-error" class="text-xs font-semibold" style="margin:0;min-height:16px;color:#B84C39"></p>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        <button type="button" data-pin="1" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">1</button>
+        <button type="button" data-pin="2" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">2</button>
+        <button type="button" data-pin="3" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">3</button>
+        <button type="button" data-pin="4" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">4</button>
+        <button type="button" data-pin="5" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">5</button>
+        <button type="button" data-pin="6" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">6</button>
+        <button type="button" data-pin="7" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">7</button>
+        <button type="button" data-pin="8" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">8</button>
+        <button type="button" data-pin="9" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">9</button>
+        <button type="button" id="pin-key-clear" class="game-btn border rounded-xl py-2.5 text-xs font-semibold" style="background:var(--surface-2)">Ulang</button>
+        <button type="button" data-pin="0" class="pin-key game-btn border rounded-xl py-2.5 text-base font-semibold bg-[var(--card)]">0</button>
+        <button type="button" id="pin-key-back" class="game-btn border rounded-xl py-2.5 text-sm font-semibold" style="background:var(--surface-2)">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Bar (5 Items: Habitat | Lencana | [Lembah] | Taman | Album) -->
+  <nav class="dino-bottom-bar" aria-label="Navigasi Bawah">
+    <div class="dino-bottom-bar-inner">
+      <button data-tab="habitat" type="button" class="nav-tab">
+        <img src="./assets/ui_lembah.png" alt="Habitat" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Habitat</span>
+      </button>
+      <button data-tab="lencana" type="button" class="nav-tab">
+        <img src="./assets/ui_star.png" alt="Lencana" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Lencana</span>
+      </button>
+      <button data-tab="lembah" type="button" class="nav-tab nav-tab-center">
+        <span class="dino-center-diamond" id="dino-center-diamond">
+          <img src="./assets/dino_trex.png" alt="Lembah" draggable="false" />
+        </span>
+        <span>Lembah</span>
+      </button>
+      <button data-tab="taman" type="button" class="nav-tab">
+        <img src="./assets/ui_taman.png" alt="Taman" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Taman</span>
+      </button>
+      <button data-tab="album" type="button" class="nav-tab">
+        <img src="./assets/ui_fosil.png" alt="Album" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Album</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Custom Reset Confirmation Modal -->
+  <div id="parent-reset-confirm-modal" class="modal-backdrop hidden" style="z-index:145;background:rgba(30,38,33,0.78)">
+    <div class="modal-card space-y-3 text-center" style="width:100%;max-width:340px;margin:0 auto">
+      <h3 class="text-base font-semibold" style="margin:0">Reset Progres Anak?</h3>
+      <p class="text-xs muted" style="margin:0">Nilai, koin, dino, dan habitat akan direset. <strong>PIN 6 digit &amp; jadwal orang tua tetap aman.</strong></p>
+      <div class="flex gap-2 justify-center pt-1">
+        <button id="parent-reset-cancel" type="button" class="game-btn border rounded-xl px-4 py-2 text-xs font-semibold bg-[var(--card)]">Batal</button>
+        <button id="parent-reset-confirm-ok" type="button" class="btn-primary text-xs" style="background:#B84C39;border-color:#983B2B">Ya, Reset Progres</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/core.js"></script>
+  <script src="./js/lembah.js"></script>
+  <script src="./js/baca.js"></script>
+  <script src="./js/hitung.js"></script>
+  <script src="./js/english.js"></script>
+  <script src="./js/fosil.js"></script>
+  <script src="./js/taman.js"></script>
+  <script src="./js/timer.js"></script>
+  <script src="./js/init.js"></script>
+  <script type="module" src="./js/auth-sync.js"></script>
+</body>
+</html>

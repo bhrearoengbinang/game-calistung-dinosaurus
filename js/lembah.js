@@ -30,9 +30,13 @@ function renderLembah() {
     card.className = `habitat-card${active ? ' is-active' : ''}${owned ? '' : ' is-locked'}`;
     card.innerHTML = `
       <div class="habitat-art">${habitatSceneSVG(hab.id)}</div>
-      <div class="habitat-meta">
+      <div class="habitat-meta" style="gap:6px;align-items:center">
         <span class="habitat-name">${hab.name}</span>
-        <span class="habitat-state">${owned ? (active ? 'Aktif · Jelajahi' : 'Pilih') : `${lockSVG(12)} ${hab.cost} ${coinSVG(12)}`}</span>
+        ${owned
+          ? (active
+            ? `<span class="habitat-state" style="background:#3F6248;color:#FFFFFF;padding:3px 8px;border-radius:999px;font-weight:700;font-size:11px;line-height:1.1;box-shadow:0 2px 6px rgba(63,98,72,0.25);white-space:nowrap">Aktif · Jelajahi →</span>`
+            : `<span class="habitat-state">Pilih</span>`)
+          : `<span class="habitat-state">${lockSVG(12)} ${hab.cost} ${coinSVG(12)}</span>`}
       </div>
     `;
     card.addEventListener('click', () => {
@@ -58,7 +62,7 @@ function renderLembah() {
         return;
       }
       state.activeHabitat = hab.id; sfx.pop(); saveState(); renderLembah();
-      showToast(`Habitat ${hab.name} dipilih! Tekan "Jelajahi ${hab.name}" untuk mulai berhitung.`);
+      showToast(`Habitat ${hab.name} dipilih! Ketuk "Aktif · Jelajahi" untuk mulai berhitung.`);
     });
     grid.appendChild(card);
   });
