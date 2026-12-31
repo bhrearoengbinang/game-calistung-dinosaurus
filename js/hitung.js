@@ -427,17 +427,31 @@ function showSecretRevealModal(sec, isNew = true) {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.hitung-mode-btn').forEach(b => b.addEventListener('click', () => {
-    hitungMode = b.dataset.hmode;
+    const nextMode = b.dataset.hmode;
+    if (typeof stopActiveAudio === 'function') stopActiveAudio();
+    if (window.speechSynthesis && window.speechSynthesis.cancel) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    clearHitungTimers();
+    hitungLocked = false;
+    hitungMode = nextMode;
+    hitungStarted = false;
     sfx.pop();
     syncHitungStartUI();
     renderHitungTab();
-    if (hitungStarted) newHitungProb(true);
   }));
   document.querySelectorAll('.hitung-diff-btn').forEach(b => b.addEventListener('click', () => {
+    if (typeof stopActiveAudio === 'function') stopActiveAudio();
+    if (window.speechSynthesis && window.speechSynthesis.cancel) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    clearHitungTimers();
+    hitungLocked = false;
     hitungDiff = b.dataset.hdiff || 'medium';
+    hitungStarted = false;
     sfx.pop();
+    syncHitungStartUI();
     renderHitungTab();
-    if (hitungStarted) newHitungProb(true);
   }));
   const startBtn = document.getElementById('hitung-start-btn');
   if (startBtn) startBtn.addEventListener('click', () => {
