@@ -499,6 +499,7 @@ function checkDinoAchievements() {
 }
 
 function saveState() {
+  if (typeof checkDinoAchievements === 'function') checkDinoAchievements();
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
   updateHeader();
   if (window.AuthSync && typeof window.AuthSync.scheduleSync === 'function') {
