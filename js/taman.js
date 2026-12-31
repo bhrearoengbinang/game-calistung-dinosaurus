@@ -109,6 +109,7 @@ function renderTamanStage() {
         ev.preventDefault();
         ev.stopPropagation();
         state.parkItems = state.parkItems.filter(p => p.uid !== item.uid);
+        if (typeof renderTamanTab === 'function') setTimeout(renderTamanTab, 0);
         selectedParkUid = null;
         sfx.pop();
         saveState();
@@ -329,7 +330,7 @@ function renderTamanShop() {
       card.style.minHeight = '82px';
       card.style.borderColor = unlocked ? '#8C6214' : 'var(--border)';
       card.style.background = unlocked ? 'rgba(232,201,114,0.16)' : 'var(--background)';
-      card.innerHTML = `${secretAnimalSVG(sec.id, 46, !unlocked)}<span class="text-[11px] font-bold leading-tight">${unlocked ? sec.name : '???'}</span>`;
+      card.innerHTML = `${secretAnimalSVG(sec.id, 52, !unlocked)}<span class="text-[11px] font-bold leading-tight">${unlocked ? sec.name : '???'}</span>`;
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'w-full py-1.5 rounded-xl border text-[10px] font-semibold flex items-center justify-center gap-1';
