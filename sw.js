@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lembah-dino-pwa-v38';
+const CACHE_NAME = 'lembah-dino-pwa-v39';
 const ASSETS = [
   './',
   './index.html',

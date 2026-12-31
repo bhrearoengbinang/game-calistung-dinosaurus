@@ -34,7 +34,7 @@ function renderLembah() {
         <span class="habitat-name">${hab.name}</span>
         ${owned
           ? (active
-            ? `<span class="habitat-state" style="background:#3F6248;color:#FFFFFF;padding:3px 8px;border-radius:999px;font-weight:700;font-size:11px;line-height:1.1;box-shadow:0 2px 6px rgba(63,98,72,0.25);white-space:nowrap">Aktif · Jelajahi →</span>`
+            ? `<span class="habitat-state" style="background:#3F6248;color:#FFFFFF;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px;line-height:1;box-shadow:0 2px 6px rgba(63,98,72,0.28);flex-shrink:0" title="Jelajahi Habitat">→</span>`
             : `<span class="habitat-state">Pilih</span>`)
           : `<span class="habitat-state">${lockSVG(12)} ${hab.cost} ${coinSVG(12)}</span>`}
       </div>
@@ -174,11 +174,11 @@ function renderAlbumTab() {
 
   fossilSets.forEach(fs => {
     const has = state.unlockAll || assembled.includes(fs.id);
-    const imgSrc = fs.img || (fs.id === 'trex' ? './assets/fossil_trex_gold.png' : `./assets/fossil_${fs.id}_set.png`);
+    const imgSrc = (fs.id === 'trex_gold' || fs.id === 'trex') ? './assets/fossil_trex_gold.png' : (fs.img || './assets/fossil_trex_gold.png');
     const card = document.createElement('div');
     card.className = `dino-badge-card ${has ? 'is-done' : 'is-locked'}`;
     card.innerHTML = `
-      <img src="${has ? imgSrc : './assets/ui_fosil.png'}" alt="" width="44" height="44" style="width:44px;height:44px;object-fit:contain;${has ? '' : 'opacity:0.45'}" draggable="false" />
+      <img src="${has ? imgSrc : './assets/ui_fosil.png'}" alt="" width="48" height="48" onerror="this.onerror=null;this.src='./assets/cave_fossil.png';" style="width:48px;height:48px;object-fit:contain;${has ? '' : 'opacity:0.45'}" draggable="false" />
       <div class="text-xs font-semibold" style="line-height:1.2">${has ? fs.name : 'Fosil Purba'}</div>
       <div class="text-[10px] muted">${has ? 'Terakit ✓' : 'Main Memori Fosil'}</div>
     `;

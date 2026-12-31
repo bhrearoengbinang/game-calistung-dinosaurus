@@ -15,6 +15,14 @@ function syncVoiceUI() {
 }
 
 function openParentModal(focusName = false) {
+  const hasPin = /^\d{6}$/.test(String(state.parentPin || '').trim());
+  const pinStatusEl = document.getElementById('parent-pin-status');
+  const pinBtnEl = document.getElementById('parent-save-pin-btn');
+  if (pinStatusEl) {
+    pinStatusEl.textContent = hasPin ? 'Aktif (••••••)' : 'Belum diatur';
+    pinStatusEl.style.color = hasPin ? '#3F6248' : '';
+  }
+  if (pinBtnEl) pinBtnEl.textContent = hasPin ? 'Ganti PIN' : 'Simpan PIN';
   document.getElementById('parent-date').textContent = formatDateDDMMYYYY();
   document.getElementById('parent-child-name').value = state.childName || '';
   document.getElementById('parent-child-age').value = state.childAge || '';
