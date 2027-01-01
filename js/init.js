@@ -48,10 +48,49 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('voice-mode-tts').addEventListener('click', () => { state.voiceMode = 'tts'; saveState(); syncVoiceUI(); sfx.pop(); });
   document.getElementById('voice-mode-mp3').addEventListener('click', () => { state.voiceMode = 'mp3'; saveState(); syncVoiceUI(); sfx.pop(); });
 
+  const childProfileModal = document.getElementById('child-profile-modal');
+  const timerScheduleModal = document.getElementById('timer-schedule-modal');
+
+  function openChildProfileModal() {
+    const nm = (state.childName || '').trim() || 'Anak';
+    const ag = (state.childAge || '').trim();
+    const tEl = document.getElementById('child-profile-modal-title');
+    const sEl = document.getElementById('child-profile-modal-sub');
+    if (tEl) tEl.textContent = `Profil ${nm}`;
+    if (sEl) sEl.textContent = ag ? `Usia ${ag} tahun · Ringkasan nilai belajar` : 'Ringkasan nilai belajar';
+    const rEl = document.getElementById('pstat-read');
+    const mEl = document.getElementById('pstat-math');
+    const eEl = document.getElementById('pstat-eng');
+    const fEl = document.getElementById('pstat-fosil');
+    if (rEl) rEl.textContent = String(state.stats.readCount);
+    if (mEl) mEl.textContent = String(state.stats.mathCount);
+    if (eEl) eEl.textContent = String(state.stats.englishCount);
+    if (fEl) fEl.textContent = String(state.foundFossils.length);
+    if (typeof renderLembah === 'function') renderLembah();
+    if (childProfileModal) childProfileModal.classList.remove('hidden');
+  }
+
+  function openTimerScheduleModal() {
+    if (timerScheduleModal) timerScheduleModal.classList.remove('hidden');
+  }
+
   document.getElementById('btn-parent-modal').addEventListener('click', () => requestParentPin(() => openParentModal(false)));
-  document.getElementById('btn-profile-pill').addEventListener('click', () => requestParentPin(() => openParentModal(true)));
+  document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); openChildProfileModal(); });
+  const hdrTimerBtn = document.getElementById('hdr-timer-pill');
+  if (hdrTimerBtn) hdrTimerBtn.addEventListener('click', () => requestParentPin(() => openTimerScheduleModal()));
+
   document.getElementById('parent-close').addEventListener('click', () => parentModal.classList.add('hidden'));
   parentModal.addEventListener('click', e => { if (e.target === parentModal) parentModal.classList.add('hidden'); });
+  const cpClose = document.getElementById('child-profile-close');
+  if (cpClose && childProfileModal) {
+    cpClose.addEventListener('click', () => childProfileModal.classList.add('hidden'));
+    childProfileModal.addEventListener('click', e => { if (e.target === childProfileModal) childProfileModal.classList.add('hidden'); });
+  }
+  const tsClose = document.getElementById('timer-schedule-close');
+  if (tsClose && timerScheduleModal) {
+    tsClose.addEventListener('click', () => timerScheduleModal.classList.add('hidden'));
+    timerScheduleModal.addEventListener('click', e => { if (e.target === timerScheduleModal) timerScheduleModal.classList.add('hidden'); });
+  }
   document.getElementById('toast-close').addEventListener('click', () => document.getElementById('toast-banner').classList.add('hidden'));
 
   document.getElementById('parent-save-profile-btn').addEventListener('click', () => {

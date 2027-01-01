@@ -25,10 +25,11 @@
         </div>
       </div>
       <div class="hdr-right">
-        <div id="btn-profile-pill" class="game-btn pill" style="pointer-events:none;opacity:0.95">
+        <button id="btn-profile-pill" type="button" class="game-btn pill pill-clickable pill-profile" title="Lihat Profil &amp; Nilai Anak">
           <img src="./assets/ui_profile.png" alt="Profil" width="18" height="18" style="width:18px;height:18px;object-fit:contain" draggable="false" />
           <span id="hdr-profile-label">Nama</span>
-        </div>
+          <span class="pill-caret" aria-hidden="true">▾</span>
+        </button>
         <div id="hdr-stars-pill" class="pill pill-star">
           <img src="./assets/ui_star.png" alt="Bintang" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
           <span id="hdr-stars" class="tabular-nums">0</span>
@@ -37,9 +38,10 @@
           <img src="./assets/coin.png" alt="Koin" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
           <span id="hdr-coins" class="tabular-nums">0</span>
         </div>
-        <div id="hdr-timer-pill" class="pill tabular-nums" title="Sisa waktu bermain">
+        <button id="hdr-timer-pill" type="button" class="game-btn pill pill-clickable pill-timer tabular-nums" title="Atur Jadwal Bermain Anak (PIN Orang Tua)">
           <span id="hdr-timer-text">10:00</span>
-        </div>
+          <span class="pill-caret" aria-hidden="true">▾</span>
+        </button>
         <button id="btn-voice-toggle" type="button" class="game-btn pill" title="Suara">
           <img src="./assets/ui_voice.png" alt="Suara" width="18" height="18" style="width:18px;height:18px;object-fit:contain" draggable="false" />
         </button>
@@ -331,6 +333,66 @@
       </div>
     </section>
 
+    <!-- MODAL: PROFIL & NILAI ANAK (Tanpa PIN) -->
+    <div id="child-profile-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 id="child-profile-modal-title" class="text-lg font-semibold" style="margin:0">Profil &amp; Nilai Anak</h2>
+            <div id="child-profile-modal-sub" class="text-xs muted">Ringkasan aktivitas belajar</div>
+          </div>
+          <button id="child-profile-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+        <div class="grid-4 text-center">
+          <div class="border rounded-xl p-2 bg-[var(--card)]"><div id="pstat-read" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Baca</div></div>
+          <div class="border rounded-xl p-2 bg-[var(--card)]"><div id="pstat-math" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Hitung</div></div>
+          <div class="border rounded-xl p-2 bg-[var(--card)]"><div id="pstat-eng" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">English</div></div>
+          <div class="border rounded-xl p-2 bg-[var(--card)]"><div id="pstat-fosil" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Fosil</div></div>
+        </div>
+        <div class="border rounded-2xl resume-box">
+          <div class="text-sm font-semibold">Resume Nilai Anak</div>
+          <div id="lembah-score-report"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: JADWAL BERMAIN ANAK (Pakai PIN) -->
+    <div id="timer-schedule-modal" class="modal-backdrop hidden">
+      <div class="modal-card space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-semibold" style="margin:0">Jadwal Bermain Anak</h2>
+            <div class="text-xs muted">Sisa waktu: <strong id="parent-timer-status" class="tabular-nums">10:00</strong></div>
+          </div>
+          <button id="timer-schedule-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+        <div class="border rounded-xl parent-box text-xs">
+          <div class="grid-2">
+            <label class="flex flex-col gap-1 font-semibold">Durasi Main (menit)
+              <input id="parent-play-mins" type="number" min="1" max="120" step="1" value="10" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" />
+            </label>
+            <label class="flex flex-col gap-1 font-semibold">Refresh Tiap (jam)
+              <input id="parent-cooldown-hrs" type="number" min="0" max="24" step="0.5" value="3" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" />
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button id="parent-save-schedule-btn" type="button" class="btn-primary text-xs" style="flex:1">Simpan Jadwal</button>
+            <button id="parent-refill-timer-btn" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Isi Ulang</button>
+          </div>
+          <div class="text-[11px] muted">Isi 0 pada Refresh jika tanpa jeda. Tersimpan otomatis di akun Google ini.</div>
+        </div>
+        <div id="parent-timer-secret" class="hidden border rounded-xl p-2.5 space-y-2" style="background:rgba(232,201,114,0.14)">
+          <div class="text-[11px] font-semibold">Kontrol Waktu Orang Tua</div>
+          <div class="flex flex-wrap gap-1.5">
+            <button id="parent-timer-add-5" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+5 Menit</button>
+            <button id="parent-timer-add-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+10 Menit</button>
+            <button id="parent-timer-reset-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Reset 10 mnt</button>
+            <button id="parent-timer-lock-now" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold" style="background:rgba(201,116,94,0.18)">Istirahat Sekarang</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL: POJOK ORANG TUA -->
     <div id="parent-modal" class="modal-backdrop hidden">
       <div class="modal-card space-y-3">
@@ -350,12 +412,6 @@
           </label>
         </div>
         <button id="parent-save-profile-btn" type="button" class="btn-primary w-full">Simpan Profil</button>
-        <div class="grid-4 text-center">
-          <div class="border rounded-xl p-2"><div id="pstat-read" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Baca</div></div>
-          <div class="border rounded-xl p-2"><div id="pstat-math" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Hitung</div></div>
-          <div class="border rounded-xl p-2"><div id="pstat-eng" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">English</div></div>
-          <div class="border rounded-xl p-2"><div id="pstat-fosil" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Fosil</div></div>
-        </div>
         <div class="flex items-center justify-between border rounded-xl p-2 text-xs font-semibold">
           <span>Sumber Suara</span>
           <div class="flex gap-1">
@@ -367,29 +423,6 @@
           <span>Mode Bebas (buka semua)</span>
           <input id="parent-unlock-all" type="checkbox" />
         </label>
-                <div class="border rounded-xl p-2.5 space-y-2" style="background:var(--surface-2)">
-          <div class="text-xs font-semibold">Resume Nilai Anak</div>
-          <div id="lembah-score-report"></div>
-        </div>
-        <div class="border rounded-xl parent-box text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold">Jadwal Bermain Anak</span>
-            <span id="parent-timer-status" class="font-semibold tabular-nums muted">10:00</span>
-          </div>
-          <div class="grid-2">
-            <label class="flex flex-col gap-1 font-semibold">Durasi Main (menit)
-              <input id="parent-play-mins" type="number" min="1" max="120" step="1" value="10" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" />
-            </label>
-            <label class="flex flex-col gap-1 font-semibold">Refresh Tiap (jam)
-              <input id="parent-cooldown-hrs" type="number" min="0" max="24" step="0.5" value="3" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" />
-            </label>
-          </div>
-          <div class="flex gap-2">
-            <button id="parent-save-schedule-btn" type="button" class="btn-primary text-xs" style="flex:1">Simpan Jadwal</button>
-            <button id="parent-refill-timer-btn" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Isi Ulang</button>
-          </div>
-          <div class="text-[11px] muted">Isi 0 pada Refresh jika tanpa jeda. Tersimpan otomatis di akun Google ini.</div>
-        </div>
         <div class="border rounded-xl parent-box text-xs">
           <div class="flex items-center justify-between gap-2">
             <span class="font-semibold">PIN Mode Orang Tua (6 Digit)</span>
@@ -398,15 +431,6 @@
           <div class="flex gap-2">
             <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru (6 angka)" class="border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]" style="flex:1;letter-spacing:0.15em" />
             <button id="parent-save-pin-btn" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--card)]">Simpan PIN</button>
-          </div>
-        </div>
-        <div id="parent-timer-secret" class="hidden border rounded-xl p-2 space-y-2" style="background:rgba(232,201,114,0.14)">
-          <div class="text-[11px] font-semibold">Kontrol Waktu Orang Tua (10 mnt / 3 jam)</div>
-          <div class="flex flex-wrap gap-1.5">
-            <button id="parent-timer-add-5" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+5 Menit</button>
-            <button id="parent-timer-add-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">+10 Menit</button>
-            <button id="parent-timer-reset-10" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold bg-[var(--card)]">Reset 10 mnt</button>
-            <button id="parent-timer-lock-now" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold" style="background:rgba(201,116,94,0.18)">Istirahat Sekarang</button>
           </div>
         </div>
         <div class="flex items-center justify-between gap-2 border rounded-xl p-2 text-xs">

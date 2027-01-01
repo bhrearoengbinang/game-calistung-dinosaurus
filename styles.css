@@ -570,3 +570,46 @@ body { padding-bottom: 92px; }
 }
 .dino-badge-card.is-done { border-color: #C9A94E; background: rgba(232, 201, 114, 0.18); }
 .dino-badge-card.is-locked { opacity: 0.62; }
+
+
+/* Clickable header pills (Profil Anak & Timer) */
+.pill-clickable {
+  cursor: pointer;
+  border: 1.5px solid rgba(78, 115, 86, 0.38);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F7F2 100%);
+  box-shadow: 0 2px 5px rgba(45, 58, 46, 0.08);
+  transition: transform 120ms ease, border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+.pill-clickable:hover {
+  border-color: var(--accent);
+  background: #FAFBF8;
+  box-shadow: 0 4px 10px rgba(45, 58, 46, 0.12);
+  transform: translateY(-1px);
+}
+.pill-clickable:active {
+  transform: scale(0.97);
+}
+.pill-caret {
+  font-size: 0.7rem;
+  opacity: 0.65;
+  margin-left: 1px;
+  line-height: 1;
+}
+
+/* Resume Nilai Anak box with generous breathing room */
+.resume-box {
+  background: var(--surface-2);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.resume-box .score-report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.resume-box .score-note {
+  padding: 2px 2px 0;
+  line-height: 1.45;
+}
