@@ -235,14 +235,25 @@ function handleBridgeAnswer(opt, btn) {
       onEnd: () => { if (bridgeTimer) clearTimeout(bridgeTimer); bridgeTimer = setTimeout(next, 750); }
     });
   } else {
+    bridgeLocked = true;
     sfx.softNo();
     btn.classList.add('anim-wobble');
     setTimeout(() => btn.classList.remove('anim-wobble'), 360);
     if (fb) {
-      fb.textContent = 'Belum pas, perhatikan lagi polanya ya!';
+      fb.textContent = 'Kurang tepat. Lanjut soal berikutnya!';
       fb.style.color = '#C86455';
     }
-    speak('Kurang tepat, coba lihat lagi polanya!', { mp3: './audio/fx/salah_pola.mp3' });
+    let done = false;
+    const next = () => {
+      if (done) return;
+      done = true;
+      if (activeTab === 'main' && activeMiniGame === 'jembatan') initBridgeGame();
+    };
+    bridgeTimer = setTimeout(next, 3200);
+    speak('Kurang tepat, coba lihat lagi polanya!', {
+      mp3: './audio/fx/salah_pola.mp3',
+      onEnd: () => { if (bridgeTimer) clearTimeout(bridgeTimer); bridgeTimer = setTimeout(next, 700); }
+    });
   }
 }
 
@@ -356,12 +367,12 @@ function initScaleGame() {
     if (promptEl) promptEl.textContent = 'Pilih Tanda yang Tepat!';
     if (badgeEl) badgeEl.textContent = 'Bandingkan Operasi (< = >)';
     stageEl.innerHTML = `
-      <div class="w-full grid items-center gap-2.5" style="grid-template-columns:1fr auto 1fr">
+      <div class="logika-compare-row">
         <div class="logika-card">
           <span class="text-[11px] font-bold muted">Sisi Kiri</span>
           <span class="logika-expr">${scaleState.left.text}</span>
         </div>
-        <div id="logika-mid-slot" class="rounded-2xl border-2 border-dashed flex items-center justify-center font-black" style="width:56px;height:56px;border-color:#C78E22;background:#FEF5D4;color:#9B6D12;font-size:26px">?</div>
+        <div id="logika-mid-slot" class="logika-mid-slot">?</div>
         <div class="logika-card">
           <span class="text-[11px] font-bold muted">Sisi Kanan</span>
           <span class="logika-expr">${scaleState.right.text}</span>
@@ -382,40 +393,48 @@ function initScaleGame() {
     });
     if (fb) { fb.textContent = 'Hitung hasil kiri dan kanan, lalu pilih tanda < , = , atau >!'; fb.style.color = 'var(--muted-foreground)'; }
   } else if (scaleState.type === 'balance') {
-    if (promptEl) promptEl.textContent = 'Seimbangkan Timbangan Dino!';
+    if (promptEl) promptEl.textContent = 'Seimbangkan Neraca Dino!';
     if (badgeEl) badgeEl.textContent = 'Cari Angka Hilang';
     stageEl.innerHTML = `
-      <div class="w-full flex flex-col items-center gap-2">
-        <div class="w-full grid items-center gap-2.5" style="grid-template-columns:1fr auto 1fr">
-          <div class="logika-card" style="border-color:#5C8263;background:rgba(110,148,117,0.1)">
-            <span class="text-[11px] font-bold" style="color:#3C5D43">Piringan Kiri</span>
-            <span class="logika-expr">${scaleState.leftText}</span>
+      <div class="neraca-wrap">
+        <div class="neraca-pans">
+          <div class="neraca-pan-col">
+            <div class="logika-card" style="border-color:#5C8263;background:rgba(110,148,117,0.12);min-height:80px;padding:12px 8px">
+              <span class="text-[11px] font-bold" style="color:#3C5D43">Piringan Kiri</span>
+              <span class="logika-expr">${scaleState.leftText}</span>
+            </div>
+            <div class="neraca-pan-dish"></div>
+            <div class="neraca-pan-stem"></div>
           </div>
-          <div class="font-black text-2xl" style="color:#4E7356">=</div>
-          <div class="logika-card" style="border-color:#C78E22;background:rgba(232,201,114,0.14)">
-            <span class="text-[11px] font-bold" style="color:#8C6214">Piringan Kanan</span>
-            <span class="logika-expr">${scaleState.rightKnown} + <span id="logika-bal-slot" style="display:inline-block;min-width:30px;padding:0 6px;border-radius:8px;background:#FEF5D4;border:2px dashed #C78E22;color:#9B6D12">?</span></span>
+          <div style="display:flex;align-items:center;justify-content:center;padding-bottom:26px;font-size:26px;font-weight:900;color:#4E7356">=</div>
+          <div class="neraca-pan-col">
+            <div class="logika-card" style="border-color:#C78E22;background:rgba(232,201,114,0.16);min-height:80px;padding:12px 8px">
+              <span class="text-[11px] font-bold" style="color:#8C6214">Piringan Kanan</span>
+              <span class="logika-expr">${scaleState.rightKnown} + <span id="logika-bal-slot" style="display:inline-block;min-width:30px;padding:0 6px;border-radius:8px;background:#FEF5D4;border:2px dashed #C78E22;color:#9B6D12">?</span></span>
+            </div>
+            <div class="neraca-pan-dish"></div>
+            <div class="neraca-pan-stem"></div>
           </div>
         </div>
-        <div style="width:76%;height:8px;border-radius:999px;background:linear-gradient(90deg,#8C6214,#C79E3B,#8C6214)"></div>
-        <div style="width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:18px solid #6F5222;margin-top:-6px"></div>
+        <div class="neraca-beam"></div>
+        <div class="neraca-fulcrum"></div>
+        <div class="neraca-base"></div>
       </div>`;
     scaleState.choices.forEach(num => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'logika-op-btn game-btn';
-      b.style.minWidth = '66px';
+      b.style.minWidth = '68px';
       b.innerHTML = `<span style="font-size:24px;font-weight:900;color:#232B38;font-variant-numeric:tabular-nums">${num}</span>`;
       b.addEventListener('click', () => handleScaleChoice(num, b));
       chEl.appendChild(b);
     });
-    if (fb) { fb.textContent = 'Pilih angka yang tepat agar kanan dan kiri sama nilainya!'; fb.style.color = 'var(--muted-foreground)'; }
+    if (fb) { fb.textContent = 'Pilih angka yang tepat agar neraca kanan dan kiri seimbang!'; fb.style.color = 'var(--muted-foreground)'; }
   } else {
     if (promptEl) promptEl.textContent = scaleState.askMax ? 'Mana Hasil yang PALING BESAR?' : 'Mana Hasil yang PALING KECIL?';
     if (badgeEl) badgeEl.textContent = 'Urutkan Nilai';
     const grid = document.createElement('div');
-    grid.className = 'w-full grid-3';
-    grid.style.gap = '10px';
+    grid.className = 'logika-extremum-grid';
     scaleState.cards.forEach((c, idx) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -477,11 +496,23 @@ function handleScaleChoice(val, btn) {
       onEnd: () => { if (scaleTimer) clearTimeout(scaleTimer); scaleTimer = setTimeout(next, 750); }
     });
   } else {
+    scaleLocked = true;
     sfx.softNo();
+    btn.style.borderColor = '#C86455';
     btn.classList.add('anim-wobble');
     setTimeout(() => btn.classList.remove('anim-wobble'), 360);
-    if (fb) { fb.textContent = 'Belum tepat, coba hitung lagi pelan-pelan ya!'; fb.style.color = '#C86455'; }
-    speak('Belum tepat, coba hitung lagi ya!', { mp3: './audio/fx/salah_timbang.mp3' });
+    if (fb) { fb.textContent = 'Kurang tepat. Lanjut soal berikutnya!'; fb.style.color = '#C86455'; }
+    let done = false;
+    const next = () => {
+      if (done) return;
+      done = true;
+      if (activeTab === 'main' && activeMiniGame === 'timbang') initScaleGame();
+    };
+    scaleTimer = setTimeout(next, 3200);
+    speak('Kurang tepat, coba bandingkan lagi!', {
+      mp3: './audio/fx/salah_timbang.mp3',
+      onEnd: () => { if (scaleTimer) clearTimeout(scaleTimer); scaleTimer = setTimeout(next, 700); }
+    });
   }
 }
 

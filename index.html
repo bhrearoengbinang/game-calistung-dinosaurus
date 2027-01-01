@@ -26,8 +26,11 @@
     }
     .bridge-dino-stage::before {
       content: ''; position: absolute; inset: 0;
-      background: url('./assets/bridge_dino_bg.jpg') center center / cover no-repeat;
-      opacity: 0.42; pointer-events: none; z-index: 0;
+      background-image: url('./assets/bridge_dino_bg.jpg'), url('./assets/hab_fern.jpg');
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0.48; pointer-events: none; z-index: 0;
     }
     .bridge-dino-stage > * { position: relative; z-index: 2; }
     .bridge-dino-badge {
@@ -45,16 +48,56 @@
       font-weight: 800; color: #232B38; font-variant-numeric: tabular-nums;
     }
     .bridge-tile img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .logika-compare-row {
+      width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center; gap: 12px;
+    }
+    .logika-extremum-grid {
+      width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
     .logika-card {
       border-radius: 16px; border: 2px solid var(--border); background: var(--background);
-      padding: 16px 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      box-shadow: 0 3px 0 rgba(35,43,56,0.08);
+      padding: 16px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 3px 0 rgba(35,43,56,0.08); min-height: 92px; width: 100%; box-sizing: border-box;
     }
-    .logika-expr { font-size: clamp(22px, 5vw, 30px); font-weight: 800; color: #232B38; font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+    .logika-expr { font-size: clamp(20px, 4.6vw, 28px); font-weight: 800; color: #232B38; font-variant-numeric: tabular-nums; letter-spacing: 0.4px; white-space: nowrap; }
+    .logika-mid-slot {
+      width: 54px; height: 54px; border-radius: 14px; border: 2.5px dashed #C78E22;
+      background: #FEF5D4; color: #9B6D12; font-size: 26px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
     .logika-op-btn {
-      min-width: 78px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--border); background: var(--card);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      min-width: 84px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--border); background: var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
       box-shadow: 0 3px 0 rgba(35,43,56,0.12); cursor: pointer;
+    }
+    .neraca-wrap {
+      width: 100%; max-width: 460px; display: flex; flex-direction: column; align-items: center; padding: 4px 0;
+    }
+    .neraca-pans {
+      width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+      align-items: end; gap: 6px;
+    }
+    .neraca-pan-col { display: flex; flex-direction: column; align-items: center; }
+    .neraca-pan-dish {
+      width: 86%; height: 8px; border-radius: 0 0 10px 10px;
+      background: linear-gradient(180deg, #B5852E 0%, #8C6214 100%);
+      margin-top: -2px;
+    }
+    .neraca-pan-stem { width: 5px; height: 14px; background: #7D591B; }
+    .neraca-beam {
+      width: 82%; height: 10px; border-radius: 999px;
+      background: linear-gradient(90deg, #8C6214, #D6A94A, #8C6214);
+      box-shadow: 0 2px 4px rgba(40,30,10,0.18);
+    }
+    .neraca-fulcrum {
+      width: 0; height: 0;
+      border-left: 18px solid transparent; border-right: 18px solid transparent;
+      border-bottom: 24px solid #6F5222; margin-top: -2px;
+    }
+    .neraca-base {
+      width: 84px; height: 8px; border-radius: 999px; background: #5B421A;
     }
     .bentuk-progress-pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--background); font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
     .bentuk-board-frame {
@@ -374,12 +417,12 @@
           <button data-encat="Hewan" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Hewan</button>
           <button data-encat="Objek" type="button" class="en-cat-btn game-btn px-2.5 py-1.5 rounded-xl border text-xs font-semibold">Objek</button>
         </div>
-        <div id="en-start-overlay" class="rounded-2xl border-2 p-6 text-center space-y-3 bg-[var(--background)]">
-          <div id="en-start-dino" class="flex justify-center"></div>
-          <div id="en-start-title" class="text-base font-bold">Siap main Dengar &amp; Tebak?</div>
-          <p id="en-start-sub" class="text-xs muted" style="margin:0">Dengarkan kata bahasa Inggrisnya lalu pilih gambar yang sesuai!</p>
-          <div class="pt-1">
-            <button id="en-start-btn" type="button" class="btn-primary" style="min-width:150px">Mulai</button>
+        <div id="en-start-overlay" class="rounded-2xl border-2 text-center bg-[var(--background)]" style="padding:28px 20px 30px;display:flex;flex-direction:column;align-items:center;gap:12px">
+          <div id="en-start-dino" style="display:flex;justify-content:center"></div>
+          <div id="en-start-title" class="text-base font-bold" style="margin:0">Siap main Dengar &amp; Tebak?</div>
+          <p id="en-start-sub" class="text-xs muted" style="margin:0;max-width:340px;line-height:1.45">Dengarkan kata bahasa Inggrisnya lalu pilih gambar yang sesuai!</p>
+          <div style="margin-top:6px">
+            <button id="en-start-btn" type="button" class="btn-primary" style="min-width:160px;padding:10px 24px">Mulai</button>
           </div>
         </div>
         <div id="en-learn-panel" class="hidden space-y-3">
