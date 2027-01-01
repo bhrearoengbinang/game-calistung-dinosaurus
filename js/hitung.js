@@ -2,7 +2,7 @@
 // =========================================================================
 // TAB 3: HITUNG 1–20 (TOMBOL MULAI + RENTANG PENUH 1–20 + JEJAK KAKI SVG)
 // =========================================================================
-let hitungMode = 'ops'; // 'ops' | 'track'
+let hitungMode = 'ops'; // 'ops' | 'muldiv'
 let hitungDiff = 'medium'; // 'easy' | 'medium' | 'hard'
 let hitungStarted = false;
 let hitungProb = null;
@@ -55,12 +55,7 @@ function syncHitungStartUI() {
   if (art && typeof dinoSVG === 'function') {
     art.innerHTML = dinoSVG(state.activeDino || 'bronto', 72, getDinoAcc(state.activeDino));
   }
-  if (hitungMode === 'track') {
-    if (titleEl) titleEl.textContent = 'Siap melacak Jejak Kaki Dino?';
-    if (sub && DIFF_META[hitungDiff]) {
-      sub.textContent = `Tingkat ${DIFF_META[hitungDiff].label} — Lengkapi urutan angka di jejak kaki dinosaurus!`;
-    }
-  } else if (hitungMode === 'muldiv') {
+  if (hitungMode === 'muldiv') {
     if (titleEl) titleEl.textContent = 'Siap latihan Kali & Bagi?';
     const mdDesc = {
       easy: 'Perkalian & pembagian dasar 1–5 (kelas 1–2 SD).',
@@ -326,19 +321,7 @@ function newHitungProb(shouldSpeak = true) {
   const fb = document.getElementById('hitung-feedback');
   if (fb) fb.textContent = '';
 
-  if (hitungMode === 'track') {
-    const step = hitungDiff === 'easy' ? randInt(1, 2) : hitungDiff === 'hard' ? randInt(3, 5) : randInt(2, 3);
-    const maxStart = Math.max(1, 20 - step * 3);
-    const start = hitungDiff === 'easy' ? randInt(1, Math.min(6, maxStart)) : randInt(2, maxStart);
-    const seq = [start, start + step, start + step * 2, start + step * 3];
-    const missIdx = randInt(1, 3);
-    hitungProb = {
-      prompt: `Lengkapi jejak kaki dino (+${step})`,
-      answer: seq[missIdx],
-      spoken: '',
-      track: seq.map((v, i) => (i === missIdx ? null : v))
-    };
-  } else if (hitungMode === 'muldiv') {
+  if (hitungMode === 'muldiv') {
     const op = makeMulDivProblem(hitungDiff);
     hitungProb = { ...op, track: null };
   } else {
@@ -350,15 +333,6 @@ function newHitungProb(shouldSpeak = true) {
   if (pEl) pEl.textContent = hitungProb.prompt;
   renderHitungStage();
 
-  const trackEl = document.getElementById('hitung-track');
-  if (trackEl) {
-    if (hitungProb.track) {
-      trackEl.classList.remove('hidden');
-      trackEl.innerHTML = hitungProb.track.map(v => v === null ? footprintSVG('?', true) : footprintSVG(String(v), false)).join('');
-    } else {
-      trackEl.classList.add('hidden');
-    }
-  }
 
   const set = new Set([hitungProb.answer]);
   const maxChoice = hitungMode === 'muldiv' ? 100 : 20;
