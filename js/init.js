@@ -45,8 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!state.voiceEnabled) stopActiveAudio();
     saveState(); syncVoiceUI(); sfx.pop();
   });
-  document.getElementById('voice-mode-tts').addEventListener('click', () => { state.voiceMode = 'tts'; saveState(); syncVoiceUI(); sfx.pop(); });
-  document.getElementById('voice-mode-mp3').addEventListener('click', () => { state.voiceMode = 'mp3'; saveState(); syncVoiceUI(); sfx.pop(); });
 
   const childProfileModal = document.getElementById('child-profile-modal');
   const timerScheduleModal = document.getElementById('timer-schedule-modal');
