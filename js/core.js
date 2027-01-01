@@ -738,6 +738,7 @@ function switchTab(tab) {
   if (typeof clearFosilTimers === 'function') clearFosilTimers();
   if (typeof stopActiveAudio === 'function') stopActiveAudio();
   activeTab = tab;
+  document.body.classList.toggle('tab-lembah-active', tab === 'lembah');
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   const target = document.getElementById(`tab-${tab}`);
   if (target) target.classList.remove('hidden');

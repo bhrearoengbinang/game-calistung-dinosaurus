@@ -6,7 +6,7 @@ function renderLembah() {
   const hero = document.getElementById('lembah-dino-hero');
   const d = DINOS.find(x => x.id === state.activeDino) || DINOS[0];
   const h = HABITATS.find(x => x.id === state.activeHabitat) || HABITATS[0];
-  if (hero) hero.innerHTML = dinoSVG(d.id, 84, state.activeAcc);
+  if (hero) hero.innerHTML = dinoSVG(d.id, 56, state.activeAcc);
   const nameEl = document.getElementById('lembah-hero-title');
   if (nameEl) nameEl.textContent = state.childName ? `Lembah ${state.childName}` : 'Lembah Dino';
   const subEl = document.getElementById('lembah-hero-sub');

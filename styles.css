@@ -639,3 +639,79 @@ body { padding-bottom: 92px; }
 #timer-parent-secret.hidden {
   display: none !important;
 }
+
+
+/* Compact Lembah Hero Card & 1-Screen Fit on Mobile Home */
+.lembah-hero-card {
+  padding: 10px 14px !important;
+}
+#lembah-dino-hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#lembah-dino-hero img,
+#lembah-dino-hero svg {
+  width: 54px !important;
+  height: 54px !important;
+  object-fit: contain;
+}
+.lembah-hero-title {
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.lembah-hero-sub {
+  font-size: 0.72rem;
+  line-height: 1.25;
+}
+
+@media (max-width: 767px) {
+  body.tab-lembah-active .hdr {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  body.tab-lembah-active #tab-lembah.space-y-3 > * + * {
+    margin-top: 10px;
+  }
+  body.tab-lembah-active .home-menu-grid {
+    gap: 10px;
+  }
+  body.tab-lembah-active .home-menu-card {
+    padding: 12px 10px 11px;
+    gap: 6px;
+    border-radius: 16px;
+  }
+  body.tab-lembah-active .home-menu-icon {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    padding: 6px;
+  }
+  body.tab-lembah-active .home-menu-icon img {
+    width: 48px !important;
+    height: 48px !important;
+  }
+  body.tab-lembah-active .home-menu-title {
+    font-size: 0.94rem;
+  }
+  body.tab-lembah-active .home-menu-desc {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 767px) and (min-height: 640px) {
+  html:has(body.tab-lembah-active),
+  body.tab-lembah-active {
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0 !important;
+  }
+  body.tab-lembah-active .wrap {
+    height: 100dvh;
+    padding: 10px 14px 84px;
+    gap: 10px;
+    overflow: hidden;
+  }
+}
