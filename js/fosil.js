@@ -322,6 +322,7 @@ function tryPlaceAssemblePart(partIdx, zoneIdx) {
       renderFosilBoard();
       renderFosilMuseum();
       showFossilCompleteModal(completedSet);
+      speak(`Selamat! Kamu berhasil mendapatkan fosil ${completedSet.name}!`, { mp3: `./audio/fosil/${completedSet.id}.mp3` });
       return;
     }
     renderAssembleUI();

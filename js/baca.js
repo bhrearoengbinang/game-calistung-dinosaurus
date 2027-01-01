@@ -223,7 +223,8 @@ function checkHandwritingDone() {
   sfx.success();
   awardCoins(1, 3);
   if (fb) fb.textContent = `Bagus sekali. Kata "${item.key.toUpperCase()}" selesai ditulis (+3 Koin)`;
-  clearBacaTimers(); _bacaNextTimer = setTimeout(() => { _bacaNextTimer = null; if (activeTab === 'baca') nextBacaSentence(); }, 1000);
+  clearBacaTimers();
+  speak('Benar sekali!', { onEnd: () => { _bacaNextTimer = setTimeout(() => { _bacaNextTimer = null; if (activeTab === 'baca') nextBacaSentence(); }, 600); } });
 }
 
 function stopBacaMic() {
@@ -304,6 +305,7 @@ function finishBacaRead() {
   sfx.success();
   awardCoins(1, 3);
   const eggMsg = warmEggStep();
+  if (!eggMsg || !eggMsg.includes('MENETAS')) speak('Benar sekali!');
   bacaPhase = 'write';
   bacaTyped = '';
   const fb = document.getElementById('baca-feedback');
@@ -326,11 +328,13 @@ function handleBacaKey(letter) {
       awardCoins(1, 2);
       const fb = document.getElementById('baca-feedback');
       if (fb) fb.textContent = 'Sempurna (+2 Koin). Lanjut kalimat baru';
-      clearBacaTimers(); _bacaNextTimer = setTimeout(() => { _bacaNextTimer = null; if (activeTab === 'baca') nextBacaSentence(); }, 1000);
+      clearBacaTimers();
+      speak('Benar sekali!', { onEnd: () => { _bacaNextTimer = setTimeout(() => { _bacaNextTimer = null; if (activeTab === 'baca') nextBacaSentence(); }, 600); } });
     }
   } else {
     recordScore('read', false);
     sfx.softNo();
+    speak('Kurang tepat');
   }
 }
 

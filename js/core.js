@@ -699,13 +699,28 @@ function speak(text, opts = {}) {
   const fossilHit = FOSSILS.find(f => lower.includes(f.name.toLowerCase()));
   if (fossilHit) return playMp3File(`./audio/fx/got_${fossilHit.id}.mp3`, onEnd);
   if (/fosil/.test(lower)) return playMp3File('./audio/fx/fosil.mp3', onEnd);
-  const mathToks = lower.match(/\b(\d{1,2}|tambah|kurang)\b/g);
-  if (mathToks && /tambah|kurang/.test(lower)) {
+  const mathToks = lower.match(/\b(\d{1,3}|tambah|kurang|kali|bagi)\b/g);
+  if (mathToks && /tambah|kurang|kali|bagi/.test(lower)) {
     const files = [];
+    const pushNumberAudio = (n) => {
+      if (n >= 0 && n <= 20) {
+        files.push(`./audio/num/${n}.mp3`);
+      } else if (n === 100) {
+        files.push('./audio/num/100.mp3');
+      } else if (n > 20 && n < 100) {
+        const tens = Math.floor(n / 10);
+        const ones = n % 10;
+        files.push(`./audio/num/${tens}.mp3`);
+        files.push('./audio/op/puluh.mp3');
+        if (ones > 0) files.push(`./audio/num/${ones}.mp3`);
+      }
+    };
     mathToks.forEach(tok => {
       if (tok === 'tambah') files.push('./audio/op/tambah.mp3');
       else if (tok === 'kurang') files.push('./audio/op/kurang.mp3');
-      else { const n = parseInt(tok, 10); if (n >= 0 && n <= 20) files.push(`./audio/num/${n}.mp3`); }
+      else if (tok === 'kali') files.push('./audio/op/kali.mp3');
+      else if (tok === 'bagi') files.push('./audio/op/bagi.mp3');
+      else pushNumberAudio(parseInt(tok, 10));
     });
     files.push('./audio/op/samadengan.mp3');
     return playMp3Seq(files, onEnd);

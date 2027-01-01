@@ -51,6 +51,7 @@ function renderLembah() {
           state.activeHabitat = hab.id;
           sfx.hatch(); saveState(); renderLembah();
           showToast(`Habitat ${hab.name} terbuka (${hab.cost} Koin)`);
+          speak('Selamat! Ayo eksplorasi habitat baru!', { mp3: './audio/fx/habitat_baru.mp3' });
         } else {
           notifyLowCoins();
         }

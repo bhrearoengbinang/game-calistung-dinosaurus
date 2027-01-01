@@ -45,8 +45,17 @@ for n, text in {
     18: "delapan belas",
     19: "sembilan belas",
     20: "dua puluh",
+    100: "seratus",
 }.items():
     VOICE_CLIPS[f"audio/num/{n}.mp3"] = (text, "id")
+
+# 1b. Operator Kali, Bagi, & Puluh (untuk soal perkalian/pembagian)
+for op_name, op_text in {
+    "kali": "dikali",
+    "bagi": "dibagi",
+    "puluh": "puluh",
+}.items():
+    VOICE_CLIPS[f"audio/op/{op_name}.mp3"] = (op_text, "id")
 
 # 2. FX khusus Lembah Dino (benar, kurang_tepat, waktu_habis sudah dicopy)
 for name, text in {
@@ -59,6 +68,7 @@ for name, text in {
     "got_eggf": "Hebat! Kamu menemukan Telur Fosil!",
     "koin_kurang": "Koinnya belum cukup, ayo main lagi untuk mengumpulkan koin!",
     "tetaskan_telur": "Ayo tetaskan telur dinomu!",
+    "habitat_baru": "Selamat! Ayo eksplorasi habitat baru!",
 }.items():
     VOICE_CLIPS[f"audio/fx/{name}.mp3"] = (text, "id")
 
@@ -88,16 +98,26 @@ for sid, name in {
 }.items():
     VOICE_CLIPS[f"audio/secret/{sid}.mp3"] = (f"Selamat! Kamu dapat hewan purba rahasia, {name}!", "id")
 
+# 4b. Ucapan Selesai Merakit 5 Fosil Dino
+for fid, fname in {
+    "trex_gold": "T-Rex Emas",
+    "tricera_set": "Triceratops",
+    "stego_set": "Stegosaurus",
+    "ptero_set": "Pteranodon",
+    "bronto_set": "Brachiosaurus",
+}.items():
+    VOICE_CLIPS[f"audio/fosil/{fid}.mp3"] = (f"Selamat! Kamu berhasil mendapatkan fosil {fname}!", "id")
+
 # 5. 34 Encounter di Game Hitung Jejak Dino
 for slug, text in {'batu_purba': 'batu purba', 'daun_pakis': 'daun pakis', 'ketemu_apel_segar': 'Benar! Kamu bertemu apel segar!', 'ketemu_batu_es': 'Benar! Kamu bertemu batu es!', 'ketemu_batu_hangat': 'Benar! Kamu bertemu batu hangat!', 'ketemu_batu_merah': 'Benar! Kamu bertemu batu merah!', 'ketemu_bintang': 'Benar! Kamu bertemu bintang!', 'ketemu_bola_pantai': 'Benar! Kamu bertemu bola pantai!', 'ketemu_buku_fosil': 'Benar! Kamu bertemu buku fosil!', 'ketemu_burung_awan': 'Benar! Kamu bertemu burung awan!', 'ketemu_burung_salju': 'Benar! Kamu bertemu burung salju!', 'ketemu_daun_hijau': 'Benar! Kamu bertemu daun hijau!', 'ketemu_daun_pakis': 'Benar! Kamu bertemu daun pakis!', 'ketemu_ekor_fosil': 'Benar! Kamu bertemu ekor fosil!', 'ketemu_gunung_api': 'Benar! Kamu bertemu gunung api!', 'ketemu_ikan_pantai': 'Benar! Kamu bertemu ikan pantai!', 'ketemu_ikan_rawa': 'Benar! Kamu bertemu ikan rawa!', 'ketemu_jejak_singa': 'Benar! Kamu bertemu jejak singa!', 'ketemu_kalung_amber': 'Benar! Kamu bertemu kalung amber!', 'ketemu_katak_rawa': 'Benar! Kamu bertemu katak rawa!', 'ketemu_koin_kuno': 'Benar! Kamu bertemu koin kuno!', 'ketemu_kolam_purba': 'Benar! Kamu bertemu kolam purba!', 'ketemu_kura_kura': 'Benar! Kamu bertemu kura kura!', 'ketemu_mahkota_awan': 'Benar! Kamu bertemu mahkota awan!', 'ketemu_mahkota_emas': 'Benar! Kamu bertemu mahkota emas!', 'ketemu_matahari': 'Benar! Kamu bertemu matahari!', 'ketemu_pohon_pinus': 'Benar! Kamu bertemu pohon pinus!', 'ketemu_sarang_telur': 'Benar! Kamu bertemu sarang telur!', 'ketemu_tulang_kaki': 'Benar! Kamu bertemu tulang kaki!', 'ketemu_tulang_purba': 'Benar! Kamu bertemu tulang purba!', 'ketemu_tulang_rusuk': 'Benar! Kamu bertemu tulang rusuk!', 'kolam_purba': 'kolam purba', 'pohon_pinus': 'pohon pinus', 'sarang_telur': 'sarang telur'}.items():
     VOICE_CLIPS[f"audio/enc/{slug}.mp3"] = (text, "id")
 
 # 6. 32 Kosakata Bahasa Indonesia (English Corner)
-for slug, text in {'red': 'Merah', 'blue': 'Biru', 'green': 'Hijau', 'yellow': 'Kuning', 'orange': 'Oranye', 'purple': 'Ungu', 'one': 'Satu', 'two': 'Dua', 'five': 'Lima', 'seven': 'Tujuh', 'ten': 'Sepuluh', 'twelve': 'Dua belas', 'fifteen': 'Lima belas', 'twenty': 'Dua puluh', 'dinosaur': 'Dinosaurus', 'cat': 'Kucing', 'dog': 'Anjing', 'bird': 'Burung', 'fish': 'Ikan', 'frog': 'Katak', 'lion': 'Singa', 'turtle': 'Kura-kura', 'book': 'Buku', 'ball': 'Bola', 'cup': 'Cangkir', 'chair': 'Kursi', 'table': 'Meja', 'apple': 'Apel', 'egg': 'Telur', 'leaf': 'Daun', 'sun': 'Matahari', 'tree': 'Pohon'}.items():
+for slug, text in {'red': 'Merah', 'blue': 'Biru', 'green': 'Hijau', 'yellow': 'Kuning', 'orange': 'Oranye', 'purple': 'Ungu', 'one': 'Satu', 'two': 'Dua', 'five': 'Lima', 'seven': 'Tujuh', 'ten': 'Sepuluh', 'twelve': 'Dua belas', 'fifteen': 'Lima belas', 'twenty': 'Dua puluh', 'dinosaur': 'Dinosaurus', 'cat': 'Kucing', 'dog': 'Anjing', 'bird': 'Burung', 'fish': 'Ikan', 'frog': 'Katak', 'lion': 'Singa', 'turtle': 'Kura-kura', 'book': 'Buku', 'ball': 'Bola', 'cup': 'Cangkir', 'chair': 'Kursi', 'table': 'Meja', 'apple': 'Apel', 'egg': 'Telur', 'leaf': 'Daun', 'sun': 'Matahari', 'tree': 'Pohon', 'three': 'Tiga', 'four': 'Empat', 'six': 'Enam', 'eight': 'Delapan', 'nine': 'Sembilan', 'eleven': 'Sebelas', 'thirteen': 'Tiga belas', 'fourteen': 'Empat belas', 'sixteen': 'Enam belas', 'seventeen': 'Tujuh belas', 'eighteen': 'Delapan belas', 'nineteen': 'Sembilan belas'}.items():
     VOICE_CLIPS[f"audio/id_vocab/{slug}.mp3"] = (text, "id")
 
 # 7. 34 Kosakata Bahasa Inggris (English Corner, lang=en)
-for word in ['apple', 'ball', 'bird', 'blue', 'book', 'cat', 'chair', 'cup', 'dinosaur', 'dog', 'egg', 'fifteen', 'fish', 'five', 'frog', 'green', 'leaf', 'lion', 'one', 'orange', 'purple', 'red', 'rock', 'seven', 'sun', 'table', 'ten', 'tree', 'turtle', 'twelve', 'twenty', 'two', 'volcano', 'yellow']:
+for word in ['apple', 'ball', 'bird', 'blue', 'book', 'cat', 'chair', 'cup', 'dinosaur', 'dog', 'egg', 'fifteen', 'fish', 'five', 'frog', 'green', 'leaf', 'lion', 'one', 'orange', 'purple', 'red', 'rock', 'seven', 'sun', 'table', 'ten', 'tree', 'turtle', 'twelve', 'twenty', 'two', 'volcano', 'yellow', 'three', 'four', 'six', 'eight', 'nine', 'eleven', 'thirteen', 'fourteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']:
     VOICE_CLIPS[f"audio/en/{word}.mp3"] = (word, "en")
 
 
