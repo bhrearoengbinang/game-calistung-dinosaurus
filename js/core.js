@@ -518,6 +518,14 @@ function notifyLowCoins() {
 // AUDIO ENGINE (SFX + BUNDLED MP3 id-ID / en-US + TTS FALLBACK)
 // =========================================================================
 let audioCtx = null;
+function getAudioCtx() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
 function playTone(freq, dur = 0.14, type = 'sine', vol = 0.1, delay = 0) {
   if (!state.voiceEnabled) return;
   try {
