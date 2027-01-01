@@ -537,12 +537,70 @@ function playTone(freq, dur = 0.14, type = 'sine', vol = 0.1, delay = 0) {
     o.start(t); o.stop(t + dur + 0.02);
   } catch (_) {}
 }
+// ElevenLabs MP3 SFX Engine with Web Audio GainNode (volume normalized below voice)
+const SFX_CONFIG = {
+  pop:     { src: './audio/sfx/pop.mp3',     gain: 0.75 },
+  softNo:  { src: './audio/sfx/softNo.mp3',  gain: 0.35 },
+  coin:    { src: './audio/sfx/coin.mp3',    gain: 0.35 },
+  success: { src: './audio/sfx/success.mp3', gain: 0.38 },
+  hatch:   { src: './audio/sfx/hatch.mp3',   gain: 0.38 }
+};
+const sfxBufferCache = {};
+const sfxLoading = {};
+
+function preloadSfxBuffer(name) {
+  const cfg = SFX_CONFIG[name];
+  if (!cfg || sfxBufferCache[name] || sfxLoading[name]) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  sfxLoading[name] = fetch(cfg.src)
+    .then(r => (r.ok ? r.arrayBuffer() : null))
+    .then(ab => (ab ? ctx.decodeAudioData(ab) : null))
+    .then(buf => { if (buf) sfxBufferCache[name] = buf; })
+    .catch(() => {})
+    .finally(() => { delete sfxLoading[name]; });
+}
+
+function playSfxMp3(name, fallbackFn) {
+  if (!state.voiceEnabled) return;
+  const cfg = SFX_CONFIG[name];
+  const ctx = getAudioCtx();
+  if (cfg && ctx && sfxBufferCache[name]) {
+    try {
+      const src = ctx.createBufferSource();
+      const gainNode = ctx.createGain();
+      src.buffer = sfxBufferCache[name];
+      gainNode.gain.setValueAtTime(cfg.gain, ctx.currentTime);
+      src.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      src.start(0);
+      return;
+    } catch (_) {}
+  }
+  if (cfg) {
+    preloadSfxBuffer(name);
+    try {
+      const a = new Audio(cfg.src);
+      a.volume = Math.min(1, cfg.gain);
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => { if (fallbackFn) fallbackFn(); });
+      return;
+    } catch (_) {}
+  }
+  if (fallbackFn) fallbackFn();
+}
+
+window.addEventListener('pointerdown', function _warmSfxOnce() {
+  Object.keys(SFX_CONFIG).forEach(preloadSfxBuffer);
+  window.removeEventListener('pointerdown', _warmSfxOnce);
+}, { passive: true });
+
 const sfx = {
-  pop()     { playTone(520, 0.09, 'sine', 0.09); },
-  softNo()  { playTone(260, 0.16, 'triangle', 0.09); playTone(215, 0.2, 'triangle', 0.08, 0.1); },
-  coin()    { playTone(784, 0.09, 'sine', 0.09); playTone(1046, 0.18, 'sine', 0.1, 0.08); },
-  success() { playTone(523, 0.11, 'triangle', 0.1); playTone(659, 0.13, 'triangle', 0.1, 0.09); playTone(784, 0.2, 'triangle', 0.11, 0.18); },
-  hatch()   { playTone(440, 0.1, 'triangle', 0.1); playTone(587, 0.12, 'triangle', 0.1, 0.1); playTone(880, 0.28, 'sine', 0.12, 0.22); }
+  pop()     { playSfxMp3('pop', () => { playTone(520, 0.09, 'sine', 0.09); }); },
+  softNo()  { playSfxMp3('softNo', () => { playTone(260, 0.16, 'triangle', 0.09); }); },
+  coin()    { playSfxMp3('coin', () => { playTone(784, 0.09, 'sine', 0.09); }); },
+  success() { playSfxMp3('success', () => { playTone(523, 0.11, 'triangle', 0.1); }); },
+  hatch()   { playSfxMp3('hatch', () => { playTone(440, 0.1, 'triangle', 0.1); }); }
 };
 
 let activeAudio = null;
@@ -595,11 +653,18 @@ function playMp3Seq(files, onEnd) {
   function next() {
     if (tok !== audioSeqToken) return;
     if (i >= list.length || !state.voiceEnabled) { activeAudio = null; if (onEnd) onEnd(); return; }
-    const a = new Audio(list[i++]);
+    const src = list[i++];
+    const a = new Audio(src);
     activeAudio = a;
+    const gapMs = src.includes('/audio/num/') ? 260 : 210;
     a.onended = () => {
       if (tok !== audioSeqToken) return;
-      audioSeqTimer = setTimeout(next, 90);
+      if (i >= list.length) {
+        activeAudio = null;
+        if (onEnd) onEnd();
+      } else {
+        audioSeqTimer = setTimeout(next, gapMs);
+      }
     };
     a.onerror = () => { if (tok === audioSeqToken) next(); };
     const p = a.play();
@@ -613,51 +678,32 @@ function speak(text, opts = {}) {
   const onEnd = opts.onEnd;
   if (!state.voiceEnabled) { if (onEnd) setTimeout(onEnd, 350); return; }
 
+  // 100% ElevenLabs MP3 mode (browser TTS disabled)
   const lower = String(text || '').toLowerCase().trim();
-  if (state.voiceMode === 'mp3') {
-    if (opts.mp3) return playMp3File(opts.mp3, onEnd);
-    if (lang === 'en-US') {
-      const slug = lower.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-      return playMp3File(`./audio/en/${slug}.mp3`, onEnd);
-    }
-    if (/kurang tepat/.test(lower)) return playMp3File('./audio/fx/kurang_tepat.mp3', onEnd);
-    if (/benar sekali|hebat/.test(lower)) return playMp3File('./audio/fx/benar.mp3', onEnd);
-    const fossilHit = FOSSILS.find(f => lower.includes(f.name.toLowerCase()));
-    if (fossilHit) return playMp3File(`./audio/fx/got_${fossilHit.id}.mp3`, onEnd);
-    if (/fosil/.test(lower)) return playMp3File('./audio/fx/fosil.mp3', onEnd);
-    const mathToks = lower.match(/\b(\d{1,2}|tambah|kurang)\b/g);
-    if (mathToks && /tambah|kurang/.test(lower)) {
-      const files = [];
-      mathToks.forEach(tok => {
-        if (tok === 'tambah') files.push('./audio/op/tambah.mp3');
-        else if (tok === 'kurang') files.push('./audio/op/kurang.mp3');
-        else { const n = parseInt(tok, 10); if (n >= 0 && n <= 20) files.push(`./audio/num/${n}.mp3`); }
-      });
-      files.push('./audio/op/samadengan.mp3');
-      return playMp3Seq(files, onEnd);
-    }
+  if (opts.mp3) return playMp3File(opts.mp3, onEnd);
+  if (lang === 'en-US') {
+    const slug = lower.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    return playMp3File(`./audio/en/${slug}.mp3`, onEnd);
   }
-
-  if (!('speechSynthesis' in window)) { if (onEnd) setTimeout(onEnd, 450); return; }
-  try {
-    stopActiveAudio();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    u.rate = lang === 'en-US' ? 0.88 : 0.9;
-    u.pitch = 1.08;
-    const vs = window.speechSynthesis.getVoices();
-    const hit = vs.find(v => v.lang && v.lang.toLowerCase().startsWith(lang.slice(0, 2)));
-    if (hit) u.voice = hit;
-    if (onEnd) {
-      let called = false;
-      const done = () => { if (!called) { called = true; onEnd(); } };
-      u.onend = done; u.onerror = done;
-      setTimeout(done, 4200);
-    }
-    window.speechSynthesis.speak(u);
-  } catch (_) {
-    if (onEnd) onEnd();
+  if (/waktu habis|istirahat/.test(lower)) return playMp3File('./audio/fx/waktu_habis.mp3', onEnd);
+  if (/kurang tepat/.test(lower)) return playMp3File('./audio/fx/kurang_tepat.mp3', onEnd);
+  if (/benar sekali|hebat/.test(lower)) return playMp3File('./audio/fx/benar.mp3', onEnd);
+  const fossilHit = FOSSILS.find(f => lower.includes(f.name.toLowerCase()));
+  if (fossilHit) return playMp3File(`./audio/fx/got_${fossilHit.id}.mp3`, onEnd);
+  if (/fosil/.test(lower)) return playMp3File('./audio/fx/fosil.mp3', onEnd);
+  const mathToks = lower.match(/\b(\d{1,2}|tambah|kurang)\b/g);
+  if (mathToks && /tambah|kurang/.test(lower)) {
+    const files = [];
+    mathToks.forEach(tok => {
+      if (tok === 'tambah') files.push('./audio/op/tambah.mp3');
+      else if (tok === 'kurang') files.push('./audio/op/kurang.mp3');
+      else { const n = parseInt(tok, 10); if (n >= 0 && n <= 20) files.push(`./audio/num/${n}.mp3`); }
+    });
+    files.push('./audio/op/samadengan.mp3');
+    return playMp3Seq(files, onEnd);
   }
+  // Fallback if unmapped dynamic text
+  if (onEnd) setTimeout(onEnd, 350);
 }
 
 // =========================================================================

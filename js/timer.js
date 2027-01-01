@@ -242,6 +242,8 @@ function tickPlayTimer() {
       if (cdMs <= 0) { playTimerState.remainingMs = getPlayLimitMs(); playTimerState.cooldownUntil = 0; } else { playTimerState.cooldownUntil = now + cdMs; }
       if (typeof stopActiveAudio === 'function') stopActiveAudio();
       if (typeof stopBacaMic === 'function') stopBacaMic();
+      if (typeof sfx !== 'undefined' && sfx.success) sfx.success();
+      if (typeof speak === 'function') speak('Waktu habis, istirahat dulu ya!');
     }
     if (playTimerState.cooldownUntil > 0 || (now - playTimerState.lastSaved) >= 5000) {
       savePlayTimer();
