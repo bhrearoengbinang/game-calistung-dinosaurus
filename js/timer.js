@@ -165,8 +165,11 @@ function lockPlayNow() {
   playTimerState.remainingMs = 0;
   playTimerState.cooldownUntil = Date.now() + getPlayCooldownMs();
   savePlayTimer();
-  if (typeof stopActiveAudio === 'function') stopActiveAudio();
-  if (typeof stopBacaMic === 'function') stopBacaMic();
+  if (typeof stopAllActiveGames === 'function') stopAllActiveGames();
+  else {
+    if (typeof stopActiveAudio === 'function') stopActiveAudio();
+    if (typeof stopBacaMic === 'function') stopBacaMic();
+  }
   renderPlayTimerUI();
 }
 
@@ -240,8 +243,11 @@ function tickPlayTimer() {
       sessionActive = false;
       const cdMs = getPlayCooldownMs();
       if (cdMs <= 0) { playTimerState.remainingMs = getPlayLimitMs(); playTimerState.cooldownUntil = 0; } else { playTimerState.cooldownUntil = now + cdMs; }
-      if (typeof stopActiveAudio === 'function') stopActiveAudio();
-      if (typeof stopBacaMic === 'function') stopBacaMic();
+      if (typeof stopAllActiveGames === 'function') stopAllActiveGames();
+      else {
+        if (typeof stopActiveAudio === 'function') stopActiveAudio();
+        if (typeof stopBacaMic === 'function') stopBacaMic();
+      }
       if (typeof sfx !== 'undefined' && sfx.success) sfx.success();
       if (typeof speak === 'function') speak('Waktu habis, istirahat dulu ya!');
     }

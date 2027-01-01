@@ -34,6 +34,11 @@ function getMathTheme() {
   return { name: `${h.name} (1–20)`, bg: h.sky, ground: h.ground, accent: h.accent };
 }
 
+function stopHitungGame() {
+  clearHitungTimers();
+  hitungStarted = false;
+  syncHitungStartUI();
+}
 function clearHitungTimers() {
   if (hitungTimer) { clearTimeout(hitungTimer); hitungTimer = null; }
   if (hitungFallback) { clearTimeout(hitungFallback); hitungFallback = null; }

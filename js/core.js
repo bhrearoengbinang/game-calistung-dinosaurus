@@ -787,6 +787,17 @@ function updateHeader() {
 }
 
 let activeTab = 'lembah';
+function stopAllActiveGames() {
+  if (typeof stopBacaMic === 'function') stopBacaMic();
+  if (typeof clearBacaTimers === 'function') clearBacaTimers();
+  if (typeof stopHitungGame === 'function') stopHitungGame();
+  else if (typeof clearHitungTimers === 'function') clearHitungTimers();
+  if (typeof stopEnglishGame === 'function') stopEnglishGame();
+  else if (typeof clearEnglishTimers === 'function') clearEnglishTimers();
+  if (typeof clearFosilTimers === 'function') clearFosilTimers();
+  if (typeof stopActiveAudio === 'function') stopActiveAudio();
+}
+
 function switchTab(tab) {
   if (window.AuthSync && typeof window.AuthSync.isDemoMode === 'function' && window.AuthSync.isDemoMode()) {
     if (tab === 'taman') {

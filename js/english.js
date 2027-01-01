@@ -1,3 +1,10 @@
+function stopEnglishGame() {
+  clearEnglishTimers();
+  if (typeof enMode !== 'undefined' && enMode !== 'learn') {
+    enMode = 'learn';
+    if (typeof renderEnglishTab === 'function') renderEnglishTab();
+  }
+}
 function clearEnglishTimers() { if (typeof enTimer !== 'undefined' && enTimer) { clearTimeout(enTimer); enTimer = null; } if (typeof enFallbackTimer !== 'undefined' && enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } }
 'use strict';
 // =========================================================================
