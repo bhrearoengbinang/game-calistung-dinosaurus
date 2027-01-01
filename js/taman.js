@@ -23,8 +23,6 @@ function getDinoGrowthScale(dinoId) {
   return Math.min(1.68, 0.88 + fed * 0.06);
 }
 
-let activeParkPtrs = new Map();
-let lastPinchDist = null;
 let selectedParkUid = null;
 
 function renderTamanStage() {
@@ -52,7 +50,6 @@ function renderTamanStage() {
     const growth = item.kind === 'dino' ? getDinoGrowthScale(item.id) : 1;
     const totalScale = userScale * growth;
     el.style.transform = `translate(-50%, -50%) scale(${totalScale.toFixed(2)})`;
-    const isResizable = item.kind === 'deco' || item.kind === 'fossil' || item.kind === 'secret';
     const isSel = selectedParkUid === item.uid;
     if (isSel) {
       el.style.outline = '1.5px dashed #4E7356';
@@ -70,17 +67,24 @@ function renderTamanStage() {
           : decoSVG(item.id, 52);
     const artWrap = document.createElement('div');
     artWrap.className = 'park-art';
-    artWrap.style.cssText = `transition:transform 160ms var(--ease);transform:${item.flipX ? 'scaleX(-1)' : 'none'};pointer-events:none;`;
+    const applyArtTransform = () => {
+      const rot = Number(item.rotation) || 0;
+      artWrap.style.transform = `rotate(${rot}deg)${item.flipX ? ' scaleX(-1)' : ''}`;
+    };
+    artWrap.style.cssText = 'pointer-events:none;';
+    applyArtTransform();
     artWrap.innerHTML = artHtml;
     el.appendChild(artWrap);
 
     if (isSel) {
-      // Flip (⇄) button at top-left corner
+      const btnBase = 'position:absolute;width:22px;height:22px;border-radius:999px;color:#FFFFFF;border:2px solid #FFFFFF;font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.24);z-index:12;touch-action:none;';
+
+      // Top-left: Blue Flip (⇄) button
       const flipBtn = document.createElement('button');
       flipBtn.type = 'button';
       flipBtn.title = 'Balik arah hadap';
       flipBtn.textContent = '⇄';
-      flipBtn.style.cssText = 'position:absolute;left:-11px;top:-11px;width:22px;height:20px;border-radius:999px;background:#4B7A9E;color:#FFFFFF;border:2px solid #FFFFFF;font-size:12px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.24);cursor:pointer;z-index:12;touch-action:manipulation;';
+      flipBtn.style.cssText = `${btnBase}left:-12px;top:-12px;background:#5D90B5;cursor:pointer;`;
       flipBtn.addEventListener('pointerdown', ev => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -89,18 +93,18 @@ function renderTamanStage() {
         ev.preventDefault();
         ev.stopPropagation();
         item.flipX = !item.flipX;
-        artWrap.style.transform = item.flipX ? 'scaleX(-1)' : 'none';
+        applyArtTransform();
         sfx.pop();
         saveState();
       });
       el.appendChild(flipBtn);
 
-      // Delete (×) button at top-right corner
+      // Top-right: Red Delete (×) button
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
       delBtn.title = 'Hapus dari taman';
       delBtn.textContent = '×';
-      delBtn.style.cssText = 'position:absolute;right:-11px;top:-11px;width:20px;height:20px;border-radius:999px;background:#C95E4A;color:#FFFFFF;border:2px solid #FFFFFF;font-size:13px;font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 1px 4px rgba(0,0,0,0.24);cursor:pointer;z-index:12;touch-action:manipulation;';
+      delBtn.style.cssText = `${btnBase}right:-12px;top:-12px;background:#C96F5E;font-size:13px;cursor:pointer;`;
       delBtn.addEventListener('pointerdown', ev => {
         ev.preventDefault();
         ev.stopPropagation();
@@ -118,31 +122,59 @@ function renderTamanStage() {
       });
       el.appendChild(delBtn);
 
-      if (isResizable) {
-        const handle = document.createElement('div');
-        handle.title = 'Tarik untuk mengubah ukuran';
-        handle.style.cssText = 'position:absolute;right:-9px;bottom:-9px;width:16px;height:16px;border-radius:4px;background:#4E7356;border:2px solid #FFFFFF;cursor:nwse-resize;box-shadow:0 1px 4px rgba(0,0,0,0.22);touch-action:none;';
-        handle.addEventListener('pointerdown', ev => {
-          ev.preventDefault();
-          ev.stopPropagation();
-          const startX = ev.clientX;
-          const startY = ev.clientY;
-          const startScale = Number(item.scale) || 1;
-          const onMove = mv => {
-            const delta = ((mv.clientX - startX) + (mv.clientY - startY)) / 95;
-            item.scale = Math.max(0.55, Math.min(2.4, startScale + delta));
-            el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
-          };
-          const onUp = () => {
-            window.removeEventListener('pointermove', onMove);
-            window.removeEventListener('pointerup', onUp);
-            saveState();
-          };
-          window.addEventListener('pointermove', onMove);
-          window.addEventListener('pointerup', onUp);
-        });
-        el.appendChild(handle);
-      }
+      // Bottom-left: Purple Rotate (↻) button — drag up/down to rotate
+      const rotBtn = document.createElement('div');
+      rotBtn.title = 'Tarik atas/bawah untuk memutar';
+      rotBtn.textContent = '↻';
+      rotBtn.style.cssText = `${btnBase}left:-12px;bottom:-12px;background:#8B6FB3;cursor:ns-resize;`;
+      rotBtn.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const startY = ev.clientY;
+        const startRot = Number(item.rotation) || 0;
+        const onMove = mv => {
+          const deltaDeg = (mv.clientY - startY) * 1.25;
+          item.rotation = Math.round(startRot + deltaDeg);
+          applyArtTransform();
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          saveState();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+      el.appendChild(rotBtn);
+
+      // Bottom-right: Green Resize (↔) button — drag left/right to resize
+      const handle = document.createElement('div');
+      handle.title = 'Tarik kanan/kiri untuk mengubah ukuran';
+      handle.textContent = '↔';
+      handle.style.cssText = `${btnBase}right:-12px;bottom:-12px;background:#4E7356;cursor:ew-resize;`;
+      handle.addEventListener('pointerdown', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const startX = ev.clientX;
+        const startScale = Number(item.scale) || 1;
+        const onMove = mv => {
+          const delta = (mv.clientX - startX) / 95;
+          item.scale = Math.max(0.55, Math.min(2.4, startScale + delta));
+          el.style.transform = `translate(-50%, -50%) scale(${(item.scale * growth).toFixed(2)})`;
+        };
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          saveState();
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+      el.appendChild(handle);
     }
 
     el.addEventListener('pointerdown', e => {
@@ -150,34 +182,12 @@ function renderTamanStage() {
       e.stopPropagation();
       const changed = selectedParkUid !== item.uid;
       selectedParkUid = item.uid;
-      activeParkPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (activeParkPtrs.size === 1) {
-        dragParkUid = item.uid;
-        lastPinchDist = null;
-      } else if (activeParkPtrs.size === 2) {
-        dragParkUid = null;
-        const pts = Array.from(activeParkPtrs.values());
-        lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-      }
+      dragParkUid = item.uid;
       try { el.setPointerCapture(e.pointerId); } catch (_) {}
       sfx.pop();
       if (changed) renderTamanStage();
     });
     el.addEventListener('pointermove', e => {
-      if (activeParkPtrs.has(e.pointerId)) {
-        activeParkPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      }
-      if (activeParkPtrs.size === 2 && selectedParkUid === item.uid && isResizable) {
-        const pts = Array.from(activeParkPtrs.values());
-        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
-        if (lastPinchDist && dist > 8) {
-          const cur = Number(item.scale) || 1;
-          item.scale = Math.max(0.55, Math.min(2.4, cur * (dist / lastPinchDist)));
-          el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
-        }
-        lastPinchDist = dist;
-        return;
-      }
       if (dragParkUid !== item.uid) return;
       const r = stage.getBoundingClientRect();
       item.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
@@ -185,10 +195,8 @@ function renderTamanStage() {
       el.style.left = `${item.x * 100}%`;
       el.style.top = `${item.y * 100}%`;
     });
-    const endPtr = e => {
-      activeParkPtrs.delete(e.pointerId);
-      if (activeParkPtrs.size < 2) lastPinchDist = null;
-      if (dragParkUid === item.uid || activeParkPtrs.size === 0) {
+    const endPtr = () => {
+      if (dragParkUid === item.uid) {
         dragParkUid = null;
         saveState();
       }
@@ -196,11 +204,10 @@ function renderTamanStage() {
     el.addEventListener('pointerup', endPtr);
     el.addEventListener('pointercancel', endPtr);
     el.addEventListener('wheel', e => {
-      if (!isResizable) return;
       e.preventDefault();
       const cur = Number(item.scale) || 1;
       item.scale = Math.max(0.55, Math.min(2.4, cur + (e.deltaY < 0 ? 0.12 : -0.12)));
-      el.style.transform = `translate(-50%, -50%) scale(${item.scale.toFixed(2)})`;
+      el.style.transform = `translate(-50%, -50%) scale(${(item.scale * growth).toFixed(2)})`;
       saveState();
     }, { passive: false });
     stage.appendChild(el);
