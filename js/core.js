@@ -694,8 +694,17 @@ function speak(text, opts = {}) {
     return playMp3File(`./audio/en/${slug}.mp3`, onEnd);
   }
   if (/waktu habis|istirahat/.test(lower)) return playMp3File('./audio/fx/waktu_habis.mp3', onEnd);
+  if (/lihat lagi polanya|salah pola/.test(lower)) return playMp3File('./audio/fx/salah_pola.mp3', onEnd);
+  if (/bandingkan lagi|salah timbang/.test(lower)) return playMp3File('./audio/fx/salah_timbang.mp3', onEnd);
+  if (/bentuk yang lain|salah puzzle/.test(lower)) return playMp3File('./audio/fx/salah_puzzle.mp3', onEnd);
+  if (/semua bentuk terpasang|keren puzzle/.test(lower)) return playMp3File('./audio/fx/keren_puzzle.mp3', onEnd);
+  if (/lebih banyak/.test(lower)) return playMp3File('./audio/fx/tanya_banyak.mp3', onEnd);
+  if (/lebih sedikit/.test(lower)) return playMp3File('./audio/fx/tanya_sedikit.mp3', onEnd);
+  if (/lebih besar/.test(lower)) return playMp3File('./audio/fx/tanya_besar.mp3', onEnd);
+  if (/lebih kecil/.test(lower)) return playMp3File('./audio/fx/tanya_kecil.mp3', onEnd);
   if (/kurang tepat/.test(lower)) return playMp3File('./audio/fx/kurang_tepat.mp3', onEnd);
-  if (/benar sekali|hebat/.test(lower)) return playMp3File('./audio/fx/benar.mp3', onEnd);
+  if (/benar sekali/.test(lower)) return playMp3File('./audio/fx/benar.mp3', onEnd);
+  if (/hebat/.test(lower)) return playMp3File('./audio/fx/hebat.mp3', onEnd);
   const fossilHit = FOSSILS.find(f => lower.includes(f.name.toLowerCase()));
   if (fossilHit) return playMp3File(`./audio/fx/got_${fossilHit.id}.mp3`, onEnd);
   if (/fosil/.test(lower)) return playMp3File('./audio/fx/fosil.mp3', onEnd);
@@ -795,6 +804,7 @@ function stopAllActiveGames() {
   if (typeof stopEnglishGame === 'function') stopEnglishGame();
   else if (typeof clearEnglishTimers === 'function') clearEnglishTimers();
   if (typeof clearFosilTimers === 'function') clearFosilTimers();
+  if (typeof clearMiniTimers === 'function') clearMiniTimers();
   if (typeof stopActiveAudio === 'function') stopActiveAudio();
 }
 
@@ -816,6 +826,7 @@ function switchTab(tab) {
   if (typeof clearHitungTimers === 'function') clearHitungTimers();
   if (typeof clearEnglishTimers === 'function') clearEnglishTimers();
   if (typeof clearFosilTimers === 'function') clearFosilTimers();
+  if (typeof clearMiniTimers === 'function') clearMiniTimers();
   if (typeof stopActiveAudio === 'function') stopActiveAudio();
   activeTab = tab;
   document.body.classList.toggle('tab-lembah-active', tab === 'lembah');
@@ -847,7 +858,7 @@ function switchTab(tab) {
   requestAnimationFrame(() => {
     if ((tab === 'lembah' || tab === 'habitat') && typeof renderLembah === 'function') renderLembah();
     if (tab === 'lencana' && typeof renderLencanaTab === 'function') renderLencanaTab();
-    if (tab === 'album' && typeof renderAlbumTab === 'function') renderAlbumTab();
+    if (tab === 'main' && typeof renderDinoMainHub === 'function') renderDinoMainHub();
     if (tab === 'baca' && typeof renderBacaTab === 'function') renderBacaTab();
     if (tab === 'hitung' && typeof renderHitungTab === 'function') renderHitungTab();
     if (tab === 'english' && typeof renderEnglishTab === 'function') renderEnglishTab();

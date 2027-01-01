@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lembah-dino-pwa-v59';
+const CACHE_NAME = 'lembah-dino-pwa-v60';
 const ASSETS = [
   './',
   './index.html',
@@ -15,6 +15,7 @@ const ASSETS = [
   './js/hitung.js',
   './js/english.js',
   './js/fosil.js',
+  './js/main.js',
   './js/taman.js',
   './js/timer.js',
   './js/init.js',
@@ -30,6 +31,15 @@ const ASSETS = [
   './audio/fx/tetaskan_telur.mp3',
   './audio/fx/waktu_habis.mp3',
   './audio/fx/habitat_baru.mp3',
+  './audio/fx/hebat.mp3',
+  './audio/fx/keren_puzzle.mp3',
+  './audio/fx/salah_pola.mp3',
+  './audio/fx/salah_puzzle.mp3',
+  './audio/fx/salah_timbang.mp3',
+  './audio/fx/tanya_banyak.mp3',
+  './audio/fx/tanya_sedikit.mp3',
+  './audio/fx/tanya_besar.mp3',
+  './audio/fx/tanya_kecil.mp3',
   './audio/op/kali.mp3',
   './audio/op/bagi.mp3',
   './audio/op/puluh.mp3',

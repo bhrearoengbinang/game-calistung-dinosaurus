@@ -419,6 +419,53 @@ function renderTamanShop() {
     });
   }
 
+  // 3b. Koleksi Fosil Rakit (dipindah dari Album ke Tab Dekorasi Taman)
+  const fosilGrid = document.getElementById('shop-fossil-grid');
+  const fosilProg = document.getElementById('shop-fossil-progress');
+  if (fosilGrid && typeof FOSSIL_SETS !== 'undefined') {
+    fosilGrid.innerHTML = '';
+    const assembled = Array.isArray(state.assembledSets) ? state.assembledSets : [];
+    const unlockedCount = state.unlockAll ? FOSSIL_SETS.length : assembled.length;
+    if (fosilProg) fosilProg.textContent = `${unlockedCount} / ${FOSSIL_SETS.length}`;
+    FOSSIL_SETS.forEach(fs => {
+      const unlocked = state.unlockAll || assembled.includes(fs.id);
+      const onStage = state.parkItems.some(p => p.kind === 'fossil' && p.id === fs.id);
+      const wrap = document.createElement('div');
+      wrap.className = 'flex flex-col gap-1';
+      const card = document.createElement('div');
+      card.className = 'rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 text-center';
+      card.style.minHeight = '82px';
+      card.style.borderColor = unlocked ? '#8C6214' : 'var(--border)';
+      card.style.background = unlocked ? 'rgba(232,201,114,0.16)' : 'var(--background)';
+      card.innerHTML = `<div style="opacity:${unlocked ? '1' : '0.32'};filter:${unlocked ? 'none' : 'grayscale(1)'}">${fossilSkeletonHTML(fs.id, 54)}</div><span class="text-[11px] font-bold leading-tight">${unlocked ? fs.name : '???'}</span>`;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'game-btn w-full py-1 px-1.5 rounded-lg border text-[11px] font-semibold';
+      if (unlocked) {
+        btn.textContent = onStage ? 'Tambah Lagi' : 'Pajang';
+        btn.style.borderColor = '#5C8263';
+        btn.style.background = 'rgba(110,148,117,0.18)';
+        btn.addEventListener('click', () => {
+          sfx.pop();
+          state.parkItems.push({ uid: Date.now(), kind: 'fossil', id: fs.id, x: 0.25 + Math.random() * 0.5, y: 0.62 + Math.random() * 0.18, scale: 1.15 });
+          saveState(); renderTamanTab();
+          showToast(`Fosil ${fs.name} dipajang di Taman Dino!`);
+        });
+      } else {
+        btn.textContent = 'Rakit (Fosil)';
+        btn.style.borderColor = 'var(--border)';
+        btn.style.background = 'var(--card)';
+        btn.addEventListener('click', () => {
+          sfx.pop();
+          if (typeof switchTab === 'function') switchTab('fosil');
+        });
+      }
+      wrap.appendChild(card);
+      wrap.appendChild(btn);
+      fosilGrid.appendChild(wrap);
+    });
+  }
+
   // 4. Habitat / Scene
   const habGrid = document.getElementById('shop-habitat-grid');
   if (habGrid) {

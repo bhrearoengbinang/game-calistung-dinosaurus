@@ -12,6 +12,46 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css?v=51" />
+  <style>
+    /* === TAB MAIN (4 MINI-GAME DINO) === */
+    .dino-mini-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 640px) { .dino-mini-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .mini-tab-btn { padding: 9px 8px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+    .bridge-dino-stage {
+      position: relative; width: 100%; max-width: 620px; min-height: 168px;
+      padding: 14px 10px 18px; border-radius: 20px; border: 2px solid #5C8263;
+      background: linear-gradient(180deg, #DDECD9 0%, #B8D5B4 55%, #8FB289 100%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.45), 0 6px 16px rgba(45,68,50,0.14);
+      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .bridge-dino-rail { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; z-index: 2; }
+    #bridge-pattern-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(3px, 1vw, 7px); width: 100%; }
+    .bridge-tile {
+      width: clamp(32px, 11vw, 54px); height: clamp(32px, 11vw, 54px); flex: 0 0 auto;
+      padding: 4px; border-radius: 12px; border: 2px solid rgba(59,74,62,0.28);
+      display: flex; align-items: center; justify-content: center; background: #FFFDF7;
+    }
+    .bridge-tile img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .bentuk-progress-pill { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--background); font-size: 11.5px; font-weight: 700; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+    .bentuk-board-frame { padding: 10px; border-radius: 18px; background: #ECE5D5; border: 2px solid #D3C9B4; display: inline-flex; align-items: center; justify-content: center; }
+    .bentuk-board-mat {
+      width: 232px; height: 232px; border-radius: 13px; background-color: #FAF7F0;
+      background-image: linear-gradient(to right, rgba(35,43,56,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(35,43,56,0.045) 1px, transparent 1px);
+      background-size: 19px 19px; border: 1.5px solid #DED6C4; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; touch-action: none;
+    }
+    @media (min-width: 640px) { .bentuk-board-mat { width: 264px; height: 264px; } }
+    .bentuk-tray-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 92px; gap: 7px; width: 100%; max-width: 390px; margin: 0 auto; touch-action: none; }
+    .bentuk-piece-card {
+      height: 100%; padding: 6px 4px; border-radius: 13px; border: 2px solid var(--border); background: var(--card);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 2px;
+      cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .bentuk-piece-card.is-selected { border-color: #4E7356; background: rgba(110,148,117,0.18); box-shadow: 0 0 0 2px rgba(78,115,86,0.22); }
+    .bentuk-piece-card.is-done { border-color: #5B8C68; background: rgba(91,140,104,0.14); opacity: 0.45; cursor: default; }
+    .bentuk-piece-preview { width: 100%; height: 42px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+    .bentuk-piece-title { font-size: 10.5px; font-weight: 700; line-height: 1.05; pointer-events: none; }
+    .bentuk-piece-sub { font-size: 9.5px; font-weight: 600; color: var(--muted-foreground); line-height: 1.05; pointer-events: none; }
+  </style>
 </head>
 <body>
   <div class="wrap">
@@ -133,16 +173,63 @@
       </div>
     </section>
 
-    <section id="tab-album" class="tab-panel hidden space-y-3">
+    <section id="tab-main" class="tab-panel hidden space-y-3">
       <div class="game-card space-y-3">
-        <div class="flex items-center justify-between flex-wrap gap-2">
-          <div>
-            <h3 class="text-lg font-semibold" style="margin:0">Album Penemuan Purba</h3>
-            <p class="text-xs muted" style="margin:2px 0 0">Koleksi Hewan Rahasia (dari 8 Habitat) &amp; Fosil Rakit</p>
-          </div>
-          <span id="dino-album-progress" class="border rounded-xl px-3 py-1 text-xs font-semibold tabular-nums" style="background:rgba(110,148,117,0.18)">0 / 13</span>
+        <div class="dino-mini-tabs">
+          <button data-mini="jembatan" type="button" class="mini-tab-btn game-btn"><span>Jembatan Pola</span></button>
+          <button data-mini="timbang" type="button" class="mini-tab-btn game-btn"><span>Bandingkan</span></button>
+          <button data-mini="puzzle" type="button" class="mini-tab-btn game-btn"><span>Puzzle Dino</span></button>
+          <button data-mini="bentuk" type="button" class="mini-tab-btn game-btn"><span>Susun Bentuk</span></button>
         </div>
-        <div id="dino-album-grid" class="dino-badge-grid"></div>
+      </div>
+
+      <div id="mini-jembatan" class="mini-panel game-card flex flex-col items-center gap-3 text-center">
+        <h2 class="text-lg font-semibold" style="margin:0">Sambung Pola Jembatan Purba</h2>
+        <div class="bridge-dino-stage">
+          <div class="flex items-center justify-between w-full px-1 text-xs font-bold" style="color:#2B4532">
+            <span>Start</span>
+            <span>Jembatan Lembah Dino</span>
+            <span>Tujuan</span>
+          </div>
+          <div class="bridge-dino-rail">
+            <div id="bridge-pattern-row"></div>
+          </div>
+        </div>
+        <div id="bridge-choices" class="flex flex-wrap items-center justify-center gap-2.5 pt-1"></div>
+        <p id="bridge-feedback" class="text-xs font-semibold muted" style="min-height:20px;margin:0"></p>
+      </div>
+
+      <div id="mini-timbang" class="mini-panel hidden game-card flex flex-col items-center gap-3 text-center">
+        <h2 id="scale-prompt" class="text-lg font-semibold" style="margin:0">Mana yang lebih BANYAK?</h2>
+        <div class="grid-2 w-full" style="max-width:520px;gap:12px">
+          <button id="scale-box-left" type="button" class="game-btn rounded-2xl border-2 p-3 flex items-center justify-center bg-[var(--background)]" style="min-height:150px"></button>
+          <button id="scale-box-right" type="button" class="game-btn rounded-2xl border-2 p-3 flex items-center justify-center bg-[var(--background)]" style="min-height:150px"></button>
+        </div>
+        <p id="scale-feedback" class="text-xs font-semibold muted" style="min-height:20px;margin:0"></p>
+      </div>
+
+      <div id="mini-puzzle" class="mini-panel hidden game-card flex flex-col items-center gap-3 text-center">
+        <h2 id="puzzle-title" class="text-lg font-semibold" style="margin:0">Puzzle Gambar Dino (3×3)</h2>
+        <div id="puzzle-svg-wrap" class="rounded-2xl border-2 p-2.5 bg-[var(--background)]"></div>
+        <div id="puzzle-tray" style="display:grid;grid-template-columns:80px 80px 80px;gap:8px;width:256px;margin:0 auto;"></div>
+        <p id="puzzle-feedback" class="text-xs font-semibold muted" style="min-height:20px;margin:0"></p>
+        <button id="puzzle-reset-btn" type="button" class="game-btn px-4 py-1.5 rounded-xl border text-xs font-semibold bg-[var(--background)]">Ganti Gambar Puzzle</button>
+      </div>
+
+      <div id="mini-bentuk" class="mini-panel hidden game-card flex flex-col items-center gap-3 text-center">
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <h2 id="bentuk-title" class="text-lg font-semibold" style="margin:0">Rakit Brontosaurus</h2>
+          <span id="bentuk-progress-pill" class="bentuk-progress-pill">0 / 7 balok</span>
+        </div>
+        <div class="bentuk-board-frame">
+          <div id="bentuk-board-wrap" class="bentuk-board-mat"></div>
+        </div>
+        <div id="bentuk-tray" class="bentuk-tray-grid"></div>
+        <p id="bentuk-feedback" class="text-xs font-semibold muted" style="min-height:20px;margin:0">Seret atau ketuk balok bentuk ke cekungan yang pas</p>
+        <div class="flex items-center justify-center gap-2">
+          <button id="bentuk-prev-btn" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--background)]">← Sebelumnya</button>
+          <button id="bentuk-next-btn" type="button" class="game-btn border rounded-xl px-3 py-1.5 text-xs font-semibold bg-[var(--background)]">Berikutnya →</button>
+        </div>
       </div>
     </section>
 
@@ -326,7 +413,16 @@
               </div>
             </div>
             <div id="taman-panel-aksesoris" class="taman-cat-panel hidden"><div id="shop-acc-grid" class="grid-3"></div></div>
-            <div id="taman-panel-dekorasi" class="taman-cat-panel hidden"><div id="shop-deco-grid" class="grid-3"></div></div>
+            <div id="taman-panel-dekorasi" class="taman-cat-panel hidden space-y-3">
+              <div id="shop-deco-grid" class="grid-3"></div>
+              <div class="pt-2 border-t space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold">Koleksi Fosil Rakit</span>
+                  <span id="shop-fossil-progress" class="text-[11px] font-semibold px-2 py-0.5 rounded-lg border" style="background:rgba(232,201,114,0.2)">0 / 5</span>
+                </div>
+                <div id="shop-fossil-grid" class="grid-3"></div>
+              </div>
+            </div>
             <div id="taman-panel-habitat" class="taman-cat-panel hidden"><div id="shop-habitat-grid" class="grid-2"></div></div>
           </div>
         </div>
@@ -702,9 +798,9 @@
         <img src="./assets/ui_lembah.png" alt="Habitat" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
         <span>Habitat</span>
       </button>
-      <button data-tab="album" type="button" class="nav-tab">
-        <img src="./assets/ui_fosil.png" alt="Album" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
-        <span>Album</span>
+      <button data-tab="main" type="button" class="nav-tab">
+        <img src="./assets/ui_main.png" onerror="this.onerror=null;this.src='./assets/ui_fosil.png'" alt="Main" width="22" height="22" style="width:22px;height:22px;object-fit:contain;pointer-events:none" draggable="false" />
+        <span>Main</span>
       </button>
       <button data-tab="lembah" type="button" class="nav-tab nav-tab-center">
         <span class="dino-center-diamond" id="dino-center-diamond">
@@ -741,6 +837,7 @@
   <script src="./js/hitung.js"></script>
   <script src="./js/english.js"></script>
   <script src="./js/fosil.js"></script>
+  <script src="./js/main.js"></script>
   <script src="./js/taman.js"></script>
   <script src="./js/timer.js"></script>
   <script src="./js/init.js"></script>
