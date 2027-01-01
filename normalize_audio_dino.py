@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
 """
 Normalisasi Volume Audio Dialog Lembah Dino (disamakan dengan median folder audio/fx)
-+ Pembersihan otomatis noise di akhir file audio/num/8.mp3.
++ Pembersihan otomatis noise di awal & akhir file audio/num/1.mp3 - 12.mp3.
 
 Cara pakai di Git Bash (dalam folder game-calistung-dinosaurus):
-  python normalize_audio_dino.py
+  1. Bersihkan noise awal/akhir angka 1-12 + normalisasi semua volume:
+       python normalize_audio_dino.py
+
+  2. Kalau noise masih sedikit terdengar, naikkan threshold sedikit (misal -34 dB):
+       python normalize_audio_dino.py --noise-threshold -34
+
+  3. Kalau mau bersihkan angka 1-12 saja tanpa normalisasi folder lain:
+       python normalize_audio_dino.py --only-clean-nums
 """
 
 import argparse
@@ -16,7 +23,7 @@ import statistics
 import subprocess
 import sys
 
-VOICE_FOLDERS = ["fx", "num", "op", "hatch", "secret", "enc", "id_vocab", "en", "fosil"]
+VOICE_FOLDERS = ["fx", "num", "op", "hatch", "secret", "enc", "id_vocab", "en", "fosil", "feed"]
 
 
 def measure_mean_db(path):
@@ -27,7 +34,10 @@ def measure_mean_db(path):
 
 
 def get_duration(path):
-    cmd = ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", path]
+    cmd = [
+        "ffprobe", "-v", "error", "-show_entries", "format=duration",
+        "-of", "default=noprint_wrappers=1:nokey=1", path
+    ]
     res = subprocess.run(cmd, capture_output=True, text=True)
     try:
         return float(res.stdout.strip())
@@ -35,26 +45,54 @@ def get_duration(path):
         return None
 
 
-def trim_tail_noise(path, trim_sec=0.14):
-    """Potong sedikit noise di ujung akhir file (khusus audio/num/8.mp3) + fade-out halus."""
-    dur = get_duration(path)
-    if not dur or dur <= trim_sec + 0.25:
-        return False
-    new_dur = dur - trim_sec
-    fade_start = max(0.0, new_dur - 0.06)
-    tmp = path + ".trim.mp3"
-    af = f"atrim=0:{new_dur:.3f},afade=t=out:st={fade_start:.3f}:d=0.06"
-    cmd = [
+def clean_start_end_noise(path, threshold_db=-38):
+    """
+    Bersihkan noise/napas/klik di awal & akhir audio:
+    1. highpass=f=85 buang dengung/pop frekuensi rendah.
+    2. silenceremove potong noise rendah di awal & akhir (via areverse),
+       sambil menyisakan 0.02s bantalan agar huruf awal/akhir tidak kepotong.
+    3. fade-in 25ms & fade-out 45ms agar transisi benar-benar mulus tanpa klik.
+    """
+    tmp1 = path + ".step1.mp3"
+    tmp2 = path + ".step2.mp3"
+    af_trim = (
+        f"highpass=f=85,"
+        f"silenceremove=start_periods=1:start_duration=0.02:start_threshold={threshold_db}dB:start_silence=0.02,"
+        f"areverse,"
+        f"silenceremove=start_periods=1:start_duration=0.02:start_threshold={threshold_db}dB:start_silence=0.02,"
+        f"areverse"
+    )
+    cmd1 = [
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
-        "-i", path, "-af", af, "-c:a", "libmp3lame", "-b:a", "64k", "-ar", "44100",
-        tmp
+        "-i", path, "-af", af_trim, "-c:a", "libmp3lame", "-b:a", "64k", "-ar", "44100",
+        tmp1
     ]
-    res = subprocess.run(cmd, capture_output=True, text=True)
-    if res.returncode == 0 and os.path.exists(tmp):
-        os.replace(tmp, path)
+    res1 = subprocess.run(cmd1, capture_output=True, text=True)
+    if res1.returncode != 0 or not os.path.exists(tmp1):
+        if os.path.exists(tmp1):
+            os.remove(tmp1)
+        return False
+
+    dur = get_duration(tmp1)
+    if not dur or dur < 0.15:
+        # Pengaman: kalau hasil trim terlalu pendek, jangan timpa file asli
+        os.remove(tmp1)
+        return False
+
+    fade_out_start = max(0.0, dur - 0.045)
+    af_fade = f"afade=t=in:st=0:d=0.025,afade=t=out:st={fade_out_start:.3f}:d=0.045"
+    cmd2 = [
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-i", tmp1, "-af", af_fade, "-c:a", "libmp3lame", "-b:a", "64k", "-ar", "44100",
+        tmp2
+    ]
+    res2 = subprocess.run(cmd2, capture_output=True, text=True)
+    os.remove(tmp1)
+    if res2.returncode == 0 and os.path.exists(tmp2):
+        os.replace(tmp2, path)
         return True
-    if os.path.exists(tmp):
-        os.remove(tmp)
+    if os.path.exists(tmp2):
+        os.remove(tmp2)
     return False
 
 
@@ -75,19 +113,35 @@ def adjust_volume_db(path, delta_db):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Normalisasi volume MP3 dialog Lembah Dino + bersihkan noise num/8.mp3")
+    parser = argparse.ArgumentParser(description="Bersihkan noise angka 1-12 + normalisasi volume MP3 Lembah Dino")
     parser.add_argument("--dry-run", action="store_true", help="Hanya cek dB tanpa mengubah file")
     parser.add_argument("--tolerance", type=float, default=1.2, help="Abaikan jika selisih <= dB ini (default: 1.2 dB)")
-    parser.add_argument("--trim8", type=float, default=0.14, help="Detik yang dipotong dari akhir audio/num/8.mp3 (default: 0.14s)")
+    parser.add_argument("--noise-threshold", type=int, default=-38, help="Ambang batas noise dB untuk angka 1-12 (default: -38)")
+    parser.add_argument("--no-clean-nums", action="store_true", help="Lewati pembersihan noise awal/akhir angka 1-12")
+    parser.add_argument("--only-clean-nums", action="store_true", help="Hanya bersihkan noise angka 1-12 tanpa normalisasi volume")
     args = parser.parse_args()
 
     if not shutil.which("ffmpeg"):
         sys.exit("ERROR: ffmpeg tidak ditemukan di PATH. Install: winget install Gyan.FFmpeg")
 
-    num8 = os.path.join("audio", "num", "8.mp3")
-    if os.path.exists(num8) and not args.dry_run:
-        if trim_tail_noise(num8, args.trim8):
-            print(f"[TRIM] Noise akhir di {num8} dibersihkan (-{args.trim8}s + fade-out).")
+    if not args.no_clean_nums and not args.dry_run:
+        print(f"--- Membersihkan noise awal & akhir audio/num/1.mp3 - 12.mp3 (threshold {args.noise_threshold} dB) ---")
+        cleaned_n = 0
+        for n in range(1, 13):
+            p = os.path.join("audio", "num", f"{n}.mp3")
+            if not os.path.exists(p):
+                continue
+            before_dur = get_duration(p) or 0.0
+            if clean_start_end_noise(p, threshold_db=args.noise_threshold):
+                after_dur = get_duration(p) or 0.0
+                print(f"  [CLEAN] {p}: {before_dur:.2f}s -> {after_dur:.2f}s")
+                cleaned_n += 1
+            else:
+                print(f"  [SKIP]  {p}: dilewati agar suara utama tidak terpotong")
+        print(f"Selesai membersihkan {cleaned_n} file angka.\n")
+
+    if args.only_clean_nums:
+        return
 
     fx_files = sorted(glob.glob(os.path.join("audio", "fx", "*.mp3")))
     if not fx_files:

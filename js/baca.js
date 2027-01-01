@@ -269,7 +269,7 @@ function showHatchReveal(dino) {
   if (title) title.textContent = `${dino.name} Menetas!`;
   if (desc) desc.textContent = `Selamat! Telur ${dino.name} sudah pecah dan sekarang bermain di Taman Dino.`;
   modal.classList.remove('hidden');
-  speak(`Selamat! Telur ${dino.name} berhasil menetas!`, { lang: 'id-ID', mp3: `./audio/hatch/${dino.id}.mp3` });
+  speak(`Selamat! ${dino.name}-mu sudah menetas!`, { lang: 'id-ID', mp3: `./audio/hatch/${dino.id}.mp3` });
 }
 
 function warmEggStep() {
@@ -305,7 +305,7 @@ function finishBacaRead() {
   sfx.success();
   awardCoins(1, 3);
   const eggMsg = warmEggStep();
-  if (!eggMsg || !eggMsg.includes('MENETAS')) speak('Benar sekali!');
+  if (!eggMsg || !/menetas/i.test(eggMsg)) speak('Benar sekali!');
   bacaPhase = 'write';
   bacaTyped = '';
   const fb = document.getElementById('baca-feedback');

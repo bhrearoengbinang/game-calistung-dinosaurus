@@ -305,6 +305,7 @@ function rewardEnFood() {
     awardCoins(1, 10);
     bonus = ` · Kenyang ${diet.label}! Bonus +10 Koin`;
     showDinoFeedModal(dino, diet);
+    speak(`Selamat! ${dino.name}-mu sudah kenyang dan bertambah besar!`, { lang: 'id-ID', mp3: `./audio/feed/${dino.id}.mp3` });
   }
   saveState();
   renderEnFoodBar();
@@ -325,7 +326,7 @@ function handleEnPick(opt, btn) {
     const { bonus, fedFull } = rewardEnFood();
     if (fb) fb.textContent = `Benar sekali. "${enTarget.word}" = ${enTarget.id} (+3 Koin)${bonus}`;
     if (fedFull) {
-      speak('Benar sekali!');
+      // Suara kenyang & bertambah besar sudah diputar oleh rewardEnFood()
     } else {
       const go = advanceEnOnce();
       enFallbackTimer = setTimeout(go, 3200);
@@ -362,11 +363,11 @@ function handleEnSpell(ch, idx) {
       const fb = document.getElementById('en-feedback');
       if (fb) fb.textContent = `Hebat. "${enTarget.word.toUpperCase()}" (+4 Koin)${bonus}`;
       if (fedFull) {
-        speak(enTarget.word, { lang: 'en-US' });
+        // Suara kenyang & bertambah besar sudah diputar oleh rewardEnFood()
       } else {
         const go = advanceEnOnce();
         enFallbackTimer = setTimeout(go, 3200);
-        speak(enTarget.word, { lang: 'en-US', onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
+        speak('Benar sekali!', { onEnd: () => { if (enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } enTimer = setTimeout(go, 700); } });
       }
     }
   } else {

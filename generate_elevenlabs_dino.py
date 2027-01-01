@@ -83,7 +83,8 @@ for did, name in {
     "spino": "Spino",
     "diplo": "Diplo",
 }.items():
-    VOICE_CLIPS[f"audio/hatch/{did}.mp3"] = (f"Selamat! Telur {name} berhasil menetas!", "id")
+    VOICE_CLIPS[f"audio/hatch/{did}.mp3"] = (f"Selamat! {name}-mu sudah menetas!", "id")
+    VOICE_CLIPS[f"audio/feed/{did}.mp3"] = (f"Selamat! {name}-mu sudah kenyang dan bertambah besar!", "id")
 
 # 4. Ucapan 8 Hewan Purba Rahasia
 for sid, name in {
@@ -118,7 +119,7 @@ for slug, text in {'red': 'Merah', 'blue': 'Biru', 'green': 'Hijau', 'yellow': '
 
 # 7. 34 Kosakata Bahasa Inggris (English Corner, lang=en)
 for word in ['apple', 'ball', 'bird', 'blue', 'book', 'cat', 'chair', 'cup', 'dinosaur', 'dog', 'egg', 'fifteen', 'fish', 'five', 'frog', 'green', 'leaf', 'lion', 'one', 'orange', 'purple', 'red', 'rock', 'seven', 'sun', 'table', 'ten', 'tree', 'turtle', 'twelve', 'twenty', 'two', 'volcano', 'yellow', 'three', 'four', 'six', 'eight', 'nine', 'eleven', 'thirteen', 'fourteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen']:
-    VOICE_CLIPS[f"audio/en/{word}.mp3"] = (word, "en")
+    VOICE_CLIPS[f"audio/en/{word}.mp3"] = ("Sun." if word == "sun" else word, "en")
 
 
 def generate_voice(api_key, voice_id, model_id, out_path, text, language_code):
