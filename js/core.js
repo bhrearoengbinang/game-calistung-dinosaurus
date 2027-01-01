@@ -822,6 +822,8 @@ function switchTab(tab) {
     }
   }
   if (activeTab === 'baca' && tab !== 'baca' && typeof stopBacaMic === 'function') stopBacaMic();
+  if (activeTab === 'hitung' && tab !== 'hitung' && typeof stopHitungGame === 'function') stopHitungGame();
+  if (activeTab === 'english' && tab !== 'english' && typeof stopEnglishGame === 'function') stopEnglishGame();
   if (typeof clearBacaTimers === 'function') clearBacaTimers();
   if (typeof clearHitungTimers === 'function') clearHitungTimers();
   if (typeof clearEnglishTimers === 'function') clearEnglishTimers();

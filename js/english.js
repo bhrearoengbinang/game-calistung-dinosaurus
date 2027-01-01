@@ -1,9 +1,7 @@
 function stopEnglishGame() {
   clearEnglishTimers();
-  if (typeof enMode !== 'undefined' && enMode !== 'learn') {
-    enMode = 'learn';
-    if (typeof renderEnglishTab === 'function') renderEnglishTab();
-  }
+  if (typeof enStarted !== 'undefined') enStarted = false;
+  if (typeof renderEnglishTab === 'function') renderEnglishTab();
 }
 function clearEnglishTimers() { if (typeof enTimer !== 'undefined' && enTimer) { clearTimeout(enTimer); enTimer = null; } if (typeof enFallbackTimer !== 'undefined' && enFallbackTimer) { clearTimeout(enFallbackTimer); enFallbackTimer = null; } }
 'use strict';
@@ -67,7 +65,8 @@ const EN_WORDS = [
   { word: 'tree',     id: 'Pohon',      cat: 'Objek', svg: decoSVG('pine', 54) }
 ];
 
-let enMode = 'learn'; // 'learn' | 'listen' | 'spell'
+let enMode = 'listen'; // 'learn' | 'listen' | 'spell'
+let enStarted = false;
 let enCat = 'Semua';
 let enTarget = null;
 let enSpellTyped = '';
@@ -86,6 +85,39 @@ function getEnPool() {
   return enCat === 'Semua' ? EN_WORDS : EN_WORDS.filter(x => x.cat === enCat);
 }
 
+function syncEnglishStartUI() {
+  const ov = document.getElementById('en-start-overlay');
+  const lBox = document.getElementById('en-listen-panel');
+  const sBox = document.getElementById('en-spell-panel');
+  const learnBox = document.getElementById('en-learn-panel');
+  const spBtn = document.getElementById('en-speak-btn');
+  const art = document.getElementById('en-start-dino');
+  const titleEl = document.getElementById('en-start-title');
+  const subEl = document.getElementById('en-start-sub');
+
+  const needsStart = (enMode === 'listen' || enMode === 'spell') && !enStarted;
+  if (ov) ov.classList.toggle('hidden', !needsStart);
+  if (learnBox) learnBox.classList.toggle('hidden', enMode !== 'learn');
+  if (lBox) lBox.classList.toggle('hidden', enMode !== 'listen' || !enStarted);
+  if (sBox) sBox.classList.toggle('hidden', enMode !== 'spell' || !enStarted);
+  if (spBtn) spBtn.classList.toggle('hidden', enMode === 'learn' || !enStarted);
+
+  if (needsStart) {
+    if (art && typeof dinoSVG === 'function') {
+      art.innerHTML = dinoSVG(state.activeDino || 'bronto', 72, getDinoAcc(state.activeDino));
+    }
+    if (enMode === 'listen') {
+      if (titleEl) titleEl.textContent = 'Siap main Dengar & Tebak?';
+      if (subEl) subEl.textContent = 'Dengarkan kata bahasa Inggrisnya lalu pilih gambar yang sesuai!';
+    } else {
+      if (titleEl) titleEl.textContent = 'Siap main Susun Huruf?';
+      if (subEl) subEl.textContent = 'Susun huruf bahasa Inggris sesuai gambar dan artinya!';
+    }
+    const fb = document.getElementById('en-feedback');
+    if (fb) fb.textContent = 'Tekan tombol Mulai untuk memulai permainan!';
+  }
+}
+
 function renderEnglishTab() {
   document.querySelectorAll('.en-mode-btn').forEach(b => {
     const on = b.dataset.enmode === enMode;
@@ -97,8 +129,15 @@ function renderEnglishTab() {
     b.style.background = on ? 'rgba(78,115,86,0.14)' : 'var(--card)';
     b.style.borderColor = on ? '#4E7356' : 'var(--border)';
   });
-  if (!enTarget) newEnglishWord(false);
-  else drawEnglishPanel();
+  if (enMode === 'learn') {
+    if (!enTarget) newEnglishWord(false);
+    else drawEnglishPanel();
+  } else if (enStarted) {
+    if (!enTarget) newEnglishWord(false);
+    else drawEnglishPanel();
+  } else {
+    syncEnglishStartUI();
+  }
   renderEnFoodBar();
 }
 
@@ -142,14 +181,8 @@ function speakBilingualCard(item) {
 }
 
 function drawEnglishPanel() {
-  const learnBox = document.getElementById('en-learn-panel');
-  const lBox = document.getElementById('en-listen-panel');
-  const sBox = document.getElementById('en-spell-panel');
-  const spBtn = document.getElementById('en-speak-btn');
-  if (learnBox) learnBox.classList.toggle('hidden', enMode !== 'learn');
-  if (lBox) lBox.classList.toggle('hidden', enMode !== 'listen');
-  if (sBox) sBox.classList.toggle('hidden', enMode !== 'spell');
-  if (spBtn) spBtn.classList.toggle('hidden', enMode === 'learn');
+  syncEnglishStartUI();
+  if ((enMode === 'listen' || enMode === 'spell') && !enStarted) return;
 
   if (enMode === 'learn') {
     const grid = document.getElementById('en-learn-grid');
@@ -387,20 +420,41 @@ function handleEnSpell(ch, idx) {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.en-mode-btn').forEach(b => b.addEventListener('click', () => {
-    enMode = b.dataset.enmode; sfx.pop(); renderEnglishTab(); newEnglishWord(true);
+    clearEnTimers();
+    if (typeof stopActiveAudio === 'function') stopActiveAudio();
+    enMode = b.dataset.enmode;
+    enStarted = false;
+    sfx.pop();
+    renderEnglishTab();
+    if (enMode === 'learn') newEnglishWord(false);
   }));
   document.querySelectorAll('.en-cat-btn').forEach(b => b.addEventListener('click', () => {
-    enCat = b.dataset.encat; sfx.pop(); renderEnglishTab(); newEnglishWord(true);
+    enCat = b.dataset.encat;
+    sfx.pop();
+    renderEnglishTab();
+    if (enMode === 'learn') newEnglishWord(false);
+    else if (enStarted) newEnglishWord(true);
   }));
+  const enStartBtn = document.getElementById('en-start-btn');
+  if (enStartBtn) enStartBtn.addEventListener('click', () => {
+    sfx.pop();
+    enStarted = true;
+    newEnglishWord(true);
+  });
   const sp = document.getElementById('en-speak-btn');
-  if (sp) sp.addEventListener('click', () => { if (enTarget) speak(enTarget.word, { lang: 'en-US' }); });
+  if (sp) sp.addEventListener('click', () => { if (enTarget && enStarted) speak(enTarget.word, { lang: 'en-US' }); });
   const goQuiz = document.getElementById('en-goto-quiz-btn');
-  if (goQuiz) goQuiz.addEventListener('click', () => { enMode = 'listen'; sfx.pop(); renderEnglishTab(); newEnglishWord(true); });
+  if (goQuiz) goQuiz.addEventListener('click', () => {
+    enMode = 'listen';
+    enStarted = false;
+    sfx.pop();
+    renderEnglishTab();
+  });
   const feedClose = document.getElementById('dino-feed-close');
   const feedModal = document.getElementById('dino-feed-modal');
   if (feedClose && feedModal) feedClose.addEventListener('click', () => {
     sfx.pop();
     feedModal.classList.add('hidden');
-    if (activeTab === 'english' && enMode !== 'learn') newEnglishWord(true);
+    if (activeTab === 'english' && enMode !== 'learn' && enStarted) newEnglishWord(true);
   });
 });

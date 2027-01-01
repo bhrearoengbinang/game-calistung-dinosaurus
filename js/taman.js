@@ -323,28 +323,31 @@ function renderTamanShop() {
 
   // 1b. Hewan Rahasia (dari Hitung 1–20 — TIDAK bisa dibeli pakai koin!)
   const sGrid = document.getElementById('shop-secret-grid');
+  const sProg = document.getElementById('shop-secret-progress');
   if (sGrid) {
     sGrid.innerHTML = '';
     const ownedSecrets = Array.isArray(state.ownedSecrets) ? state.ownedSecrets : [];
+    const unlockedSecCount = state.unlockAll ? SECRET_ANIMALS.length : ownedSecrets.length;
+    if (sProg) sProg.textContent = `${unlockedSecCount} / ${SECRET_ANIMALS.length}`;
     SECRET_ANIMALS.forEach(sec => {
       const unlocked = state.unlockAll || ownedSecrets.includes(sec.id);
       const hab = HABITATS.find(h => h.id === sec.hab) || HABITATS[0];
       const onStage = state.parkItems.some(p => p.kind === 'secret' && p.id === sec.id);
       const wrap = document.createElement('div');
-      wrap.className = 'flex flex-col gap-1';
+      wrap.className = 'flex flex-col gap-1.5';
       const card = document.createElement('div');
-      card.className = 'rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 text-center';
-      card.style.minHeight = '82px';
+      card.className = 'rounded-xl border-2 p-2.5 flex flex-col items-center justify-center gap-1.5 text-center';
+      card.style.minHeight = '88px';
       card.style.borderColor = unlocked ? '#8C6214' : 'var(--border)';
       card.style.background = unlocked ? 'rgba(232,201,114,0.16)' : 'var(--background)';
-      card.innerHTML = `${secretAnimalSVG(sec.id, 52, !unlocked)}<span class="text-[11px] font-bold leading-tight">${unlocked ? sec.name : '???'}</span>`;
+      card.innerHTML = `${secretAnimalSVG(sec.id, 50, !unlocked)}<span class="text-[11px] font-bold leading-tight">${unlocked ? sec.name : '???'}</span>`;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'w-full py-1.5 rounded-xl border text-[10px] font-semibold flex items-center justify-center gap-1';
+      btn.className = 'w-full py-1.5 px-2 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1';
       if (unlocked) {
-        btn.textContent = onStage ? 'Di Taman' : 'Taruh Taman';
+        btn.textContent = onStage ? '✓ Di Taman' : 'Taruh Taman';
         btn.style.borderColor = '#5C8263';
-        btn.style.background = onStage ? 'rgba(110,148,117,0.22)' : 'rgba(93,144,181,0.18)';
+        btn.style.background = onStage ? 'rgba(110,148,117,0.24)' : 'rgba(93,144,181,0.18)';
         btn.style.color = '#2E4C34';
         btn.addEventListener('click', () => {
           if (!state.parkItems.some(p => p.kind === 'secret' && p.id === sec.id)) {
@@ -431,37 +434,41 @@ function renderTamanShop() {
       const unlocked = state.unlockAll || assembled.includes(fs.id);
       const onStage = state.parkItems.some(p => p.kind === 'fossil' && p.id === fs.id);
       const wrap = document.createElement('div');
-      wrap.className = 'flex flex-col gap-1';
+      wrap.className = 'flex flex-col gap-1.5';
       const card = document.createElement('div');
-      card.className = 'rounded-xl border-2 p-2 flex flex-col items-center justify-center gap-1 text-center';
-      card.style.minHeight = '82px';
+      card.className = 'rounded-xl border-2 p-2.5 flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer';
+      card.style.minHeight = '88px';
       card.style.borderColor = unlocked ? '#8C6214' : 'var(--border)';
       card.style.background = unlocked ? 'rgba(232,201,114,0.16)' : 'var(--background)';
-      card.innerHTML = `<div style="opacity:${unlocked ? '1' : '0.32'};filter:${unlocked ? 'none' : 'grayscale(1)'}">${fossilSkeletonHTML(fs.id, 54)}</div><span class="text-[11px] font-bold leading-tight">${unlocked ? fs.name : '???'}</span>`;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'game-btn w-full py-1 px-1.5 rounded-lg border text-[11px] font-semibold';
-      if (unlocked) {
-        btn.textContent = onStage ? 'Tambah Lagi' : 'Pajang';
-        btn.style.borderColor = '#5C8263';
-        btn.style.background = 'rgba(110,148,117,0.18)';
-        btn.addEventListener('click', () => {
+      card.innerHTML = `<div style="opacity:${unlocked ? '1' : '0.32'};filter:${unlocked ? 'none' : 'grayscale(1)'}">${fossilSkeletonHTML(fs.id, 52)}</div><span class="text-[11px] font-bold leading-tight">${unlocked ? fs.name : '???'}</span>`;
+      const doAction = () => {
+        if (unlocked) {
           sfx.pop();
           state.parkItems.push({ uid: Date.now(), kind: 'fossil', id: fs.id, x: 0.25 + Math.random() * 0.5, y: 0.62 + Math.random() * 0.18, scale: 1.15 });
           saveState(); renderTamanTab();
           showToast(`Fosil ${fs.name} dipajang di Taman Dino!`);
-        });
+        } else {
+          sfx.pop();
+          if (typeof switchTab === 'function') switchTab('fosil');
+        }
+      };
+      card.addEventListener('click', doAction);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-full py-1.5 px-2 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1';
+      if (unlocked) {
+        btn.textContent = onStage ? '+ Tambah Lagi' : 'Pajang Taman';
+        btn.style.borderColor = '#5C8263';
+        btn.style.background = 'rgba(110,148,117,0.22)';
+        btn.style.color = '#2E4C34';
       } else {
         btn.textContent = 'Rakit (Fosil)';
         btn.style.borderColor = 'var(--border)';
         btn.style.background = 'var(--card)';
-        btn.addEventListener('click', () => {
-          sfx.pop();
-          if (typeof switchTab === 'function') switchTab('fosil');
-        });
+        btn.style.color = 'var(--muted)';
       }
-      wrap.appendChild(card);
-      wrap.appendChild(btn);
+      btn.addEventListener('click', doAction);
+      wrap.append(card, btn);
       fosilGrid.appendChild(wrap);
     });
   }
