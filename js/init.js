@@ -64,6 +64,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mEl) mEl.textContent = String(state.stats.mathCount);
     if (eEl) eEl.textContent = String(state.stats.englishCount);
     if (fEl) fEl.textContent = String(state.foundFossils.length);
+    const ptEl = document.getElementById('pstat-playtime');
+    if (ptEl) ptEl.textContent = typeof formatPlayDuration === 'function' ? formatPlayDuration(state.totalPlaySec) : '0 detik';
     if (typeof renderLembah === 'function') renderLembah();
     if (childProfileModal) childProfileModal.classList.remove('hidden');
   }
@@ -145,26 +147,94 @@ document.addEventListener('DOMContentLoaded', () => {
     doResetProgress();
   });
 
-  document.getElementById('parent-cert-btn').addEventListener('click', () => {
-    const c = document.createElement('canvas'); c.width = 900; c.height = 580;
+  function downloadDinoCertificate() {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 600;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#F5F1E6'; ctx.fillRect(0, 0, 900, 580);
-    ctx.strokeStyle = '#6E9475'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, 852, 532);
-    ctx.strokeStyle = '#D4846A'; ctx.lineWidth = 3; ctx.strokeRect(38, 38, 824, 504);
+    ctx.fillStyle = '#F5F1E6'; ctx.fillRect(0, 0, 900, 600);
+    ctx.strokeStyle = '#6E9475'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, 852, 552);
+    ctx.strokeStyle = '#D4846A'; ctx.lineWidth = 3; ctx.strokeRect(38, 38, 824, 524);
     ctx.fillStyle = '#2F3B34'; ctx.textAlign = 'center';
-    ctx.font = 'bold 34px Fredoka, sans-serif'; ctx.fillText('SERTIFIKAT PENJAGA LEMBAH DINO', 450, 140);
+    ctx.font = 'bold 34px Fredoka, sans-serif'; ctx.fillText('SERTIFIKAT PENJAGA LEMBAH DINO', 450, 126);
     ctx.fillStyle = '#4C7053'; ctx.font = 'bold 30px Fredoka, sans-serif';
-    ctx.fillText((state.childName || 'PENJAGA DINO').toUpperCase() + (state.childAge ? ` (${state.childAge} Thn)` : ''), 450, 210);
-    ctx.fillStyle = '#2F3B34'; ctx.font = 'bold 22px Fredoka, sans-serif';
-    ctx.fillText(`Bintang: ${state.stars}  ·  Dino: ${state.ownedDinos.length}/${DINOS.length}  ·  Fosil: ${state.foundFossils.length}/${FOSSILS.length}`, 450, 290);
-    ctx.font = '18px Fredoka, sans-serif';
-    ctx.fillText(`Kalimat Dibaca: ${state.stats.readCount}  ·  Hitung: ${state.stats.mathCount}  ·  English: ${state.stats.englishCount}`, 450, 350);
-    ctx.fillStyle = '#5F6B64';
-    ctx.fillText(`Tanggal: ${formatDateDDMMYYYY()}`, 450, 448);
-    ctx.fillText('Lembah Dino — Calistung & Bahasa Inggris', 450, 482);
+    ctx.fillText((state.childName || 'PENJAGA DINO').toUpperCase() + (state.childAge ? ` (${state.childAge} Thn)` : ''), 450, 192);
+    ctx.fillStyle = '#2F3B34'; ctx.font = 'bold 21px Fredoka, sans-serif';
+    const assembledLen = Array.isArray(state.assembledSets) ? state.assembledSets.length : 0;
+    ctx.fillText(`Bintang: ${state.stars}  ·  Dino: ${state.ownedDinos.length}/${DINOS.length}  ·  Fosil Rakit: ${assembledLen}/${typeof FOSSIL_SETS !== 'undefined' ? FOSSIL_SETS.length : 5}`, 450, 266);
+    ctx.font = '19px Fredoka, sans-serif';
+    ctx.fillText(`Kalimat Dibaca: ${state.stats.readCount}  ·  Hitung: ${state.stats.mathCount}  ·  English: ${state.stats.englishCount}`, 450, 322);
+    const playStr = typeof formatPlayDuration === 'function' ? formatPlayDuration(state.totalPlaySec) : '0 detik';
+    ctx.fillStyle = '#3C5D43'; ctx.font = 'bold 21px Fredoka, sans-serif';
+    ctx.fillText(`Total Lama Bermain & Belajar: ${playStr}`, 450, 384);
+    ctx.fillStyle = '#5F6B64'; ctx.font = '17px Fredoka, sans-serif';
+    ctx.fillText(`Tanggal: ${formatDateDDMMYYYY()}`, 450, 466);
+    ctx.fillText('Lembah Dino — Calistung, Logika & Bahasa Inggris', 450, 500);
     const a = document.createElement('a');
     a.download = `sertifikat-lembah-dino-${formatDateDDMMYYYY().replace(/\//g, '-')}.png`;
     a.href = c.toDataURL('image/png'); a.click(); sfx.success();
+  }
+
+  document.getElementById('parent-cert-btn').addEventListener('click', downloadDinoCertificate);
+
+  // --- PANDUAN ORANG TUA (HELP MODAL) ---
+  const parentHelpModal = document.getElementById('parent-help-modal');
+  function syncHelpStats() {
+    const nm = (state.childName || '').trim() || 'Penjaga Dino';
+    const ag = (state.childAge || '').trim();
+    const setT = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
+    setT('help-child-name', nm);
+    setT('help-child-meta', ag ? `Usia ${ag} tahun · Ringkasan belajar & bermain` : 'Ringkasan belajar & bermain');
+    setT('help-stat-playtime', typeof formatPlayDuration === 'function' ? formatPlayDuration(state.totalPlaySec) : '0 detik');
+    setT('help-stat-read', state.stats.readCount || 0);
+    setT('help-stat-math', state.stats.mathCount || 0);
+    setT('help-stat-eng', state.stats.englishCount || 0);
+    setT('help-stat-fosil', (state.foundFossils || []).length);
+    setT('help-stat-stars', state.stars || 0);
+    setT('help-stat-coins', state.coins || 0);
+    setT('help-stat-dinos', `${(state.ownedDinos || []).length}/${DINOS.length}`);
+    setT('help-stat-assembled', `${(state.assembledSets || []).length}/${typeof FOSSIL_SETS !== 'undefined' ? FOSSIL_SETS.length : 5}`);
+  }
+  function switchHelpTab(tabName) {
+    document.querySelectorAll('.help-tab-btn').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.helptab === tabName);
+    });
+    document.querySelectorAll('.help-panel').forEach(p => {
+      const show = p.id === `help-panel-${tabName}`;
+      p.classList.toggle('hidden', !show);
+      p.style.display = show ? 'flex' : 'none';
+    });
+    if (tabName === 'statistik') syncHelpStats();
+  }
+  function closeParentHelpModal() {
+    if (parentHelpModal) parentHelpModal.classList.add('hidden');
+    try { localStorage.setItem('lembah_dino_help_seen_v1', '1'); } catch (_) {}
+  }
+  window.openParentHelpModal = function openParentHelpModal(tabName = 'fitur', isFirstTime = false) {
+    if (!parentHelpModal) return;
+    const wb = document.getElementById('help-welcome-banner');
+    if (wb) wb.classList.toggle('hidden', !isFirstTime);
+    syncHelpStats();
+    switchHelpTab(tabName);
+    parentHelpModal.classList.remove('hidden');
+  };
+  const btnParentHelp = document.getElementById('btn-parent-help');
+  if (btnParentHelp) btnParentHelp.addEventListener('click', () => { sfx.pop(); window.openParentHelpModal('fitur', false); });
+  const btnHelpClose = document.getElementById('parent-help-close');
+  const btnHelpOk = document.getElementById('parent-help-ok');
+  if (btnHelpClose) btnHelpClose.addEventListener('click', () => { sfx.pop(); closeParentHelpModal(); });
+  if (btnHelpOk) btnHelpOk.addEventListener('click', () => { sfx.pop(); closeParentHelpModal(); });
+  if (parentHelpModal) parentHelpModal.addEventListener('click', e => { if (e.target === parentHelpModal) closeParentHelpModal(); });
+  document.querySelectorAll('.help-tab-btn').forEach(b => {
+    b.addEventListener('click', () => { sfx.pop(); switchHelpTab(b.dataset.helptab); });
+  });
+  const helpCertBtn = document.getElementById('help-cert-btn');
+  if (helpCertBtn) helpCertBtn.addEventListener('click', downloadDinoCertificate);
+  const helpGotoParent = document.getElementById('help-goto-parent-btn');
+  if (helpGotoParent) helpGotoParent.addEventListener('click', () => {
+    sfx.pop(); closeParentHelpModal(); requestParentPin(() => openParentModal(false));
+  });
+  const helpGotoTimer = document.getElementById('help-goto-timer-btn');
+  if (helpGotoTimer) helpGotoTimer.addEventListener('click', () => {
+    sfx.pop(); closeParentHelpModal(); requestParentPin(() => openTimerScheduleModal());
   });
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

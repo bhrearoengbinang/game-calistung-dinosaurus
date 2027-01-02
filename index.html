@@ -18,11 +18,12 @@
     @media (min-width: 640px) { .dino-mini-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     .mini-tab-btn { padding: 9px 8px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
     .bridge-dino-stage {
-      position: relative; width: 100%; max-width: 640px; min-height: 196px;
-      padding: 14px 10px 20px; border-radius: 20px; border: 2px solid #5C8263;
+      position: relative; width: 100%; max-width: 640px; min-height: 184px;
+      padding: 12px 8px 16px; border-radius: 20px; border: 2px solid #5C8263;
       background-color: #294131;
       box-shadow: inset 0 0 0 1px rgba(255,255,255,0.28), 0 6px 16px rgba(45,68,50,0.18);
-      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 12px;
+      overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px;
+      box-sizing: border-box;
     }
     .bridge-dino-stage::before {
       content: ''; position: absolute; inset: 0;
@@ -38,16 +39,45 @@
       background: rgba(255,252,244,0.92); color: #243C2B; font-size: 11px; font-weight: 800;
       box-shadow: 0 2px 6px rgba(0,0,0,0.16);
     }
-    .bridge-dino-rail { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; z-index: 2; padding: 8px 6px; border-radius: 16px; background: rgba(255,252,244,0.16); }
-    #bridge-pattern-row { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: clamp(3px, 1vw, 7px); width: 100%; }
+    .bridge-dino-rail {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 100%; z-index: 2; padding: 6px 4px; border-radius: 14px;
+      background: rgba(255,252,244,0.18); box-sizing: border-box;
+    }
+    #bridge-pattern-row {
+      display: flex; flex-wrap: nowrap; align-items: center; justify-content: center;
+      gap: clamp(2px, 0.9vw, 6px); width: 100%; box-sizing: border-box;
+    }
     .bridge-tile {
-      width: clamp(34px, 10.5vw, 56px); height: clamp(34px, 10.5vw, 56px); flex: 0 0 auto;
-      padding: 4px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.85);
+      flex: 1 1 0; min-width: 0; max-width: 54px; aspect-ratio: 1 / 1;
+      padding: clamp(2px, 0.7vw, 4px); border-radius: clamp(8px, 2vw, 12px);
+      border: 2px solid rgba(255,255,255,0.88);
       display: flex; align-items: center; justify-content: center; background: #FFFDF7;
-      box-shadow: 0 3px 8px rgba(18,30,22,0.28);
+      box-shadow: 0 3px 8px rgba(18,30,22,0.28); box-sizing: border-box;
       font-weight: 800; color: #232B38; font-variant-numeric: tabular-nums;
     }
-    .bridge-tile img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    .bridge-tile img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+    /* === MODAL PANDUAN ORANG TUA === */
+    .help-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .help-tab-btn {
+      padding: 8px 6px; border-radius: 12px; border: 1.5px solid var(--border);
+      background: var(--card); font-size: 11.5px; font-weight: 700; color: var(--foreground);
+      cursor: pointer; text-align: center; line-height: 1.2;
+    }
+    .help-tab-btn.is-active {
+      background: rgba(110,148,117,0.22); border-color: #4E7356; color: #243C2B;
+    }
+    .help-item-card {
+      border: 1.5px solid var(--border); border-radius: 14px; background: var(--background);
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; text-align: left;
+    }
+    .help-item-title { font-size: 12.5px; font-weight: 800; color: #243C2B; }
+    .help-item-desc { font-size: 11.5px; color: var(--muted-foreground); line-height: 1.45; }
+    .help-step-list { margin: 4px 0 0; padding-left: 16px; font-size: 11.5px; color: var(--muted-foreground); line-height: 1.5; }
+    .help-stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
+    .help-stat-box { border: 1.5px solid var(--border); border-radius: 12px; background: var(--card); padding: 8px 4px; }
+    .help-stat-num { font-size: 17px; font-weight: 800; color: #243C2B; font-variant-numeric: tabular-nums; }
+    .help-stat-lbl { font-size: 10.5px; color: var(--muted-foreground); font-weight: 600; }
     .logika-compare-row {
       width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
       align-items: center; gap: 12px;
@@ -172,6 +202,10 @@
         </button>
         <button id="hdr-admin-pill" type="button" class="game-btn pill hidden" title="Panel Admin" style="background:rgba(232,201,114,0.22);border-color:rgba(140,98,20,0.32);color:#6B4A0E">
           <span>Admin</span>
+        </button>
+        <button id="btn-parent-help" type="button" class="game-btn pill" title="Panduan Orang Tua &amp; Bantuan" style="background:rgba(110,148,117,0.16);border-color:rgba(78,115,86,0.34);color:#2E4C34">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>Panduan</span>
         </button>
         <button id="btn-parent-modal" type="button" class="game-btn pill" title="Pojok Orang Tua">
           <img src="./assets/ui_parent.png" alt="" width="17" height="17" style="width:17px;height:17px;object-fit:contain" draggable="false" />
@@ -537,6 +571,10 @@
           <div class="border rounded-xl p-2 bg-[var(--card)]"><div id="pstat-eng" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">English</div></div>
           <div class="border rounded-xl p-2 bg-[var(--card)]"><div id="pstat-fosil" class="text-lg font-semibold tabular-nums">0</div><div class="text-[11px] muted">Fosil</div></div>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--border);border-radius:12px;padding:8px 12px;background:rgba(110,148,117,0.12);font-size:12px">
+          <span style="font-weight:700;color:#2E4C34">Total Lama Bermain</span>
+          <strong id="pstat-playtime" class="tabular-nums" style="color:#243C2B">0 detik</strong>
+        </div>
         <div class="border rounded-2xl resume-box">
           <div class="text-sm font-semibold">Resume Nilai Anak</div>
           <div id="lembah-score-report"></div>
@@ -578,6 +616,125 @@
             <button id="parent-timer-lock-now" type="button" class="game-btn border rounded-xl px-2.5 py-1.5 text-xs font-semibold" style="background:rgba(201,116,94,0.18)">Istirahat Sekarang</button>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- MODAL: PANDUAN ORANG TUA (HELP) -->
+    <div id="parent-help-modal" class="modal-backdrop hidden" style="z-index:140">
+      <div class="modal-card" style="max-width:560px;width:100%;max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <div>
+            <h2 class="text-lg font-semibold" style="margin:0">Panduan Orang Tua</h2>
+            <div class="text-xs muted">Cara menggunakan fitur, kontrol waktu, &amp; laporan anak</div>
+          </div>
+          <button id="parent-help-close" type="button" class="border rounded-xl px-2.5 py-1.5 font-semibold bg-[var(--card)]">Tutup</button>
+        </div>
+
+        <div id="help-welcome-banner" class="hidden" style="border:1.5px solid #5C8263;background:rgba(110,148,117,0.16);border-radius:14px;padding:10px 12px;font-size:12px;color:#243C2B;line-height:1.45">
+          <strong>Selamat datang di Lembah Dino!</strong> Ini panduan singkat untuk Orang Tua agar mudah mengatur PIN, jadwal bermain, serta memantau hasil belajar anak. Anda dapat membukanya kapan saja lewat tombol <strong>Panduan</strong> di header atas.
+        </div>
+
+        <div class="help-tabs">
+          <button type="button" data-helptab="fitur" class="help-tab-btn is-active">Fitur &amp; Game</button>
+          <button type="button" data-helptab="kontrol" class="help-tab-btn">PIN &amp; Waktu</button>
+          <button type="button" data-helptab="statistik" class="help-tab-btn">Statistik &amp; Sertifikat</button>
+        </div>
+
+        <!-- TAB 1: FITUR & PERMAINAN -->
+        <div id="help-panel-fitur" class="help-panel" style="display:flex;flex-direction:column;gap:8px">
+          <div class="help-item-card">
+            <div class="help-item-title">1. Lembah &amp; 8 Habitat Purba</div>
+            <div class="help-item-desc">Buka 8 habitat purba memakai koin hasil belajar. Menyelesaikan 5 langkah berhitung di tiap habitat akan membuka <strong>Hewan Rahasia</strong> eksklusif.</div>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">2. Baca &amp; Tulis (Tetaskan Telur Dino)</div>
+            <div class="help-item-desc">Anak membaca kalimat pendek (pakai mikrofon atau tombol <em>Terbaca</em>) lalu menebalkan/mengetik kata. Setiap 3 latihan berhasil menghangatkan telur hingga menetas menjadi Dino baru.</div>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">3. Hitung (Tambah/Kurang &amp; Kali/Bagi)</div>
+            <div class="help-item-desc">Latihan berhitung bertingkat (Mudah, Menengah, Sulit) lengkap dengan suara soal otomatis. Game langsung berhenti saat pindah halaman agar anak selalu fokus.</div>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">4. English Corner (44 Kosakata &amp; Beri Makan Dino)</div>
+            <div class="help-item-desc">Melatih kosakata Warna, Angka 1–20, Hewan, dan Objek lewat mode <em>Dengar &amp; Tebak</em>, <em>Susun Huruf</em>, dan <em>Belajar</em>. Jawaban benar memberi makan dino agar tumbuh makin besar di Taman.</div>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">5. Fosil &amp; Taman Dino</div>
+            <div class="help-item-desc">Mainkan <em>Memori Fosil 3×4</em> untuk mengumpulkan tulang dan merakit 5 kerangka fosil. Semua Dino, Hewan Rahasia, Aksesoris, Dekorasi, dan Fosil Rakit bisa dipajang dan diatur sesuka hati di <strong>Taman Dino</strong>.</div>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">6. Tab Main (4 Mini-Game Logika Usia 6–7 Tahun)</div>
+            <div class="help-item-desc">Berisi <strong>Jembatan Pola</strong> (pola bilangan &amp; urutan simbol), <strong>Logika Angka</strong> (perbandingan <code>&lt; = &gt;</code>, neraca seimbang, urutan nilai), <strong>Puzzle Dino 3×3</strong>, dan <strong>Susun Bentuk</strong> (tangram geser-lepas).</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: KONTROL ORANG TUA (PIN, JADWAL, TAMBAH WAKTU) -->
+        <div id="help-panel-kontrol" class="help-panel hidden" style="display:flex;flex-direction:column;gap:8px">
+          <div class="help-item-card">
+            <div class="help-item-title">Cara Set PIN Orang Tua (6 Digit)</div>
+            <ol class="help-step-list">
+              <li>Ketuk tombol <strong>Orang Tua</strong> di header kanan atas.</li>
+              <li>Isi kolom <strong>PIN Mode Orang Tua (6 Digit)</strong> dengan 6 angka rahasia Anda.</li>
+              <li>Klik <strong>Simpan PIN</strong>. PIN otomatis tersinkronisasi ke akun Gmail dan melindungi menu <em>Orang Tua</em> serta <em>Jadwal Bermain</em>.</li>
+            </ol>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">Cara Set Jadwal Bermain Anak</div>
+            <ol class="help-step-list">
+              <li>Ketuk tombol <strong>Timer</strong> (misal <code>10:00 ▾</code>) di header atas, lalu masukkan PIN jika sudah aktif.</li>
+              <li>Atur <strong>Durasi Main (menit)</strong> dan <strong>Refresh Tiap (jam)</strong>. Isi <code>0</code> pada Refresh jika tidak ingin ada jeda istirahat.</li>
+              <li>Klik <strong>Simpan Jadwal</strong>. Saat waktu habis, semua game &amp; suara otomatis berhenti dan layar terkunci.</li>
+            </ol>
+          </div>
+          <div class="help-item-card">
+            <div class="help-item-title">Cara Menambahkan Waktu Bermain</div>
+            <ol class="help-step-list">
+              <li><strong>Saat Layar Terkunci (Waktu Habis):</strong> Ketuk gambar dinosaurus di tengah layar kunci sebanyak <strong>10 kali cepat</strong> (masukkan PIN jika aktif) untuk memunculkan tombol <strong>+5 Menit</strong>, <strong>+10 Menit</strong>, dan <strong>Reset</strong>.</li>
+              <li><strong>Saat Masih Bermain:</strong> Buka <strong>Jadwal Bermain</strong> (ketuk timer di header) lalu tekan <strong>Isi Ulang</strong>, atau ketuk judul <em>&ldquo;Pojok Orang Tua&rdquo;</em> <strong>5 kali cepat</strong> di dalam menu Orang Tua untuk tombol <strong>+5 / +10 Menit</strong> dan <strong>Istirahat Sekarang</strong>.</li>
+            </ol>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:2px">
+            <button id="help-goto-parent-btn" type="button" class="game-btn border rounded-xl px-3 py-2 text-xs font-semibold bg-[var(--card)]" style="flex:1">Buka Pojok Orang Tua</button>
+            <button id="help-goto-timer-btn" type="button" class="game-btn border rounded-xl px-3 py-2 text-xs font-semibold bg-[var(--card)]" style="flex:1">Atur Jadwal Main</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: STATISTIK ANAK & DOWNLOAD SERTIFIKAT -->
+        <div id="help-panel-statistik" class="help-panel hidden" style="display:flex;flex-direction:column;gap:10px">
+          <div class="help-item-card" style="background:rgba(110,148,117,0.12);border-color:#5C8263">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <div>
+                <div id="help-child-name" class="help-item-title" style="font-size:14px">Penjaga Dino</div>
+                <div id="help-child-meta" class="help-item-desc">Ringkasan belajar &amp; bermain</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:10.5px;font-weight:700;color:#3C5D43">Lama Bermain</div>
+                <div id="help-stat-playtime" style="font-size:15px;font-weight:800;color:#243C2B" class="tabular-nums">0 detik</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="help-stat-grid">
+            <div class="help-stat-box"><div id="help-stat-read" class="help-stat-num">0</div><div class="help-stat-lbl">Baca</div></div>
+            <div class="help-stat-box"><div id="help-stat-math" class="help-stat-num">0</div><div class="help-stat-lbl">Hitung</div></div>
+            <div class="help-stat-box"><div id="help-stat-eng" class="help-stat-num">0</div><div class="help-stat-lbl">English</div></div>
+            <div class="help-stat-box"><div id="help-stat-fosil" class="help-stat-num">0</div><div class="help-stat-lbl">Fosil</div></div>
+          </div>
+
+          <div class="help-stat-grid">
+            <div class="help-stat-box"><div id="help-stat-stars" class="help-stat-num">0</div><div class="help-stat-lbl">Bintang</div></div>
+            <div class="help-stat-box"><div id="help-stat-coins" class="help-stat-num">0</div><div class="help-stat-lbl">Koin</div></div>
+            <div class="help-stat-box"><div id="help-stat-dinos" class="help-stat-num">1/8</div><div class="help-stat-lbl">Dino</div></div>
+            <div class="help-stat-box"><div id="help-stat-assembled" class="help-stat-num">0/5</div><div class="help-stat-lbl">Fosil Rakit</div></div>
+          </div>
+
+          <button id="help-cert-btn" type="button" class="btn-primary w-full" style="padding:11px 16px;font-size:13px">
+            Download Sertifikat Hasil Bermain &amp; Belajar (PNG)
+          </button>
+          <div class="text-center muted" style="font-size:11px">Sertifikat sudah mencantumkan nama anak, capaian belajar, koleksi, dan total lama waktu bermain.</div>
+        </div>
+
+        <button id="parent-help-ok" type="button" class="btn-primary w-full" style="margin-top:2px">Mengerti, Lanjut Bermain</button>
       </div>
     </div>
 

@@ -338,8 +338,19 @@ const DEFAULT_STATE = {
     english: { ok: 0, total: 0 },
     fosil:   { ok: 0, total: 0 }
   },
+  totalPlaySec: 0,
   stats: { readCount: 0, writeCount: 0, mathCount: 0, englishCount: 0, digCount: 0 }
 };
+
+function formatPlayDuration(totalSec) {
+  const sec = Math.max(0, Math.floor(Number(totalSec) || 0));
+  if (sec < 60) return `${sec} detik`;
+  const totalMin = Math.floor(sec / 60);
+  if (totalMin < 60) return `${totalMin} menit`;
+  const hrs = Math.floor(totalMin / 60);
+  const remMin = totalMin % 60;
+  return remMin > 0 ? `${hrs} jam ${remMin} menit` : `${hrs} jam`;
+}
 
 function footprintSVG(label, isMissing = false) {
   const fill = isMissing ? 'rgba(201,116,94,0.12)' : 'rgba(78,115,86,0.16)';

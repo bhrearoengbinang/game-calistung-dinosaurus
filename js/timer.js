@@ -133,6 +133,11 @@ function startPlaySession() {
   savePlayTimer();
   renderPlayTimerUI();
   if (typeof sfx !== 'undefined') sfx.pop();
+  try {
+    if (!localStorage.getItem('lembah_dino_help_seen_v1') && typeof window.openParentHelpModal === 'function') {
+      setTimeout(() => window.openParentHelpModal('fitur', true), 180);
+    }
+  } catch (_) {}
 }
 
 function grantExtraPlayTime(minutes) {
@@ -237,8 +242,14 @@ function tickPlayTimer() {
     renderPlayTimerUI();
     return;
   }
-  if (document.visibilityState === 'visible') {
+  const helpModalEl = document.getElementById('parent-help-modal');
+  const helpOpen = Boolean(helpModalEl && !helpModalEl.classList.contains('hidden'));
+  if (document.visibilityState === 'visible' && !helpOpen) {
     playTimerState.remainingMs = Math.max(0, playTimerState.remainingMs - 1000);
+    if (typeof state !== 'undefined' && state) {
+      state.totalPlaySec = (Number(state.totalPlaySec) || 0) + 1;
+      if (state.totalPlaySec % 10 === 0 && typeof saveState === 'function') saveState();
+    }
     if (playTimerState.remainingMs <= 0) {
       sessionActive = false;
       const cdMs = getPlayCooldownMs();
@@ -248,6 +259,7 @@ function tickPlayTimer() {
         if (typeof stopActiveAudio === 'function') stopActiveAudio();
         if (typeof stopBacaMic === 'function') stopBacaMic();
       }
+      if (typeof saveState === 'function') saveState();
       if (typeof sfx !== 'undefined' && sfx.success) sfx.success();
       if (typeof speak === 'function') speak('Waktu habis, istirahat dulu ya!');
     }
